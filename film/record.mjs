@@ -76,7 +76,13 @@ await choose(3); await hold(0.4); await press("#ask"); await settled(); mark("as
 await choose(1); await hold(0.4); await press("#ask"); await settled(); mark("asked-better"); await hold(3);
 await press("#ring"); await settled(); mark("rang"); await hold(3);
 await scrollTo("#passbook"); mark("passbook"); await hold(3.5); await shot("passbook");
-await scrollTo("#story tr:nth-child(9)", 60); mark("passbook-more"); await hold(3.5);
+await scrollTo("#story tr:nth-child(9)", 60); mark("passbook-more");
+await page.evaluate(() => {
+  for (const row of document.querySelectorAll("#story tr")) {
+    if (/closes the pool|rings the bell/.test(row.innerText)) row.style.cssText = "background:#f3dfa8;transition:background .5s";
+  }
+});
+await hold(3.8);
 if (await page.locator("#leave").isVisible()) {
   await scrollTo("#top", 0); await hold(0.8); mark("back"); await press("#leave"); mark("leave"); await settled(); mark("left"); await hold(4); await shot("left");
 }
