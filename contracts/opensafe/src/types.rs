@@ -50,6 +50,15 @@ pub struct Limits {
     pub pay_lock: u64,
 }
 
+impl Limits {
+    /// Something always stays at home, a week is not nothing, and no part is more than the whole.
+    pub fn make_sense(&self) -> bool {
+        let part = |value: i128| (0..=WHOLE).contains(&value);
+        let parts = [self.step, self.room, self.margin, self.floor, self.fee];
+        part(self.most) && self.most < WHOLE && parts.into_iter().all(part) && self.week > 0
+    }
+}
+
 /// Whom the safe knows. Always addresses, never code fingerprints: on Stellar a contract can show
 /// one fingerprint today and run other code tomorrow (CAP-85), and no contract can see that coming.
 #[contracttype]
@@ -157,6 +166,7 @@ pub enum Refusal {
     TooSmall = 16,
     NotEnoughShares = 17,
     NoCashThereNow = 18,
+    SenselessLimits = 19,
 }
 
 #[contractevent]

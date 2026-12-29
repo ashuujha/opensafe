@@ -18,18 +18,21 @@ pub fn meter(e: &Env, rules: &Rules, place: &Address) -> i128 {
 }
 
 /// What a place really paid savers a year, from its own meter, over at least a week. A price that is
-/// only pumped up for a moment does not show.
-pub fn paid(e: &Env, rules: &Rules, place: &Address) -> i128 {
+/// only pumped up for a moment does not show. `None` if there is no reading to compare with.
+pub fn rate(e: &Env, rules: &Rules, place: &Address) -> Option<i128> {
     let (now, week) = (e.ledger().timestamp(), rules.limits.week);
-    let window: Option<Window> = e.storage().persistent().get(&Key::Window(place.clone()));
-    let from = window.map(|w| if now >= w.new.time + week { w.new } else { w.old });
-    match from {
-        Some(from) if now <= from.time + STALE_WEEKS * week => {
-            let grown = meter(e, rules, place) - from.meter;
-            grown * WHOLE * YEAR / from.meter / (now - from.time) as i128
-        }
-        _ => panic_with_error!(e, Refusal::NotAWeekInTheWindow),
+    let window: Window = e.storage().persistent().get(&Key::Window(place.clone()))?;
+    let from = if now >= window.new.time + week { window.new } else { window.old };
+    if now > from.time + STALE_WEEKS * week {
+        return None;
     }
+    let grown = meter(e, rules, place) - from.meter;
+    Some(grown * WHOLE * YEAR / from.meter / (now - from.time) as i128)
+}
+
+/// The same for those who cannot go on without it.
+pub fn paid(e: &Env, rules: &Rules, place: &Address) -> i128 {
+    rate(e, rules, place).unwrap_or_else(|| panic_with_error!(e, Refusal::NotAWeekInTheWindow))
 }
 
 /// Our receipts at the place, and what one is worth.

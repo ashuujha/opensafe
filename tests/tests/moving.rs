@@ -137,6 +137,16 @@ fn one_signature_out_of_a_closed_pool() {
     w.assert_books(&[anna, boris], &[]);
 }
 
+/// A safe that could send everything away, or whose weeks are over at once, is not made at all.
+#[test]
+fn limits_must_make_sense() {
+    assert!(limits().make_sense());
+    assert!(!Limits { most: 100 * PERCENT, ..limits() }.make_sense());
+    assert!(!Limits { fee: 101 * PERCENT, ..limits() }.make_sense());
+    assert!(!Limits { floor: -1, ..limits() }.make_sense());
+    assert!(!Limits { week: 0, ..limits() }.make_sense());
+}
+
 /// What one visit costs does not depend on how many people share the safe.
 #[test]
 fn a_visit_costs_the_same_for_one_and_for_a_hundred() {

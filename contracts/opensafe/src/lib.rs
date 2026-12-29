@@ -41,6 +41,9 @@ impl OpenSafe {
         trusted: Trusted,
         limits: Limits,
     ) {
+        if !limits.make_sense() {
+            panic_with_error!(&e, Refusal::SenselessLimits);
+        }
         let pool = pool::Client::new(&e, &first);
         let mut coins: Vec<Coin> = vec![&e];
         for asset in pool.get_reserve_list().iter() {
@@ -245,7 +248,10 @@ impl OpenSafe {
         let wrong = questions::ask(&e, &rules, &place, hint);
         // A closed pool is bad luck. Everything else is a broken rule.
         let broken = matches!(wrong, Some(why) if why != Refusal::ClosedOrUninsured);
-        let pays_nothing = || money::paid(&e, &rules, &place) < rules.limits.floor;
+        let pays_nothing = || {
+            let rate = money::rate(&e, &rules, &place);
+            rate.is_some_and(|rate| rate < rules.limits.floor)
+        };
         if !broken && !(ours && (wrong.is_some() || pays_nothing())) {
             panic_with_error!(&e, Refusal::AllIsWell);
         }

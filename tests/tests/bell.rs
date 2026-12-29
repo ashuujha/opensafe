@@ -40,6 +40,19 @@ fn a_strange_coin_at_the_door_rings_the_bell_a_week_before_it_can_hurt() {
     assert_eq!(refusal(again), Refusal::StrangeCoin);
 }
 
+/// Without a fresh reading nobody knows what a place pays. That is no reason to ring.
+#[test]
+fn a_bell_without_a_reason_stays_silent() {
+    let MovedIn { w, p, .. } = moved_in(false);
+    let ring = || refusal(w.safe.try_ring(&w.stranger(), &p.address, &None));
+    assert_eq!(ring(), Refusal::AllIsWell);
+    w.days(100);
+    assert_eq!(ring(), Refusal::AllIsWell);
+    w.first.mock_all_auths().set_status(&2); // another pool closes, and none of our money is there
+    let other = w.safe.try_ring(&w.stranger(), &w.first.address, &None);
+    assert_eq!(refusal(other), Refusal::AllIsWell);
+}
+
 /// Our first answer to a boss who changes the rules was: "there is a week's warning, and the bell brings
 /// the money home." It does not, if the thief first borrows everything against good collateral. Then
 /// nobody can leave, and a week later he takes his collateral back.
