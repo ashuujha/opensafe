@@ -3,6 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b1220" />
     <title>OpenSafe</title>
     <meta
       name="description"
@@ -17,10 +18,12 @@
     <script type="module" src="app.mjs"></script>
   </head>
   <body>
+    <div id="fx" aria-hidden="true"></div>
     <header class="top">
       <a class="name" href="#top"><img src="logo.svg" alt="" width="34" height="34" />OpenSafe</a>
       <nav>
-        <a href="#stranger">Try to trick it</a>
+        <a href="#stranger">Rob it</a>
+        <a href="#how">How it works</a>
         <a href="#passbook">What happened</a>
         <a href="https://github.com/ashuujha/opensafe">Code</a>
       </nav>
@@ -28,13 +31,16 @@
 
     <main id="top">
       <section class="opening">
+        <div class="wheelbox"><svg class="wheel" id="wheel" viewBox="-300 -300 600 600" aria-hidden="true"></svg></div>
         <div class="words">
-          <h1>Anyone can point it at a better rate. Only the safe touches the money.</h1>
-          <p>
-            OpenSafe is one savings safe for many people, on top of Blend's lending pools on Stellar.
-            Rates move and pools close, and nobody wants to watch that every week. So here any stranger
-            may say: that pool pays more. The safe asks the pool six questions itself, moves a little
-            money, counts it, and brings it home when a rule breaks.
+          <h1>Go on. Try to rob this safe.</h1>
+          <p class="pitch">
+            It holds everybody's savings, on Stellar. Anyone can point it at a better rate, and only the safe
+            touches the money. No manager and no bot has a key.
+          </p>
+          <p class="go">
+            <a class="cta" href="#stranger">Try to rob it</a>
+            <a class="cta quiet" href="#how">See how it works</a>
           </p>
         </div>
 
@@ -47,6 +53,7 @@
             <div class="out"><b id="out">away</b><span id="where">lent out by a pool</span></div>
           </div>
           <p class="helper" id="helper"></p>
+          <p class="oldpool" id="oldpool" hidden><b>Old Pool</b> <span id="oldhas">closed to new loans, pays 0.00%</span></p>
           <div class="yours">
             <button id="movein">Move my savings in</button>
             <button id="join" class="quiet">Put in fresh play money</button>
@@ -60,15 +67,22 @@
       </section>
 
       <section id="stranger">
-        <h2>Be the stranger</h2>
+        <h2>Be the thief</h2>
         <p class="lead">
-          Four pools stand in the window. Two are honest, and two belong to a thief. Choose one and try to
-          get the savings there. No answer is prepared: each one comes from the contract when you press.
+          Pick a pool and try to get everybody's savings there. Two pools are honest, and two belong to a thief.
+          No answer is prepared: each one comes from the contract when you press.
         </p>
         <div class="counter">
-          <fieldset class="window" id="places">
-            <legend>Pools in the window</legend>
-          </fieldset>
+          <div class="board">
+            <div class="vault" id="hometile">
+              <b>Home</b>
+              <span>The safe's own vault. Part of the savings never leaves it.</span>
+              <i class="has" id="homehas"></i>
+            </div>
+            <fieldset class="window" id="places">
+              <legend>Pools in the window</legend>
+            </fieldset>
+          </div>
 
           <div class="paper">
             <h3 id="chosen">Six questions</h3>
@@ -83,10 +97,52 @@
             <ul class="log" id="log" aria-live="polite"></ul>
           </div>
         </div>
+        <p class="small tally" id="tricks"></p>
         <p class="small" id="visitor">
           To send a call, this page makes a throwaway account in your browser and fills it with free test XLM.
           It has no rights over the safe. Neither has anybody else.
         </p>
+      </section>
+
+      <section id="how">
+        <h2>How it works</h2>
+        <div class="reel">
+          <svg id="reel" viewBox="0 0 1000 400" role="img" aria-label="A stranger points at a pool. The safe asks the pool six questions, moves a little money there, and brings it home when a bell rings.">
+            <g id="r-stranger">
+              <circle cx="120" cy="150" r="40" />
+              <path d="M40 300c0-58 36-94 80-94s80 36 80 94z" />
+              <text x="120" y="350">Any stranger</text>
+            </g>
+            <g id="r-say">
+              <path d="M190 34h300v66H232l-26 26v-26h-16z" />
+              <text x="340" y="76">That one pays more</text>
+            </g>
+            <g id="r-safe">
+              <rect x="400" y="110" width="200" height="200" rx="14" />
+              <rect class="dark" x="424" y="134" width="152" height="152" rx="6" />
+              <rect class="gold" id="r-fill" x="424" y="134" width="152" height="152" rx="6" />
+              <text x="500" y="350">OpenSafe</text>
+            </g>
+            <g id="r-pips"></g>
+            <g id="r-pool">
+              <rect class="tank" id="r-tank" x="790" y="110" width="160" height="200" rx="14" />
+              <rect class="gold" id="r-pfill" x="796" y="304" width="148" height="0" />
+              <text x="870" y="350">A pool</text>
+            </g>
+            <g id="r-coins"></g>
+            <g id="r-bell">
+              <path d="M836 62c0-36 16-56 34-56s34 20 34 56l14 20h-96z" />
+              <circle cx="870" cy="94" r="9" />
+            </g>
+          </svg>
+          <p class="caption" id="reelcap" aria-live="off"></p>
+          <div class="steps" id="reelsteps">
+            <button data-at="0">1. Point</button>
+            <button data-at="3.6">2. Ask</button>
+            <button data-at="7.6">3. Move</button>
+            <button data-at="12">4. Bell</button>
+          </div>
+        </div>
       </section>
 
       <section id="passbook">
@@ -110,7 +166,7 @@
       </section>
 
       <section class="two">
-        <div>
+        <div class="holds">
           <h2>Why it holds</h2>
           <ul class="plain">
             <li><b>A stranger can only point.</b> They sign nothing for the safe and hold nothing.</li>
@@ -127,7 +183,7 @@
             <li><b>Nobody has a master key.</b> There is no owner, no upgrade and no pause button.</li>
           </ul>
         </div>
-        <div>
+        <div class="limits">
           <h2>What it cannot stop</h2>
           <ul class="plain">
             <li>A price list that lies. The safe takes the same one as the pool that it started from.</li>

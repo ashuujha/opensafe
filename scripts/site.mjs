@@ -10,6 +10,7 @@ export const site = `${root}site`;
 const SDK = `${root}node_modules/@stellar/stellar-sdk/dist/stellar-sdk.min.js`;
 const FONTS = {
   "zilla-slab-600": "zilla-slab/files/zilla-slab-latin-600-normal",
+  "zilla-slab-700": "zilla-slab/files/zilla-slab-latin-700-normal",
   "atkinson-400": "atkinson-hyperlegible/files/atkinson-hyperlegible-latin-400-normal",
   "atkinson-700": "atkinson-hyperlegible/files/atkinson-hyperlegible-latin-700-normal",
 };

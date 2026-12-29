@@ -2,6 +2,8 @@
 // the stranger.
 import { Asset, Keypair } from "@stellar/stellar-sdk";
 import { Deployed, Refused, balance, newAccount, server, trust } from "./chain.mjs";
+import * as fx from "./fx.mjs";
+import "./reel.mjs";
 
 const $ = (id) => document.getElementById(id);
 const DOLLAR = 10_000_000;
@@ -87,6 +89,11 @@ async function look() {
     saved,
   });
   if (visitor) mine.claim = Number(await safe.look(asker, "claim", { who: visitor.publicKey() }));
+  $("homehas").textContent = `${money(books.loose, 2)} here`;
+  for (const [id, tile] of Object.entries(tiles)) {
+    tile.querySelector(".has").textContent = id === books.place ? `${money(away, 2)} of the savings are here` : "";
+  }
+  $("oldpool").hidden = !record.pools.old || Boolean(mine.claim);
   $("leave").hidden = !mine.claim;
   $("join").hidden = Boolean(mine.claim);
   $("movein").hidden = Boolean(mine.claim) || !record.pools.old;
@@ -128,6 +135,16 @@ const plural = (count, unit) => `${count} ${unit}${count === 1 ? "" : "s"}`;
 const span = (seconds) =>
   seconds < 90 ? plural(Math.round(seconds), "second") : seconds < 5400 ? plural(Math.round(seconds / 60), "minute") : plural(Math.round(seconds / 3600), "hour");
 
+/** The big number rolls to a new amount: it does not jump. */
+const rolling = { value: 0, whose: "" };
+function roll(whose, target) {
+  const far = rolling.whose === whose && Math.abs(target - rolling.value) > DOLLAR / 2;
+  rolling.value = far ? rolling.value + (target - rolling.value) * 0.22 : target;
+  rolling.whose = whose;
+  $("whose").textContent = whose;
+  $("worth").textContent = money(rolling.value);
+}
+
 /** The money first: the visitor's own once there is some, and everybody's before that. */
 function show() {
   if (!now.at) return;
@@ -141,16 +158,14 @@ function show() {
       : `No helper has looked for ${span(quiet)}. Anyone can be one: npm run helper.`;
   const rate = now.saved ? "the last measured rate" : "today's rate";
   if (!mine.claim) {
-    $("whose").textContent = "Everybody's savings";
-    $("worth").textContent = money(now.worth * grown);
+    roll("Everybody's savings", now.worth * grown);
     $("earn").textContent = `$1,000 here would earn about $${(1000 * now.yearly).toFixed(0)} a year at ${rate}.`;
     return;
   }
   // A saver's part of what is away has to come out of the pool, and the pool can only pay what it has in cash.
   const free = now.part ? Math.min(mine.claim, now.cash / now.part) : mine.claim;
   const out = free >= mine.claim ? "all of it" : money(free, 2);
-  $("whose").textContent = "Your savings";
-  $("worth").textContent = money(mine.claim * grown);
+  roll("Your savings", mine.claim * grown);
   $("earn").textContent = `About $${((mine.claim / DOLLAR) * now.yearly).toFixed(2)} a year at ${rate}. You can take out ${out} today.`;
 }
 
@@ -169,9 +184,11 @@ async function withPlayMoney() {
   return who;
 }
 
-async function nowASaver(text, hash) {
+async function nowASaver(text, hash, from) {
   $("mine").replaceChildren(`${text} `, link("Look it up", explorer("tx", hash)));
-  await look();
+  fx.turn(90);
+  fx.glow($("worth"));
+  await Promise.all([fx.fly(from, $("worth"), 14), look()]);
 }
 
 /** The whole story in one tap: savings sit in a pool that closed, and one signature brings them here. */
@@ -182,9 +199,14 @@ async function moveIn() {
   const old = await Deployed.find(record.pools.old.id);
   const supply = { request_type: 0, address: record.coins.usd, amount: PORTION };
   await old.call(who, "submit", { from: id, spender: id, to: id, requests: [supply] });
+  $("oldpool").classList.add("full");
+  $("oldhas").textContent = "holds your $1,000, and pays 0.00%";
+  fx.fly($("movein"), $("oldpool"), 8);
   tell("Now the one signature: out of Old Pool, straight into the safe…");
   const { hash } = await safe.call(who, "move_in", { who: id, from: old.id, exit: id });
-  await nowASaver("One signature took your $1,000 out of the closed pool and into the safe.", hash);
+  $("oldpool").classList.remove("full");
+  $("oldhas").textContent = "closed to new loans, pays 0.00%";
+  await nowASaver("One signature took your $1,000 out of the closed pool and into the safe.", hash, $("oldpool"));
 }
 
 async function join() {
@@ -192,7 +214,7 @@ async function join() {
   const id = who.publicKey();
   tell("Putting it in the safe…");
   const { hash } = await safe.call(who, "join", { who: id, amount: PORTION, exit: id });
-  await nowASaver("Your $1,000 is in the safe.", hash);
+  await nowASaver("Your $1,000 is in the safe.", hash, $("join"));
 }
 
 async function leave() {
@@ -202,19 +224,27 @@ async function leave() {
   const { value, hash } = await safe.call(visitor, "leave", { who: id, shares });
   mine.claim = 0;
   $("mine").replaceChildren(`You put in $1,000 and got ${money(value)} back. `, link("Look it up", explorer("tx", hash)));
-  await look();
+  fx.turn(-90);
+  await Promise.all([fx.fly($("worth"), $("mine"), 14), look()]);
 }
 
 // --------------------------------------------------------------------------------- the stranger
 
+/** The tile of each pool on the board, by the pool's address. */
+const tiles = {};
+const tileOf = (id) => tiles[id] ?? $("hometile");
+
 function showPlaces() {
   for (const [key, name, text] of PLACES) {
+    const { id } = record.pools[key];
     const label = element("label", "", { className: "place" });
     label.append(
-      element("input", "", { type: "radio", name: "place", value: record.pools[key].id, checked: key === "worthless" }),
+      element("input", "", { type: "radio", name: "place", value: id, checked: key === "worthless" }),
       element("b", name),
       element("span", text),
+      element("i", "", { className: "has" }),
     );
+    tiles[id] = label;
     $("places").append(label);
   }
   const label = element("label", "", { className: "place" });
@@ -243,10 +273,11 @@ function blank() {
 }
 
 /** `answer` is what the contract said: 0 for a pass, or the number of the first question that went wrong. */
-function showQuestions(answer) {
+function showQuestions(answer, asked = 6) {
   const rows = QUESTIONS.map(([question], index) => {
     const number = index + 1;
-    const state = answer === -1 ? "" : answer === 0 || number < answer ? "yes" : number === answer ? "no" : "unasked";
+    const known = answer !== -1 && number <= asked;
+    const state = !known ? "" : answer === 0 || number < answer ? "yes" : number === answer ? "no" : "unasked";
     const row = element("li", "", { className: state });
     row.append(element("span", question), element("em", { yes: "good", no: "no", unasked: "not asked" }[state] ?? ""));
     return row;
@@ -254,9 +285,24 @@ function showQuestions(answer) {
   $("questions").replaceChildren(...rows);
 }
 
+/** What the safe said about a pool stays stamped on its tile. */
+function stamp(pool, answer) {
+  const tile = tiles[pool.id];
+  if (!tile) return;
+  tile.dataset.state = answer ? "bad" : "good";
+  tile.dataset.question = answer;
+}
+
 async function ask(pool) {
   const answer = await safe.look(asker, "ask", { place: pool.id, hint: undefined });
+  // The contract has answered all at once. The page shows the questions going out one by one.
+  for (let question = 1; question <= (answer || 6); question++) {
+    await fx.probe($("hometile"), tileOf(pool.id));
+    showQuestions(answer, question);
+  }
   showQuestions(answer);
+  stamp(pool, answer);
+  if (answer) fx.shake(tiles[pool.id]);
   $("verdict").textContent = answer
     ? `Stopped at question ${answer}. ${reason(answer)}`
     : "Six good answers. This pool may hold savings, a little more every week.";
@@ -309,13 +355,15 @@ async function lentOut() {
  * A real call to the contract, signed by the visitor's own account. A call that goes through may still have
  * changed nothing, so `done` gets what was lent out before and after, and says what really came of it.
  */
-const act = (name, args, done) => async (pool) => {
+const act = (name, args, done, effect = () => {}) => async (pool) => {
   if (!visitor) $("verdict").textContent = "Making a throwaway account with free test XLM…";
   const who = await account();
   $("verdict").textContent = "Waiting for the next ledger, about five seconds…";
   const before = await lentOut();
   const { hash } = await safe.call(who, name, args(pool.id, who.publicKey()));
-  const text = done(pool, before, await lentOut());
+  const after = await lentOut();
+  const text = done(pool, before, after);
+  effect(pool, before, after);
   $("verdict").textContent = text;
   write(`${text} `, hash);
   await look();
@@ -327,6 +375,9 @@ function write(text, hash) {
   $("log").prepend(line);
 }
 
+/** How often the contract has turned this visitor away with the savings. */
+let stopped = 0;
+
 /** Runs a job for the pool that is chosen at the press. Until it ends, nothing can be pressed or chosen. */
 function button(id, job, failed) {
   $(id).addEventListener("click", async () => {
@@ -337,17 +388,29 @@ function button(id, job, failed) {
       await job(pool);
     } catch (error) {
       const known = error instanceof Refused && error.code;
-      failed(known ? `The safe says no. ${reason(error.code)}` : explain(error), error, pool);
+      failed(known ? `The safe says no. ${reason(error.code)}` : explain(error), error, pool, id);
     } finally {
       controls.forEach((one) => (one.disabled = false));
     }
   });
 }
 
-function refused(text, { code }, pool) {
-  if (code > 0 && code <= 6) showQuestions(code);
+function refused(text, { code }, pool, id) {
+  const question = code > 0 && code <= 6;
+  if (question) {
+    showQuestions(code);
+    stamp(pool, code);
+  }
   $("verdict").textContent = text;
   write(`${pool.name}: ${text}`);
+  if (id !== "carry" || !question) return;
+  // The coins set off from where the savings are, and the pool sends them straight back.
+  stopped++;
+  $("tricks").textContent = `The contract has stopped you ${stopped === 1 ? "once" : `${stopped} times`}. The savings have not moved.`;
+  fx.bounce(tileOf(now.place), tiles[pool.id]);
+  fx.shake(tiles[pool.id]);
+  fx.alarm();
+  fx.turn(-40);
 }
 
 const explain = (error) =>
@@ -362,6 +425,7 @@ function showStory() {
     const row = element("tr");
     const cell = element("td");
     cell.append(link(`${step.transaction.slice(0, 8)}…`, explorer("tx", step.transaction)));
+    row.className = step.who === "The thief" ? "thief" : "";
     row.append(element("td", `${step.who} `), element("td", step.what), element("td", step.result || "done"), cell);
     return row;
   });
@@ -393,10 +457,26 @@ function rang(pool, before, after) {
   const home = `The bell rang for ${pool.name}, and ${money(before.away - after.away, 2)} came home.`;
   return after.place ? `${home} The rest follows when the pool has cash again.` : home;
 }
-button("carry", act("carry", (to, helper) => ({ to, helper }), moved), refused);
+function coinsGo(pool, before, after) {
+  if (after.place !== pool.id || after.away - (before.place === pool.id ? before.away : 0) < CENT) return;
+  fx.fly(before.place === pool.id ? $("hometile") : tileOf(before.place), tiles[pool.id], 14);
+  fx.glow(tiles[pool.id]);
+  fx.turn(60);
+}
+function coinsComeHome(pool, before) {
+  if (before.place !== pool.id) return;
+  fx.fly(tiles[pool.id], $("hometile"), 14);
+  fx.glow($("hometile"));
+}
+button("carry", act("carry", (to, helper) => ({ to, helper }), moved, coinsGo), refused);
 button("note", act("note", (place) => ({ place }), noted), refused);
-button("ring", act("ring", (place, who) => ({ who, place, hint: undefined }), rang), refused);
+button("ring", act("ring", (place, who) => ({ who, place, hint: undefined }), rang, coinsComeHome), refused);
 setInterval(show, 100);
+setInterval(() => {
+  const tile = tiles[now.place];
+  const seen = tile && tile.getBoundingClientRect().top < innerHeight && $("hometile").getBoundingClientRect().bottom > 0;
+  if (seen && !document.hidden) fx.drip(tile, $("hometile"));
+}, 2600);
 const refresh = () => look().catch((error) => ($("read").textContent = explain(error)));
 await comeBack();
 await refresh();
