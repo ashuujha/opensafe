@@ -77,8 +77,16 @@ npm install && npm start      # http://localhost:8080
 
 There is nothing to configure. The page makes its own throwaway testnet account when you send a call.
 
+**A helper**, the stranger from the story, as a small program. Every minute it reads the meters, points the safe at the
+pool that pays most, and rings the bell when an answer goes wrong. It makes its own testnet account too.
+
+```sh
+npm run helper                # or: npm run helper -- 3, for three rounds
+```
+
 **The contracts and every attack on them.** You need [Rust](https://rustup.rs) and
-[Stellar CLI](https://developers.stellar.org/docs/tools/cli/install-cli) 30.0.1. The right Rust version installs itself.
+[Stellar CLI](https://developers.stellar.org/docs/tools/cli/install-cli) 30.0.1. `rust-toolchain.toml` brings the right
+version of Rust.
 
 ```sh
 npm test                      # stellar contract build && cargo test
@@ -105,8 +113,9 @@ Optional environment variables: `PORT` for the page, `RPC_URL` for another Stell
 
 **Not finished**
 
-- Nobody rings the bell by itself yet. It takes a person, or a bot that anyone could write.
-- The demo page lets you play the stranger. Joining and leaving work on chain, but have no buttons yet.
+- The bell does not ring by itself. `npm run helper` is a small program that rings it, but somebody has to run it.
+- On the demo page you can save, leave, and play the stranger. Moving in from an old pool (`move_in`) and changing the
+  exit address work in the contract and in the tests, but have no buttons yet.
 - We have talked to no real savers yet.
 - The safe understands Blend pools only.
 

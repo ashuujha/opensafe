@@ -146,6 +146,30 @@ fn a_stolen_key_can_only_send_the_money_to_its_owner() {
     assert_eq!((w.cash.balance(&w.thief), w.cash.balance(&key)), (0, 0));
 }
 
+/// Bringing more money along is no way to change the exit.
+#[test]
+fn a_stolen_key_cannot_join_again_with_another_exit() {
+    let w = world();
+    let (key, vault) = (w.rich(1_000), w.stranger());
+    let signed = w.safe.mock_all_auths();
+    signed.join(&key, &(999 * USD), &vault);
+    signed.join(&key, &USD, &w.thief);
+    assert_eq!(w.safe.exit(&key), vault);
+    signed.leave(&key, &w.safe.shares(&key));
+    assert_eq!(w.cash.balance(&vault), 1_000 * USD);
+}
+
+#[test]
+fn nobody_leaves_with_more_shares_than_he_has() {
+    let w = world();
+    let anna = w.saver(100);
+    w.saver(100);
+    let (signed, shares) = (w.safe.mock_all_auths(), w.safe.shares(&anna));
+    for wrong in [shares + 1, 0, -1] {
+        assert_eq!(refusal(signed.try_leave(&anna, &wrong)), Refusal::NotEnoughShares);
+    }
+}
+
 #[test]
 fn a_new_exit_works_after_a_week() {
     let w = world();
