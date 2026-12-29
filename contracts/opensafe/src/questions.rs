@@ -2,9 +2,12 @@
 use crate::types::{Refusal, Rules};
 use soroban_sdk::{contractclient, Address, Env};
 
+// Blend's own interfaces, read from its published chain code.
+#[allow(clippy::too_many_arguments)]
 pub mod pool {
     soroban_sdk::contractimport!(file = "../../vendor/blend/wasm/pool.wasm");
 }
+#[allow(clippy::too_many_arguments)]
 pub mod factory {
     soroban_sdk::contractimport!(file = "../../vendor/blend/wasm/pool_factory.wasm");
 }

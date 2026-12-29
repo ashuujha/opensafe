@@ -8,6 +8,7 @@ use soroban_sdk::{
     Env, IntoVal, Symbol, Vec,
 };
 
+#[allow(clippy::too_many_arguments)]
 pub mod pool {
     soroban_sdk::contractimport!(file = "../../vendor/blend/wasm/pool.wasm");
 }
