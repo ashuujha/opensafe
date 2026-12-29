@@ -65,10 +65,11 @@ const choose = (index) => press("#places .place", index);
 const shot = (name) => page.screenshot({ path: `film/${name}.png` });
 
 await page.mouse.move(at.x, at.y);
-mark("open"); await hold(4);
-if (await page.locator("#join").isVisible()) {
-  await press("#join"); mark("join"); await hold(0.3); await settled(); mark("joined"); await hold(5); await shot("joined");
-}
+mark("open"); await hold(4.5);
+await press("#movein"); mark("movein");
+await page.waitForFunction(() => /one signature/.test(document.getElementById("mine").innerText), null, { timeout: 120_000 });
+mark("signing");
+await settled(); mark("moved"); await hold(7); await shot("joined");
 await scrollTo("#stranger"); mark("stranger"); await hold(2.5);
 await press("#ask"); await settled(); mark("asked-worthless"); await hold(3.5); await shot("worthless");
 await press("#carry"); mark("send"); await settled(); mark("refused"); await hold(3.5); await shot("refused");
@@ -83,9 +84,7 @@ await page.evaluate(() => {
   }
 });
 await hold(3.8);
-if (await page.locator("#leave").isVisible()) {
-  await scrollTo("#top", 0); await hold(0.8); mark("back"); await press("#leave"); mark("leave"); await settled(); mark("left"); await hold(4); await shot("left");
-}
+await scrollTo("#top", 0); await hold(0.8); mark("back"); await press("#leave"); mark("leave"); await settled(); mark("left"); await hold(4.5); await shot("left");
 recorder.stdin.write("q");
 await new Promise((done) => recorder.on("close", done));
 writeFileSync("film/marks.json", JSON.stringify(marks, null, 1));
