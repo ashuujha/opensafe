@@ -24,18 +24,17 @@ There is no owner, no upgrade and no pause button.
 **Savers with a few hundred dollars or more, who do not watch rates.** Blend's main pool on Stellar closed to new loans
 this autumn. On 28 December 2026,
 [4,210 accounts](https://github.com/Dakshhhhh-ops/firebreak/blob/main/packages/census/depositors/README.md) with more
-than a dollar were still inside, with $7.8 million in all. Dollars there earned
-[0.0006% a year](https://github.com/ROHANROOSWELT/Postern/blob/main/docs/evidence/stellar-defi-tam.json), while the new
-pool next door paid about 5.6%.
+than a dollar were still inside, with $7.8 million in all. On 24 December, dollars there earned 0.0006% a year, while
+the new pool next door paid 6.58% ([DefiLlama's figures, as Postern recorded them](https://github.com/ROHANROOSWELT/Postern/blob/main/docs/evidence/stellar-defi-tam.json)).
 
 Most of those accounts are tiny, and for them the gain is cents. OpenSafe is not for them. But 958 accounts hold $100 or
-more, and because the other 3,252 hold less than $100 each, those 958 hold more than 95% of the money. At those rates a
-saver with $1,000 would earn about $40 a year here and almost nothing where the money is now. (A fifth always stays
-at home, and the helper gets a tenth of the extra gain.) It takes one signature, once (`move_in`), and no person and no
-bot ever holds a key to the money.
+more, and because the other 3,252 hold less than $100 each, those 958 hold more than 95% of the money. At the rates of
+24 December, a saver with $1,000 would earn about $47 a year here and almost nothing where the money is now. (A fifth
+stays at home, and the helper gets a tenth of the extra gain.) It takes one signature, once (`move_in`), and no person
+and no bot ever holds a key to the money.
 
-**Helpers who do watch.** Nobody would watch one account: even on $1,000, the helper's tenth is about $4.50 a year. In
-one shared safe, a visit costs the same for one saver as for a hundred, and one visit serves them all.
+**Helpers who do watch.** Nobody would watch one account: even on $1,000, the helper's tenth is about $5 a year. In one
+shared safe, a visit costs the same for one saver as for a hundred, and one visit serves them all.
 
 ## How it works
 
@@ -62,8 +61,9 @@ flowchart LR
 
 - **The window.** A new pool waits a week. Its rate comes from two readings of its own meter, at least a week
   apart, so a rate that is pumped up for a minute does not count.
-- **A little at a time.** A pool may hold a tenth more of the savings for each week in the window, never more than
-  80%, and never more than a quarter of the pool.
+- **A little at a time.** A pool may hold a tenth more of the savings for each week in the window, up to 80%, and the
+  safe may be no more than a quarter of the pool. Both limits are checked at the moment the safe moves money, not in
+  between.
 - **The count.** After every move the safe counts everything. If more than rounding is missing, all is undone.
 - **The pay.** Helpers get shares, only from real gain. The last month of it stays at risk, and goes to whoever
   rings the bell when a rule broke.
@@ -154,9 +154,22 @@ Optional environment variables: `PORT` for the page, `RPC_URL` for another Stell
 - A price list that lies. The safe trusts the same one as the pool it started with.
 - A fault in Blend itself, or loans that turn bad faster than a pool's insurance can cover.
 - The issuer of a dollar coin, who can freeze it.
-- A pool with no cash left. Savers wait until borrowers pay back.
-- A strange coin that waits at a pool's door from before its boss's hands were tied, if nobody names it in the week
-  that the pool stands in the window. [This test](tests/tests/bell.rs) shows how naming it works.
+- A pool with no cash left. Savers wait until borrowers pay back, and until then they cannot take out their part of
+  the money at home either.
+
+A stress test on 29 December found more, in the rules of the safe itself. They are open, and each needs a new version
+of the contract:
+
+- A big deposit followed by a withdrawal pulls savings back home, so they earn less until someone calls `carry` again.
+  In a test, the share that earns interest fell from 80% to 7%. The helper on watch repairs it within minutes.
+- The quarter limit can be passed by lending to the pool, moving the safe in and pulling out again, all in one
+  transaction. In a test, the safe became 89% of the pool.
+- A helper can be paid although savers earned less than in the old pool. In a test where the rate swung, the helper
+  got $6.00 while savers earned $71.68 less.
+- A helper who brought the safe to a pool that breaks a rule can ring the bell and keep the pay.
+- A coin that waits at a pool's door, together with a wrong price for it on the shared list, can cost the savers most
+  of what is lent out: $80,000 of $100,000 in a test. Naming the coin in time stops it
+  ([this test](tests/tests/bell.rs) shows how), but the helper program does not look for such coins yet.
 
 ## What comes next
 
