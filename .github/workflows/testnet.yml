@@ -1,0 +1,17 @@
+name: testnet
+on:
+  workflow_dispatch:
+  push:
+    paths: ["scripts/**", ".github/workflows/testnet.yml"]
+permissions:
+  contents: write
+concurrency: testnet
+jobs:
+  testnet:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/check.mjs
