@@ -85,7 +85,7 @@ await glideTo(await stagePoint(319, 212)); await hold(0.4);
 mark("grab"); await page.mouse.down(); await hold(0.2);
 await glideTo(await stagePoint(430, 60), 40); await glideTo(await stagePoint(90, 230), 44); await hold(0.35);
 await page.mouse.up(); mark("drop");
-await verdict("says no"); mark("refused"); await settled(); await hold(3); await shot("refused");
+await page.waitForFunction(() => document.getElementById("s-signtext").textContent === "NO", null, { timeout: 120_000 }); mark("punch"); await verdict("says no"); mark("refused"); await settled(); await hold(3); await shot("refused");
 await choose(3); mark("trust-me"); await hold(1.0); await press("#ask"); mark("ask-hands"); await settled(); mark("asked-hands"); await hold(2.5);
 await scrollTo("#saver", 0); mark("saver"); await hold(1.2);
 await page.evaluate(() => { const r = document.getElementById("amount"); let v = 1000; const t = setInterval(() => { v += 200; r.value = v; r.dispatchEvent(new Event("input")); if (v >= 8000) clearInterval(t); }, 45); });
