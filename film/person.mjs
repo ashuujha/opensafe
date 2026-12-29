@@ -18,7 +18,16 @@ const x = (...args) => execFileSync("xdotool", args.map(String));
 // Where the page is on the screen: ask the page itself where it felt the mouse.
 await page.goto("data:text/html,<body style='margin:0;height:100vh'>");
 await page.evaluate(() => addEventListener("mousemove", (e) => (window.felt = [e.clientX, e.clientY])));
-const feel = async (sx, sy) => { x("mousemove", sx, sy); await pause(0.25); return page.evaluate(() => window.felt); };
+const feel = async (sx, sy) => {
+  // The window may still be opening: move until the page feels it.
+  for (let i = 0; i < 80; i++) {
+    await page.evaluate(() => (window.felt = undefined));
+    x("mousemove", sx + (i % 2 ? 3 : -3), sy); await pause(0.12); x("mousemove", sx, sy); await pause(0.3);
+    const felt = await page.evaluate(() => window.felt);
+    if (felt) return felt;
+  }
+  throw new Error("the page never felt the mouse");
+};
 const a = await feel(600, 500), b = await feel(1200, 900);
 const scale = 600 / (b[0] - a[0]);
 const origin = [600 - a[0] * scale, 500 - a[1] * scale];
