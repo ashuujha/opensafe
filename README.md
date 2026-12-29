@@ -17,7 +17,7 @@ There is no owner, no upgrade and no pause button.
 
 > Testnet only. Nobody outside the team has checked this code. Keep real money away from it.
 
-[![The demo page, "Steal this money": a safe, a robot thief, and the stall of a pool that passed six of six questions](docs/page.png)](https://ashuujha.github.io/opensafe/)
+[![The demo page, "Steal this money": somebody drags the money out of the safe to a thief's stall, the contract says no, and a boxing glove sends the robot thief flying](docs/rob.gif)](https://ashuujha.github.io/opensafe/)
 
 **[Try to rob it yourself.](https://ashuujha.github.io/opensafe/)** Drag the money out of the safe and drop it on a
 stall. Each drop is a real call to the contract on testnet.
