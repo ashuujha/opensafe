@@ -12,6 +12,7 @@
     "start": "node scripts/serve.mjs",
     "test": "stellar contract build && cargo test",
     "helper": "node scripts/helper.mjs",
+    "look": "node scripts/look.mjs",
     "testnet": "node scripts/testnet.mjs"
   },
   "dependencies": {

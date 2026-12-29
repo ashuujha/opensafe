@@ -5,3 +5,4 @@ test_snapshots/
 .env
 *.log
 .DS_Store
+look/

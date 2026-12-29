@@ -1,0 +1,33 @@
+# Opens the demo page in a real browser and plays through it, against the contracts on testnet.
+name: demo page works
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["web/**", "scripts/look.mjs", "scripts/site.mjs", ".github/workflows/look.yml"]
+  workflow_run:
+    workflows: [testnet]
+    types: [completed]
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm install --no-save playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          npm start &
+          sleep 3
+          npm run look
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: look
+          path: look
