@@ -1,7 +1,6 @@
 # Keeps one helper awake for the live safe on testnet, so that somebody is always watching, and the demo
 # page can show when. It looks every two minutes. A run lasts about four and a half hours and then starts its
-# successor. Once an
-# hour a short job looks whether one is still running, and starts one if not.
+# successor. Once an hour a short job looks whether one is still running, and starts one if not.
 #
 # The long runs hang on the branch "helper", so that they do not show as unfinished checks on main. That
 # branch only has to hold this file: the helper's code always comes from main.

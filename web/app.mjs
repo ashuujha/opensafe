@@ -53,7 +53,8 @@ let safe;
 
 const dollar = { asset: new Asset("TUSD", record.people.issuer) };
 /** What the last look found. `yearly` is what a dollar in the safe earns in a year, after the helper's part. */
-const now = { worth: 0, yearly: 0, at: 0, place: undefined, cash: 0, part: 0, clock: 0, looked: 0 };
+const now = { worth: 0, yearly: 0, at: 0, place: undefined, cash: 0, part: 0, clock: 0, looked: 0, saved: false };
+const played = new Date(record.played).toLocaleString("en-GB", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
 /** The visitor's own savings, in ten-millionths of a dollar. */
 const mine = { claim: 0 };
 let fee;
@@ -69,9 +70,9 @@ async function look() {
   const away = worth - books.loose;
   const part = Number(away) / Number(worth);
   const place = PLACES.find(([key]) => record.pools[key].id === books.place);
-  const [rate, looked, cash] = place
+  const [{ rate, saved }, looked, cash] = place
     ? await Promise.all([rateOf(place[0]), lastLook(books.place), balance(books.place, dollar).catch(() => away)])
-    : [0, 0, 0];
+    : [{ rate: 0 }, 0, 0];
   // The helper who brought the savings here gets a tenth of what they earn above the last place.
   const helpers = books.helper ? fee * Math.max(0, rate - Number(books.base) / DOLLAR) : 0;
   Object.assign(now, {
@@ -83,6 +84,7 @@ async function look() {
     part,
     clock: Number(ledger.closeTime),
     looked,
+    saved,
   });
   if (visitor) mine.claim = Number(await safe.look(asker, "claim", { who: visitor.publicKey() }));
   $("leave").hidden = !mine.claim;
@@ -91,7 +93,12 @@ async function look() {
 
   $("home").textContent = `${money(books.loose, 2)} at home`;
   $("out").textContent = place ? `${money(away, 2)} away` : "nothing away";
-  $("where").textContent = place ? `lent out by ${place[1]}, at ${(rate * 100).toFixed(2)}% a year` : "every dollar is at home";
+  const percent = `${(rate * 100).toFixed(2)}% a year`;
+  $("where").textContent = !place
+    ? "every dollar is at home"
+    : saved
+      ? `lent out by ${place[1]}. No fresh reading: it paid ${percent} when last measured, on ${played} UTC`
+      : `lent out by ${place[1]}, at ${percent}`;
   $("split").style.setProperty("--home", `${Math.round((1 - part) * 100)}fr`);
   $("split").style.setProperty("--out", `${Math.round(part * 100)}fr`);
   const all = mine.claim ? `Everybody's savings together: ${money(worth, 2)}. ` : "";
@@ -99,12 +106,15 @@ async function look() {
   show();
 }
 
-/** What a pool really paid, by its own meter. Without a fresh reading we show what it paid in the story. */
+/**
+ * What a pool really paid, by its own meter. If nobody has read the meter lately, the safe has no rate to give.
+ * Then the page shows the rate that was saved when the story was played, and says so.
+ */
 async function rateOf(key) {
   try {
-    return Number(await safe.look(asker, "paid", { place: record.pools[key].id })) / DOLLAR;
+    return { rate: Number(await safe.look(asker, "paid", { place: record.pools[key].id })) / DOLLAR };
   } catch {
-    return record.rates[key] / 100;
+    return { rate: record.rates[key] / 100, saved: true };
   }
 }
 
@@ -129,10 +139,11 @@ function show() {
     : quiet < QUIET
       ? `A helper last looked ${span(quiet)} ago.`
       : `No helper has looked for ${span(quiet)}. Anyone can be one: npm run helper.`;
+  const rate = now.saved ? "the last measured rate" : "today's rate";
   if (!mine.claim) {
     $("whose").textContent = "Everybody's savings";
     $("worth").textContent = money(now.worth * grown);
-    $("earn").textContent = `$1,000 here would earn about $${(1000 * now.yearly).toFixed(0)} a year at today's rate.`;
+    $("earn").textContent = `$1,000 here would earn about $${(1000 * now.yearly).toFixed(0)} a year at ${rate}.`;
     return;
   }
   // A saver's part of what is away has to come out of the pool, and the pool can only pay what it has in cash.
@@ -140,7 +151,7 @@ function show() {
   const out = free >= mine.claim ? "all of it" : money(free, 2);
   $("whose").textContent = "Your savings";
   $("worth").textContent = money(mine.claim * grown);
-  $("earn").textContent = `About $${((mine.claim / DOLLAR) * now.yearly).toFixed(2)} a year at today's rate. You can take out ${out} today.`;
+  $("earn").textContent = `About $${((mine.claim / DOLLAR) * now.yearly).toFixed(2)} a year at ${rate}. You can take out ${out} today.`;
 }
 
 // -------------------------------------------------------------------------------- the visitor saves
