@@ -1,5 +1,5 @@
 // Opens the live page in an ordinary Chrome window and uses it with the system's own mouse and keyboard, while
-// ffmpeg records the screen.
+// ffmpeg records the screen. Recorded with the safe that is live since 30 December.
 import { chromium } from "playwright";
 import { spawn, execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
