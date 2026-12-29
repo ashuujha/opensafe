@@ -38,3 +38,7 @@ The safe runs the code with the fingerprint `776bf64883becaf3a718db8e0c62e496c78
 | The helper | points at Better again, now that it is open | 80% of $10,001.00 is away | [24b4e5…a910](https://stellar.expert/explorer/testnet/tx/24b4e52046db677d1f58ba161edbdfe6404ef251ef56b7e61f0c8e5ce42ba910) |
 
 By its own meter, Steady paid 1.12% a year and Better 4.41%.
+
+Added for the demo page: Old Pool, [CDNXFJX7TYEOWWXEO7OG5MGX36AVXJTH43B2DVDW5KYMM6EEISJKFIYD](https://stellar.expert/explorer/testnet/contract/CDNXFJX7TYEOWWXEO7OG5MGX36AVXJTH43B2DVDW5KYMM6EEISJKFIYD). It is closed to new loans
+([transaction](https://stellar.expert/explorer/testnet/tx/175119b25142651cb6fcdb204ac694cea8214b7e8a666612405c4efec93213c6)), nobody borrows there, and savings in it earn nothing. "Move my savings
+in" on the page takes a visitor's play money out of it and into the safe with one signature.
