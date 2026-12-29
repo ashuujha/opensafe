@@ -418,7 +418,8 @@ function button(id, job, failed) {
       await job(pool);
     } catch (error) {
       const known = error instanceof Refused && error.code;
-      await failed(known ? `The safe says no. ${reason(error.code)}` : explain(error), error, pool, id);
+      const text = known ? reason(error.code) : explain(error);
+      await failed(known && !text.startsWith("Nothing moved") ? `The safe says no. ${text}` : text, error, pool, id);
     } finally {
       controls.forEach((one) => (one.disabled = false));
     }
