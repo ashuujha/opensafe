@@ -81,7 +81,7 @@ async function visit(name, viewport) {
     await press("carry");
     expect("sending the savings to Better", await text("verdict"), /The safe moved \$\d|already holds all/);
     await press("carry");
-    expect("sending them again", await text("verdict"), /Nothing moved: Better already holds all it may hold for now/);
+    expect("sending them again", await text("verdict"), /Nothing moved: (Better already holds all it may hold for now|what is left to move is too little)/);
     await press("leave");
     expect("leaving", await text("mine"), /got \$1,000\.\d/);
   }

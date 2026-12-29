@@ -17,7 +17,10 @@ There is no owner, no upgrade and no pause button.
 
 > Testnet only. Nobody outside the team has checked this code. Keep real money away from it.
 
-[![The demo page: $11,001 in the safe, a third at home, the rest lent out at 4.43% a year](docs/page.png)](https://ashuujha.github.io/opensafe/)
+[![The demo page, "Steal this money": a safe, a robot thief, and the stall of a pool that passed six of six questions](docs/page.png)](https://ashuujha.github.io/opensafe/)
+
+**[Try to rob it yourself.](https://ashuujha.github.io/opensafe/)** Drag the money out of the safe and drop it on a
+stall. Each drop is a real call to the contract on testnet.
 
 ## Who it is for
 
@@ -32,6 +35,8 @@ more, and because the other 3,252 hold less than $100 each, those 958 hold more 
 24 December, a saver with $1,000 would earn about $47 a year here and almost nothing where the money is now. (A fifth
 stays at home, and the helper gets a tenth of the extra gain.) It takes one signature, once (`move_in`), and no person
 and no bot ever holds a key to the money.
+
+![The saver's side of the demo: a slider shows what an amount would earn in a year, next to the live state of the safe](docs/saver.png)
 
 **Helpers who do watch.** Nobody would watch one account: even on $1,000, the helper's tenth is about $5 a year. In one
 shared safe, a visit costs the same for one saver as for a hundred, and one visit serves them all.
@@ -57,7 +62,7 @@ flowchart LR
 | 5. Can anybody change your rules? | The boss must be a contract with tied hands, and no change may be waiting. Blend shows waiting changes to no contract, so the safe tries to finish them itself: the answer "not yet" gives them away | Good rules today, bad rules next week |
 | 6. Are you open and insured? | Makes the pool look at its own insurance now | A pool on its way out |
 
-![A thief's pool in the demo: the first answer is good, the second is not, and the savings stay where they are](docs/refused.png)
+![A thief's pool in the demo: the first lamp is green, the second is red, and the savings stay in the safe](docs/refused.png)
 
 - **The window.** A new pool waits a week. Its rate comes from two readings of its own meter, at least a week
   apart, so a rate that is pumped up for a minute does not count.
