@@ -17,6 +17,8 @@ There is no owner, no upgrade and no pause button.
 
 > Testnet only. Nobody outside the team has checked this code. Keep real money away from it.
 
+[![The demo page: $11,001 in the safe, a third at home, the rest lent out at 4.43% a year](docs/page.png)](https://ashuujha.github.io/opensafe/)
+
 ## Who it is for
 
 **Savers who do not watch.** Blend's main pool on Stellar closed to new loans this autumn. On 28 December 2026,
@@ -50,6 +52,8 @@ flowchart LR
 | 5. Can anybody change your rules? | The boss must be a contract with tied hands, and no change may be waiting. Blend shows waiting changes to no contract, so the safe tries to finish them itself: the answer "not yet" gives them away | Good rules today, bad rules next week |
 | 6. Are you open and insured? | Makes the pool look at its own insurance now | A pool on its way out |
 
+![A thief's pool in the demo: the first answer is good, the second is not, and the savings stay where they are](docs/refused.png)
+
 - **The window.** A new pool waits a week. Its rate comes from two readings of its own meter, at least a week
   apart, so a rate that is pumped up for a minute does not count.
 - **A little at a time.** A pool may hold a tenth more of the savings for each week in the window, never more than
@@ -67,7 +71,7 @@ flowchart LR
 | What happened | Transaction |
 | --- | --- |
 | A thief shows the safe a pool with a worthless coin, and hears no | [`068ffca0…ecaad4`](https://stellar.expert/explorer/testnet/tx/068ffca0004c985b1f7669bdb9262a6566db450635d87d99253d1043e4ecaad4) |
-| The thief tries to send the savings there, and the transaction fails | [`a16a39bf…aa1b0e`](https://stellar.expert/explorer/testnet/tx/a16a39bfe0f201611aed78ebff1dd965bb542f32d4cce3f21959761e7aaa1b0e) |
+| The thief tries to send the savings there, and the transaction fails | [`12c7287d…8191ad`](https://stellar.expert/explorer/testnet/tx/12c7287deed4bc894c51848fc617f4bcb13472967ed301ea58614e22c78191ad) |
 | A stranger points at a better pool, and the safe moves there by itself | [`7b77d7f3…17ef2e`](https://stellar.expert/explorer/testnet/tx/7b77d7f3b702960a45a60371e4e352f9471b1e60573f8cb31195f8c90217ef2e) |
 | That pool closes, a stranger rings the bell, and the money comes home | [`4b537cfe…41106a`](https://stellar.expert/explorer/testnet/tx/4b537cfe1ae3acb4eb2466723431ad8144fe0689f633140698f22beb5c41106a) |
 | Boris leaves with $2,500.0003450. He had put in $2,500 | [`ca7b4bb6…3d0739`](https://stellar.expert/explorer/testnet/tx/ca7b4bb696546dd57f313ccf1c0c646a2e8ad596d16a537ad51b167cc13d0739) |

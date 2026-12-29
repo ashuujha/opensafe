@@ -1,4 +1,5 @@
 //! How money moves when everybody is honest, and when somebody only pretends.
+use attacks::thieves::*;
 use attacks::*;
 
 #[test]
@@ -74,6 +75,43 @@ fn our_own_weight_counts() {
     assert!(there > here + limits().margin);
     let answer = w.safe.try_carry(&near.address, &w.stranger());
     assert_eq!(refusal(answer), Refusal::DoesNotPayMore);
+}
+
+/// A place that pays next to nothing is not worth leaving home for.
+#[test]
+fn a_place_must_be_worth_the_risk() {
+    let w = world();
+    w.saver(100_000);
+    let quiet = w.busy_pool(&w.team, LOW, 100_000); // only a tenth of its money is lent out
+    w.safe.note(&quiet.address);
+    w.days(7);
+    assert!(w.safe.paid(&quiet.address) < limits().floor);
+    let answer = w.safe.try_carry(&quiet.address, &w.stranger());
+    assert_eq!(refusal(answer), Refusal::DoesNotPayMore);
+}
+
+/// The last line of defence. Suppose that somebody trusted a maker he should not have trusted, and that
+/// its pool gives six good answers and then keeps one dollar in a hundred. The count finds it.
+#[test]
+fn a_pool_that_keeps_a_little_is_caught_by_the_count() {
+    let w = world();
+    let maker = w.e.register(YesMaker, ());
+    let leaky = w.e.register(LeakyPool, (w.good.address.clone(),));
+    let trusted = Trusted {
+        makers: Vec::from_array(&w.e, [maker]),
+        bosses: Vec::from_array(&w.e, [w.team.clone()]),
+        boss_makers: Vec::new(&w.e),
+    };
+    let first = &w.first.address;
+    let safe = make_safe(&w.e, &w.team, first, &w.cash.address, trusted, limits());
+    let anna = w.rich(1_000);
+    safe.mock_all_auths().join(&anna, &(1_000 * USD), &anna);
+    safe.note(&leaky);
+    w.days(7);
+    assert_eq!(safe.ask(&leaky, &None), 0);
+    assert_eq!(refusal(safe.try_carry(&leaky, &w.stranger())), Refusal::MoneyIsMissing);
+    assert_eq!((safe.books().place, w.cash.balance(&leaky)), (None, 0)); // everything is undone
+    assert_eq!(safe.claim(&anna), 1_000 * USD);
 }
 
 /// Somebody reads the meter every day. That does not make the week shorter.

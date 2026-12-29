@@ -116,3 +116,80 @@ pub fn pool_in_costume<'a>(w: &World<'a>) -> (pool::Client<'a>, WardrobeClient<'
     pool.mock_all_auths().set_status(&0);
     (pool, wardrobe)
 }
+
+/// A maker who says yes to everything.
+#[contract]
+pub struct YesMaker;
+
+#[contractimpl]
+impl YesMaker {
+    pub fn is_pool(_e: Env, _pool_address: Address) -> bool {
+        true
+    }
+}
+
+#[contracttype]
+enum Leak {
+    Honest,
+    Supply,
+}
+
+/// Gives every answer that an honest pool gives, and keeps a hundredth of what it is given.
+#[contract]
+pub struct LeakyPool;
+
+#[contractimpl]
+impl LeakyPool {
+    pub fn __constructor(e: Env, honest: Address) {
+        e.storage().instance().set(&Leak::Honest, &honest);
+    }
+
+    pub fn get_config(e: Env) -> pool::PoolConfig {
+        Self::honest(&e).get_config()
+    }
+
+    pub fn get_reserve_list(e: Env) -> Vec<Address> {
+        Self::honest(&e).get_reserve_list()
+    }
+
+    pub fn get_reserve(e: Env, asset: Address) -> pool::Reserve {
+        Self::honest(&e).get_reserve(&asset)
+    }
+
+    pub fn get_admin(e: Env) -> Address {
+        Self::honest(&e).get_admin()
+    }
+
+    pub fn update_status(e: Env) -> u32 {
+        Self::honest(&e).update_status()
+    }
+
+    pub fn get_positions(e: Env, _address: Address) -> pool::Positions {
+        let supply: i128 = e.storage().instance().get(&Leak::Supply).unwrap_or(0);
+        let supply = soroban_sdk::map![&e, (1, supply)]; // dollars are its second coin
+        let nothing = soroban_sdk::Map::new(&e);
+        pool::Positions { supply, collateral: nothing.clone(), liabilities: nothing }
+    }
+
+    pub fn submit(
+        e: Env,
+        from: Address,
+        _spender: Address,
+        _to: Address,
+        requests: Vec<pool::Request>,
+    ) -> pool::Positions {
+        let wish = requests.get_unchecked(0);
+        let me = e.current_contract_address();
+        token::Client::new(&e, &wish.address).transfer(&from, &me, &wish.amount);
+        let meter = Self::honest(&e).get_reserve(&wish.address).data.b_rate;
+        let receipts = wish.amount * 99 / 100 * opensafe::METER / meter;
+        e.storage().instance().set(&Leak::Supply, &receipts);
+        Self::get_positions(e, from)
+    }
+}
+
+impl LeakyPool {
+    fn honest(e: &Env) -> pool::Client<'_> {
+        pool::Client::new(e, &e.storage().instance().get(&Leak::Honest).unwrap())
+    }
+}
