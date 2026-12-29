@@ -29,15 +29,15 @@ jobs:
         uses: Swatinem/rust-cache@v2
       - if: inputs.what != 'old-pool'
         run: stellar contract build && npm run testnet
-      - name: Write it down
+      - name: Write it down, on the branch that this ran from
         run: |
           git config user.name "Ashutosh"
           git config user.email "186135145+ashuujha@users.noreply.github.com"
           cp deployments/testnet.json docs/TESTNET.md /tmp
-          git fetch origin main
-          git checkout --force -B main origin/main
+          git fetch origin "$GITHUB_REF_NAME"
+          git checkout --force -B written FETCH_HEAD
           mkdir -p deployments docs
           cp /tmp/testnet.json deployments && cp /tmp/TESTNET.md docs
           git add deployments docs/TESTNET.md
           git commit -m "What happened on testnet"
-          git push origin main
+          git push origin "HEAD:$GITHUB_REF_NAME"

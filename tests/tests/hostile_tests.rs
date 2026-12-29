@@ -3,6 +3,7 @@
 //! `cargo test -p attacks --test hostile_tests -- --nocapture` prints the numbers.
 use attacks::thieves::*;
 use attacks::*;
+use soroban_sdk::{contract, contractimpl, vec};
 
 /// How much of the savings is lent out, in percent.
 fn away(w: &World) -> f64 {
@@ -74,6 +75,20 @@ fn an_empty_pool_does_not_lock_what_never_went_there() {
     assert!(w.cash.balance(&anna) >= 989 * USD);
 }
 
+/// Interest makes the part that is away grow a little. A saver who leaves then still gets his part of both.
+#[test]
+fn home_never_pays_less_than_its_part() {
+    let MovedIn { w, p, .. } = moved_in(false);
+    let whale = w.saver(50_000);
+    w.safe.note(&p.address);
+    w.safe.carry(&p.address, &w.stranger());
+    w.weeks(40);
+    let before = away(&w);
+    assert!(before > 80.3);
+    w.safe.mock_all_auths().leave(&whale, &(w.safe.shares(&whale) / 2));
+    assert!((away(&w) - before).abs() < 0.0001);
+}
+
 // ------------------------------------------------------------------------------ closed: the helper's pay
 
 /// What the savings away earned above the old pool since the helper brought them, in dollars, and what the helper
@@ -138,6 +153,23 @@ fn a_helper_earns_nothing_while_the_savers_are_behind() {
     }
 }
 
+#[test]
+fn a_new_helper_does_not_inherit_what_another_place_lost() {
+    let w = world();
+    w.saver(100_000);
+    let (one, two) = (w.stranger(), w.stranger());
+    w.weeks(9);
+    w.safe.carry(&w.first.address, &w.stranger());
+    w.weeks(1);
+    w.safe.carry(&w.good.address, &one);
+    w.mint(&w.cash.address, &w.bank, 10_000_000 * USD);
+    assert!(request(&w.good, &w.bank, &[(REPAY, &w.cash.address, ALL / 1000)]));
+    w.weeks(3);
+    assert!(w.safe.books().short > USD);
+    w.safe.carry(&w.first.address, &two);
+    assert_eq!((w.safe.books().short, w.safe.books().helper), (0, Some(two)));
+}
+
 // -------------------------------------------------------------------------- closed: the guilty helper
 
 /// A helper has brought the safe to a pool whose boss then breaks a rule. Somebody rings. Returns the pay that was
@@ -172,4 +204,75 @@ fn somebody_else_who_rings_gets_half_and_the_savers_get_the_other() {
     let (at_risk, guilty, ringer, savers) = broken_pool(|w, _| w.stranger());
     assert!(at_risk > 0);
     assert_eq!((guilty, ringer, savers), (0, at_risk / 2, at_risk - at_risk / 2));
+}
+
+// ----------------------------------------------------------------------------------- open, and in the README
+
+/// OPEN. The limit of a quarter is checked when money moves. A thief makes the pool big for one moment.
+#[contract]
+pub struct Flash;
+#[contractimpl]
+impl Flash {
+    pub fn go(e: Env, safe: Address, place: Address, cash: Address, amount: i128) {
+        let me = e.current_contract_address();
+        let pool = pool::Client::new(&e, &place);
+        let wish = |request_type: u32, amount: i128| {
+            vec![&e, pool::Request { request_type, address: cash.clone(), amount }]
+        };
+        pool.submit(&me, &me, &me, &wish(SUPPLY, amount));
+        OpenSafeClient::new(&e, &safe).carry(&place, &me);
+        pool.submit(&me, &me, &me, &wish(WITHDRAW, ALL));
+    }
+}
+
+#[test]
+fn open_one_transaction_makes_us_bigger_than_a_quarter_of_a_pool() {
+    let w = world();
+    w.saver(100_000);
+    let small = w.pool(&w.thief, &w.prices.address, &w.coins(), REAL, 2_000_000, true);
+    lend(&small, &w.bank, &w.cash, &w.xlm, 10_000, 8_500);
+    w.tie(&small, &w.thief);
+    for _ in 0..8 {
+        w.safe.note(&small.address);
+        w.days(7);
+    }
+    w.safe.note(&small.address);
+    let honest = w.safe.try_carry(&small.address, &w.thief);
+    assert_eq!(refusal(honest), Refusal::WeWouldBeTooBig);
+    let flash = w.e.register(Flash, ());
+    w.mint(&w.cash.address, &flash, 300_000 * USD);
+    w.e.mock_all_auths_allowing_non_root_auth();
+    let flash = FlashClient::new(&w.e, &flash);
+    flash.go(&w.safe.address, &small.address, &w.cash.address, &(300_000 * USD));
+    let data = small.get_reserve(&w.cash.address).data;
+    let ours = w.safe.worth() - w.safe.books().loose;
+    let part = ours as f64 / (data.b_supply * data.b_rate / 1_000_000_000_000) as f64;
+    println!("open: we are {:.1}% of the pool, and the limit is 25%", part * 100.0);
+    assert!(part > 0.8);
+}
+
+/// OPEN. A coin that waits at the pool's door is found only if somebody names it. If the shared price list has a
+/// wrong price for it as well, the savings away are gone.
+#[test]
+fn open_a_hidden_coin_with_a_wrong_price_costs_what_is_away() {
+    let w = world();
+    w.saver(100_000);
+    let fake = overpriced_coin(&w);
+    let p = w.busy_pool(&w.thief, REAL, 800_000);
+    p.mock_all_auths().queue_set_reserve(&fake, &rules_for(2));
+    w.tie(&p, &w.thief);
+    for _ in 0..8 {
+        w.safe.note(&p.address);
+        assert_eq!(w.safe.ask(&p.address, &None), 0); // nobody names the coin
+        w.days(7);
+    }
+    w.safe.note(&p.address);
+    assert_ne!(w.safe.ask(&p.address, &Some(fake.clone())), 0); // and somebody could
+    w.safe.carry(&p.address, &w.thief);
+    p.set_reserve(&fake);
+    w.grab(&p, &w.thief, &fake, 1_000 * USD);
+    w.others_run_first(&p);
+    w.safe.ring(&w.bank, &p.address, &None);
+    println!("open: ${} of $100,000 came home", w.safe.books().loose / USD);
+    assert!(w.safe.books().loose < 21_000 * USD);
 }
