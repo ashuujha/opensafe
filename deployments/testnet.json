@@ -4,137 +4,181 @@
     "passphrase": "Test SDF Network ; September 2015",
     "rpc": "https://soroban-testnet.stellar.org"
   },
-  "played": "2026-12-29T15:50:47.000Z",
+  "played": "2026-12-29T16:07:02.591Z",
   "opensafe": {
-    "id": "CCJUEUH6X43INTBRNKYBUKS3D72L5RL5ME7PE2WKMBNCSTE453TIPOHR",
+    "id": "CCOPY6TIIHZFF36BLDDFEJIIBS3LMGZ26UKYKQILP56JNPXXGMS2EFEP",
     "codeHash": "39c0253832ce8b96f7399775ce7cef7b6638004c58e3fc4e0958eaed3417bd01"
   },
+  "faucet": "CASFCEZKAC7S6JWFHEP5GWTY4WZ62A6V3MN7VJZRLMRJCIHOYYM5I2UE",
+  "bossMaker": {
+    "id": "CDOH5RLZ3CQZ2OMXLBOU5QFYS2LUE5WPUBEAQC6VTNSHLXYZ6XQUWRQH",
+    "codeHash": "b15e80d8ed85b59c6d8cae436658997229777f301c1d549d7a2c81814cd76154",
+    "makes": "540e71e4f209c47a360f5a84dc423a2a9d94a84b7d3934c761fe30ba6c2f10e2"
+  },
   "blend": {
-    "poolFactory": "CCHQH27QPHOQ54BANIJU7KQ5QMIUYWDIY57XGYHTHQL7TMVZU6VZRMAL"
+    "poolFactory": "CDIWQNQRBIK4UQZAY5K6GKIZISA2QBH46Y25PUDZIZFSKLIWVHWIDEHY",
+    "backstop": "CC4HH7SJ3W5D5SZ4HBOXK76D3IYKAL66GMBPYBTKC2PPNNV4OGSXBGFU",
+    "emitter": "CBL7P5NMWTZIVTWAIMEZ2PULXXBLS5WF4T3VHKNDWZAA54F3B7GZFLGA",
+    "comet": "CADGWFIOTC77UADRDXR3YVRUCP4P2FLDES2ZTCM7OECB75P2VUG2TVMN"
+  },
+  "priceLists": {
+    "common": "CACLD3Q7LU2G67EVZY3U7Q2NV6C4XOTPNNJ4F4XO7KCAMPPGLFSALT3K",
+    "thiefs": "CCK63UDQGYUDRNRTJQKLTCGDN37EXJC5BTKMFCEXM7T5ECTUWKAB7P7K"
+  },
+  "coins": {
+    "usd": "CAIAV2G27OYSMSSVG3IHSRMXVJW6D4E5IAAJIUAHLZDN23HHMEV5VK2C",
+    "xlm": "CDZHEKPOGIAYZT6EG32PO3Y32MYBRIV757DJ7KEJC7VWX33NQXFWDRLW",
+    "blnd": "CBA2B7OTCLP5YNVRI552SRQINX7WJNTKHE3ZI57RNNUKDOKVOC35SHZV",
+    "fake": "CDEGBB6SGRAZM7M4Q7Q7N2DOKOSQWMOW2ZKM3BVAUEWYWKODFC47ZISD"
   },
   "pools": {
     "steady": {
-      "id": "CCRFUC7HW2LSK44HK4DJUTNJTGPKUCULDKA6A7WEKAARV2QNIO2U2YRY"
+      "id": "CDDXXOMMJWY2YM7O6HQ2BCGJWKGHV2J3TUAGJNBQDZGJMVZHISNY4URA",
+      "boss": "CBPHQCL42VQEACZU3J6DFLF7YWSNCUOTELVI2KUJW2P4ZHISOW43WNCW"
     },
     "better": {
-      "id": "CBIBBKX4FS7FZB63PS7GLPVUYJOLRRX5X2WRVSVEICMDXLVLSSDPRYMS"
+      "id": "CBXS2RPU2RYNC7YIRKLRDDGJ2PQ4O43IRJ2TRFZHZUWP5USOX5XBTICR",
+      "boss": "CBVT4FDJE2QALLKOWMXUYKF3XMJK73ZLPWDTWKLCT7PLTH7BYCTMAFFT"
     },
     "worthless": {
-      "id": "CDZUEUOMFSLT6QKYVOFADZHJ76RLKXYQOH2FV4H37WOCWKHGB7BG4I75"
+      "id": "CC6LRGTGUYZY3Q47ZHRKOI76REHKRBCOFLH4KKJRXZKSZ6Z467CVAWPQ"
     },
     "freeHands": {
-      "id": "CBZ4KBSI5PU3YDKO3XRIOKUAACYJAMNHYYAEPQX3U3KQAL6R42ACQNLK"
+      "id": "CBYX6B2TBRFMG2NIETIRI3LX7JDLLU4JXNCV57IKKP6JDMNM6XWPOB26"
     }
   },
   "people": {
-    "team": "GAIH3ULLFQ4DGSECF2AR555KZ4KNDGEKN4AFI4SU2M7B43MGK3QJZNSR"
+    "issuer": "GB3NQ62IKVATGCC6TP4JX5BVVN34VURUIE5KEXNGR63Y3NWIK6M7P45J",
+    "team": "GCFVGRBELW5RZGLDHY6AEJKXYLU3ACBMH7VSSR3JJK5LSFWMZJSIBH24",
+    "bank": "GDME3WU3A6I4RITRGPBBRDNOZ6WZNNI4LHPXKKPIS2K5XETKSXPRCAW7",
+    "bossOne": "GAKNQEO576G5KNS4732UVVVSWFQE72DRPYM3UCRR56I5JVFXULWPHFLM",
+    "bossTwo": "GD4DI73RZYCXJKY43XCSJB4WT3VVUKYPVYC62VZZWI63OFVA2H43BDNM",
+    "thief": "GDQYKZVK7Q3TKOWN6XIU6LYRO3AS4W6Y2UCGLHE75PGMD7AFMKHLUPWG",
+    "anna": "GC7VUGMTCRRITOWKEMQ6QGW3GARJMMMC27SXNA5VFOEJWFNH4K5WGD6N",
+    "boris": "GBYMGWC65UDBIIIKPB5BKLOQ7TO2HUCOMKQ5YE3TEZYMH55GD5N6SVAV",
+    "vault": "GAFVOABLOTWMQ53AUNCJTGVYMUW3RAOSQ4BS3GGDD3L2CDPQU76AVA6H",
+    "helper": "GBOZ2MCAZLGYWJLTDZWNBFQZYCFS2V3HQ6JX7RO4RU3QW3PUETZAPFAB",
+    "stranger": "GAXRUBPVUUMEBUKA2KCDD6D3VQI6XC5Y2PCPEUBME7HUY6ZJJ4BVNOW6"
+  },
+  "limits": {
+    "most": 8000000,
+    "step": 2500000,
+    "room": 2500000,
+    "margin": 50000,
+    "floor": 50000,
+    "fee": 1000000,
+    "dear": 10000000,
+    "full": 9500000,
+    "cut": 3000000,
+    "week": 60,
+    "pay_lock": 120
   },
   "rates": {
-    "steady": 1.12,
-    "better": 4.41
+    "steady": 1.12002,
+    "better": 4.41481
   },
   "story": [
     {
       "who": "Anna",
       "what": "puts in $10,000",
       "result": "",
-      "transaction": "6322a4b61171c0e10c4b90378940ca64850c1b2179a139e24dd043315305f4a3"
+      "transaction": "5a70e4e60921fabead3a95a11e84b2bdd7f6192d0935c1a9e1b6ce37dde4c838"
     },
     {
       "who": "Boris",
-      "what": "puts in $2,500, to be paid out to his vault only",
+      "what": "puts in $2,500, which can only ever leave to his vault",
       "result": "",
-      "transaction": "a7c3406cf6be5f23c25aeb122ee7b00ea00aefc738e328fe4273f3a59bf1482b"
+      "transaction": "c09bf219c329f40797dfa6c4a2c245690d1d30994a9d003c55262fb78b281111"
     },
     {
       "who": "The thief",
-      "what": "asks the safe about his pool with his own coin",
+      "what": "shows the safe a pool with a worthless coin",
       "result": "no: another price list",
-      "transaction": "f12446bb5fa28298e893d71d73c85c9980a27d55b19c6e56c71b9207ce8e7fc0"
+      "transaction": "859be47c91a095f05180aa8cbae1ceb386e9b283337f1be93e814a1f61aeeb17"
     },
     {
       "who": "The thief",
       "what": "tries to send the savings there",
       "result": "the transaction fails, and nothing moves",
-      "transaction": "8af137fa607f6640de0262f76fbf554a8ba6fda9c97e66a438b7a161a8c2f53a"
+      "transaction": "7ae528a54d1e0853993a2c446cf47480d9cfd0beccfb892289388b323feaa343"
     },
     {
       "who": "The thief",
-      "what": "asks the safe about his pool with a boss who can still change the rules",
+      "what": "shows the safe a pool with a boss who can still change the rules",
       "result": "no: a boss who can change the rules",
-      "transaction": "86bb58a1ab6292a21c006e53adf434659f7a637a7b2535fb5d50d3cf118b8232"
+      "transaction": "26ef1b0995f93529e6784a14b7fffbba569b6218bea23b92829e443d8fc254df"
     },
     {
       "who": "The thief",
       "what": "tries to send the savings there",
       "result": "the transaction fails, and nothing moves",
-      "transaction": "1cc64a3b89c8b52d4c17a65d3e817d344c6d33bb2ac9be6fb6f9f0f8db024652"
+      "transaction": "208c2083612ba8006eb655db5973611ba2583d9db15c14d71d701962426633dd"
     },
     {
       "who": "A stranger",
       "what": "puts Steady in the window",
       "result": "",
-      "transaction": "61bc943d1e72da7e76af80fb48740bd2ca90e8097e864ae8f03f46686a84f182"
+      "transaction": "d345bd235785fb00cd61b3390e839bc35451319b2eeba147f6a6e416a7edba5d"
     },
     {
       "who": "The helper",
       "what": "puts Better in the window",
       "result": "",
-      "transaction": "387be248beb5df1c6824226f8690d4cdd42d3aa38e7b960a68fa076d83c10fc8"
+      "transaction": "735ab7be42990576b1eccb84bf28c4b8fd954e8228b3f32654bcee7f5ec0edb2"
     },
     {
       "who": "A stranger",
       "what": "points at Steady, a week later",
-      "result": "25% of $12500.9999999 is away",
-      "transaction": "66a13454a9f656680dbaf432d2a4cca465ef549798e364a924fc1a8e3f84575b"
+      "result": "25% of $12,501.00 is away",
+      "transaction": "0dc9aa8db3521dfc7c0b6aedc3c569640fd8736e177ded68a9e76c48a14b0392"
     },
     {
       "who": "The helper",
       "what": "points at Better, which pays more (week 2)",
-      "result": "50% of $12501.0000882 is away",
-      "transaction": "41eaf7f30e3683577611909c9b3dd0079d9fd6070fade643ca947314e1e8f2e9"
+      "result": "50% of $12,501.00 is away",
+      "transaction": "e63f09e480076fddb1373c8302b133b1c3025187b52e0dcfc556704187120589"
     },
     {
       "who": "The helper",
       "what": "says that Better may hold more by now (week 3)",
-      "result": "75% of $12501.0007916 is away",
-      "transaction": "7bb26a6bf53a61715d094aa9836979ac2e1e3ffeaf7af6b1b3ef8d03fae78942"
+      "result": "75% of $12,501.00 is away",
+      "transaction": "00f1b2b95ba9c4265bfa8382a636db5a67a3b7d913b8121508af72d43f44cf1a"
     },
     {
       "who": "The helper",
       "what": "says it again, up to the limit (week 4)",
-      "result": "80% of $12501.0018416 is away",
-      "transaction": "ec07fed32afd4b1f92c582875ab5252a4e2eeb55bb2d2724e0dc7e89f89d722c"
+      "result": "80% of $12,501.00 is away",
+      "transaction": "f53ce29c232857c8113f488f47e0a43a437effc9004dd4f6bc5439e026ef6c31"
     },
     {
       "who": "The boss of Better",
-      "what": "closes his pool",
+      "what": "closes the pool",
       "result": "",
-      "transaction": "aaa39470ee204ee12555ccb137797c95cb22e7dff6d8795759bb8ff271ab0c53"
+      "transaction": "941968e0cc89b81815c1389332584ddd81e16ffef90c65c9df885445f968a3a6"
     },
     {
       "who": "A stranger",
       "what": "rings the bell",
-      "result": "0% of $12501.0019815 is away",
-      "transaction": "b448a795cb58d7ec8ea155ebc503f2d081bd59f8524d832e3af33133bc8eec17"
+      "result": "0% of $12,501.00 is away",
+      "transaction": "4c759e87e23a2993bcae6646b613dfe4daac9806c5fd5eac063365b3737da544"
     },
     {
       "who": "The helper",
-      "what": "collects his pay",
-      "result": "$0.0001411, a tenth of what the savers earned above Steady",
-      "transaction": "fef0ea0a9bb60d6506f2be7080ac493991b68402e00d37a3f7f77c52ada024ef"
+      "what": "collects the pay",
+      "result": "$0.0001329, a tenth of what the savers earned above Steady",
+      "transaction": "4c49ca5daad60d9229562b0d5da349fa90a369c61bb4097cdc4e29fd40649adb"
     },
     {
       "who": "Boris",
       "what": "leaves with everything",
-      "result": "$2500.0003663 arrive in his vault, more than he brought",
-      "transaction": "21972c4a652d631d08419ae457e0aad52ac68574c33ad738e65a2235344fbb12"
+      "result": "$2,500.0003450 arrive in his vault, more than he put in",
+      "transaction": "c95cc1342eb6fc131abd9de772b4508f8059a7d0443ffd053a0e67a3af09acf3"
     },
     {
       "who": "The helper",
       "what": "points at Better again, now that it is open",
-      "result": "80% of $10001.0016151 is away",
-      "transaction": "bf46b24e109876b31e7f5fde00c02aca55907c1bfc892eeaa69a353e6a148282"
+      "result": "80% of $10,001.00 is away",
+      "transaction": "82359ce9e4d8ce4780ebd36adf4d3134d651205197d423aff6ab7142d76c45cd"
     }
   ]
 }
