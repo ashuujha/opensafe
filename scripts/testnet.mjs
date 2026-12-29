@@ -13,6 +13,7 @@ import {
   networkSeconds,
   newAccount,
   newCoin,
+  patience,
   pay,
   plain,
   print,
@@ -54,6 +55,7 @@ const REFUSALS = {
   6: "closed or uninsured",
 };
 
+patience.withRefusals = true;
 const began = Date.now();
 const say = (text) => console.log(`${String(Math.round((Date.now() - began) / 1000)).padStart(4)}s  ${text}`);
 const dollars = (amount, digits = 7) =>
