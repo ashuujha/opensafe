@@ -15,7 +15,7 @@ await context.addInitScript(() => {
     const dot = document.createElement("div");
     dot.id = "film-cursor";
     dot.style.cssText = "position:fixed;left:-60px;top:0;width:34px;height:34px;margin:-3px 0 0 -3px;z-index:99999;pointer-events:none;transition:transform .12s;transform-origin:3px 3px";
-    dot.innerHTML = '<svg viewBox="0 0 24 24" width="34" height="34"><path d="M3 2l7 18 2.6-7.4L20 10z" fill="#17263a" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+    dot.innerHTML = '<svg viewBox="0 0 24 24" width="34" height="34"><path d="M3 2l7 18 2.6-7.4L20 10z" fill="#1a1110" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>';
     document.body.append(dot);
     addEventListener("mousemove", (e) => { dot.style.left = e.clientX + "px"; dot.style.top = e.clientY + "px"; }, true);
     addEventListener("mousedown", () => (dot.style.transform = "scale(.8)"), true);
@@ -64,27 +64,45 @@ async function scrollTo(selector, offset = 24) {
 const choose = (index) => press("#places .place", index);
 const shot = (name) => page.screenshot({ path: `film/${name}.png` });
 
+const stagePoint = async (x, y) => {
+  const box = await page.locator("#stage").boundingBox();
+  return { x: box.x + (x / 760) * box.width, y: box.y + ((y + 62) / 482) * box.height };
+};
+async function glideTo(to, steps = 28) {
+  for (let i = 1; i <= steps; i++) {
+    const t = i / steps, s = t * t * (3 - 2 * t);
+    await page.mouse.move(at.x + (to.x - at.x) * s, at.y + (to.y - at.y) * s);
+    await page.waitForTimeout(16);
+  }
+  at = to;
+}
+const verdict = (pattern) => page.waitForFunction((p) => new RegExp(p).test(document.getElementById("verdict").innerText), pattern, { timeout: 120_000 });
+
 await page.mouse.move(at.x, at.y);
-mark("open"); await hold(4.5);
+mark("open"); await hold(1.5);
+await glideTo({ x: 1100, y: 90 }, 40); await glideTo({ x: 300, y: 120 }, 50); await hold(0.5);
+await glideTo(await stagePoint(319, 212)); await hold(0.4);
+mark("grab"); await page.mouse.down(); await hold(0.2);
+await glideTo(await stagePoint(430, 60), 40); await glideTo(await stagePoint(90, 230), 44); await hold(0.35);
+await page.mouse.up(); mark("drop");
+await verdict("says no"); mark("refused"); await settled(); await hold(3); await shot("refused");
+await choose(3); mark("trust-me"); await hold(1.0); await press("#ask"); mark("ask-hands"); await settled(); mark("asked-hands"); await hold(2.5);
+await scrollTo("#saver", 0); mark("saver"); await hold(1.2);
+await page.evaluate(() => { const r = document.getElementById("amount"); let v = 1000; const t = setInterval(() => { v += 200; r.value = v; r.dispatchEvent(new Event("input")); if (v >= 8000) clearInterval(t); }, 45); });
+await hold(3); mark("slid"); await shot("saver");
+await page.evaluate(() => { const r = document.getElementById("amount"); r.value = 1000; r.dispatchEvent(new Event("input")); });
+await hold(0.6);
 await press("#movein"); mark("movein");
 await page.waitForFunction(() => /one signature/.test(document.getElementById("mine").innerText), null, { timeout: 120_000 });
-mark("signing");
-await settled(); mark("moved"); await hold(7); await shot("joined");
-await scrollTo("#stranger"); mark("stranger"); await hold(2.5);
-await press("#ask"); await settled(); mark("asked-worthless"); await hold(3.5); await shot("worthless");
-await press("#carry"); mark("send"); await settled(); mark("refused"); await hold(3.5); await shot("refused");
-await choose(3); await hold(0.4); await press("#ask"); await settled(); mark("asked-hands"); await hold(3.5);
-await choose(1); await hold(0.4); await press("#ask"); await settled(); mark("asked-better"); await hold(3);
-await press("#ring"); await settled(); mark("rang"); await hold(3);
-await scrollTo("#passbook"); mark("passbook"); await hold(3.5); await shot("passbook");
-await scrollTo("#story tr:nth-child(9)", 60); mark("passbook-more");
-await page.evaluate(() => {
-  for (const row of document.querySelectorAll("#story tr")) {
-    if (/closes the pool|rings the bell/.test(row.innerText)) row.style.cssText = "background:#f3dfa8;transition:background .5s";
-  }
-});
-await hold(3.8);
-await scrollTo("#top", 0); await hold(0.8); mark("back"); await press("#leave"); mark("leave"); await settled(); mark("left"); await hold(4.5); await shot("left");
+mark("signing"); await settled(); mark("moved"); await hold(4); await shot("joined");
+await scrollTo("#stranger", 0); await hold(0.4); await choose(1); mark("better"); await hold(1.2);
+await press("#ask"); mark("ask-better"); await settled(); mark("asked-better"); await hold(2);
+await press("#carry"); mark("send-better"); await verdict("moved|Nothing"); mark("sent-better"); await settled(); await hold(4); await shot("sent");
+await press("#ring"); mark("ring"); await settled(); mark("rang"); await hold(3);
+await scrollTo("#how", 0); mark("how"); await hold(16.5);
+await scrollTo("#passbook", 0); mark("passbook"); await hold(3); await shot("passbook");
+await scrollTo("#top", 0); await hold(0.8); mark("back"); await hold(2.5); await shot("page");
+await scrollTo("#saver", 0); await hold(0.6); await press("#leave"); mark("leave"); await settled(); mark("left"); await hold(3); await shot("left");
 recorder.stdin.write("q");
 await new Promise((done) => recorder.on("close", done));
 writeFileSync("film/marks.json", JSON.stringify(marks, null, 1));
