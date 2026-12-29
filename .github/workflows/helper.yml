@@ -1,5 +1,6 @@
 # Keeps one helper awake for the live safe on testnet, so that somebody is always watching, and the demo
-# page can show when. The helper runs for about four and a half hours and then starts its successor. Once an
+# page can show when. It looks every two minutes. A run lasts about four and a half hours and then starts its
+# successor. Once an
 # hour a short job looks whether one is still running, and starts one if not.
 #
 # The long runs hang on the branch "helper", so that they do not show as unfinished checks on main. That
@@ -36,7 +37,7 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
-      - run: npm run helper -- 190
+      - run: npm run helper -- 125
       - name: Start the next one
         if: success() || failure()
         run: gh workflow run helper.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME"

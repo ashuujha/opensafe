@@ -1,12 +1,16 @@
 // A helper: a stranger who watches, for a tenth of the extra gain. It does nothing that you could not do
-// too. Every minute (a "week" on testnet) it reads the meters of the pools it knows, points the safe at the
-// one that pays most, and rings the bell when an answer goes wrong. `npm run helper -- 5` stops after five
-// rounds. The workflow "helper" keeps one of these awake for the live safe.
+// too. Every two minutes (two "weeks" on testnet) it reads the meters of the pools it knows, points the safe
+// at the one that pays most, and rings the bell when an answer goes wrong. `npm run helper -- 5` stops after
+// five rounds. The workflow "helper" keeps one of these awake for the live safe.
+//
+// It is gentle with the test network: about ten questions and two or three transactions in a round. It only
+// asks the safe to move money when there is something to move.
 import { readFileSync } from "node:fs";
 import { Deployed, Refused, newAccount, sleep } from "../web/chain.mjs";
 
 const REFUSALS = { 10: "not a week in the window yet", 11: "does not pay more", 12: "we would be too big for it" };
-const WEEK = 65; // seconds, a little more than the safe's week on testnet
+const PAUSE = 120; // seconds between rounds. A reading counts for five of the safe's one-minute weeks
+const FULL = 0.79; // of the savings lent out: from here on there is nothing worth moving
 
 const record = JSON.parse(readFileSync(new URL("../deployments/testnet.json", import.meta.url)));
 const rounds = Number(process.argv[2] ?? Infinity);
@@ -28,7 +32,9 @@ async function attempt(text, name, args) {
 }
 
 async function round() {
-  const { place, helper } = await safe.look(id, "books");
+  const { place, helper, loose } = await safe.look(id, "books");
+  const worth = await safe.look(id, "worth");
+  const lentOut = 1 - Number(loose) / Number(worth);
   const good = [];
   for (const [name, pool] of Object.entries(record.pools)) {
     const answer = await safe.look(id, "ask", { place: pool.id, hint: undefined });
@@ -47,7 +53,8 @@ async function round() {
   const [best] = paid.sort((a, b) => b[0] - a[0]);
   if (best?.[0]) {
     const [rate, name, to] = best;
-    await attempt(`pointing at ${name}, which paid ${rate.toFixed(2)}% a year`, "carry", { to, helper: id });
+    const why = to !== place ? `which paid ${rate.toFixed(2)}% a year` : `which may hold more than ${(lentOut * 100).toFixed(0)}%`;
+    if (to !== place || lentOut < FULL) await attempt(`pointing at ${name}, ${why}`, "carry", { to, helper: id });
   }
   // Pay is worth collecting when the safe went where this helper pointed, or when some is already free.
   if (helper === id || (await safe.look(id, "free", { helper: id })) > 0n) {
@@ -58,5 +65,5 @@ async function round() {
 for (let number = 1; number <= rounds; number++) {
   // The network has its moments. A round that fails is no reason to stop watching.
   await round().catch((error) => say(`round ${number} did not work: ${String(error.message).slice(0, 200)}`));
-  if (number < rounds) await sleep(WEEK);
+  if (number < rounds) await sleep(PAUSE);
 }
