@@ -1,40 +1,40 @@
 # What happened on testnet
 
-Written by `scripts/testnet.mjs` on 2026-12-29 16:07 UTC. A week lasts one minute here, and a
+Written by `scripts/testnet.mjs` on 2026-12-29 16:19 UTC. A week lasts one minute here, and a
 place may hold a quarter more after each one. Everything is play money, and every row can be looked up.
 
 | Contract | Address |
 | --- | --- |
-| **OpenSafe** | [CCOPY6TIIHZFF36BLDDFEJIIBS3LMGZ26UKYKQILP56JNPXXGMS2EFEP](https://stellar.expert/explorer/testnet/contract/CCOPY6TIIHZFF36BLDDFEJIIBS3LMGZ26UKYKQILP56JNPXXGMS2EFEP) |
-| Maker of tied bosses | [CDOH5RLZ3CQZ2OMXLBOU5QFYS2LUE5WPUBEAQC6VTNSHLXYZ6XQUWRQH](https://stellar.expert/explorer/testnet/contract/CDOH5RLZ3CQZ2OMXLBOU5QFYS2LUE5WPUBEAQC6VTNSHLXYZ6XQUWRQH) |
-| Blend pool factory (our copy) | [CDIWQNQRBIK4UQZAY5K6GKIZISA2QBH46Y25PUDZIZFSKLIWVHWIDEHY](https://stellar.expert/explorer/testnet/contract/CDIWQNQRBIK4UQZAY5K6GKIZISA2QBH46Y25PUDZIZFSKLIWVHWIDEHY) |
-| Blend insurance (our copy) | [CC4HH7SJ3W5D5SZ4HBOXK76D3IYKAL66GMBPYBTKC2PPNNV4OGSXBGFU](https://stellar.expert/explorer/testnet/contract/CC4HH7SJ3W5D5SZ4HBOXK76D3IYKAL66GMBPYBTKC2PPNNV4OGSXBGFU) |
-| Pool Steady, the yardstick | [CDDXXOMMJWY2YM7O6HQ2BCGJWKGHV2J3TUAGJNBQDZGJMVZHISNY4URA](https://stellar.expert/explorer/testnet/contract/CDDXXOMMJWY2YM7O6HQ2BCGJWKGHV2J3TUAGJNBQDZGJMVZHISNY4URA) |
-| Pool Better, which pays more | [CBXS2RPU2RYNC7YIRKLRDDGJ2PQ4O43IRJ2TRFZHZUWP5USOX5XBTICR](https://stellar.expert/explorer/testnet/contract/CBXS2RPU2RYNC7YIRKLRDDGJ2PQ4O43IRJ2TRFZHZUWP5USOX5XBTICR) |
-| Pool Free Money, the thief's own coin | [CC6LRGTGUYZY3Q47ZHRKOI76REHKRBCOFLH4KKJRXZKSZ6Z467CVAWPQ](https://stellar.expert/explorer/testnet/contract/CC6LRGTGUYZY3Q47ZHRKOI76REHKRBCOFLH4KKJRXZKSZ6Z467CVAWPQ) |
-| Pool Trust Me, a boss with free hands | [CBYX6B2TBRFMG2NIETIRI3LX7JDLLU4JXNCV57IKKP6JDMNM6XWPOB26](https://stellar.expert/explorer/testnet/contract/CBYX6B2TBRFMG2NIETIRI3LX7JDLLU4JXNCV57IKKP6JDMNM6XWPOB26) |
-| Test dollar | [CAIAV2G27OYSMSSVG3IHSRMXVJW6D4E5IAAJIUAHLZDN23HHMEV5VK2C](https://stellar.expert/explorer/testnet/contract/CAIAV2G27OYSMSSVG3IHSRMXVJW6D4E5IAAJIUAHLZDN23HHMEV5VK2C) |
+| **OpenSafe** | [CD7L2VJAZMH3JC5STSWO5BWSVJG3J2XYZUBXQXKGH7LPKLE7AYBWUJKK](https://stellar.expert/explorer/testnet/contract/CD7L2VJAZMH3JC5STSWO5BWSVJG3J2XYZUBXQXKGH7LPKLE7AYBWUJKK) |
+| Maker of tied bosses | [CC5V5VNRJISYC6B37INZEE542X22GWHMXJEJX5VJT55HXROYDL2VYFHN](https://stellar.expert/explorer/testnet/contract/CC5V5VNRJISYC6B37INZEE542X22GWHMXJEJX5VJT55HXROYDL2VYFHN) |
+| Blend pool factory (our copy) | [CBIMXFVOCOAF2J4ZGYFK5PKXSLU6Y7POO7CATU2RN7KJW5VWODQXMAX7](https://stellar.expert/explorer/testnet/contract/CBIMXFVOCOAF2J4ZGYFK5PKXSLU6Y7POO7CATU2RN7KJW5VWODQXMAX7) |
+| Blend insurance (our copy) | [CBC6VG3A5MX7DX3RCUAFSFBNFG7SSV4XF4MHUTRM6BXDQVV33Y5YZJLM](https://stellar.expert/explorer/testnet/contract/CBC6VG3A5MX7DX3RCUAFSFBNFG7SSV4XF4MHUTRM6BXDQVV33Y5YZJLM) |
+| Pool Steady, the yardstick | [CDNK3DZLQ66ZJNJYDASMKKVOXBOD524M2ZCRHJPOM76VNVLQYF36GOMO](https://stellar.expert/explorer/testnet/contract/CDNK3DZLQ66ZJNJYDASMKKVOXBOD524M2ZCRHJPOM76VNVLQYF36GOMO) |
+| Pool Better, which pays more | [CDAIY2OUWONM37EKDVJRAEZ3OSAL4HC4JUDZ7MAWF6G2EKVULTXAHE3K](https://stellar.expert/explorer/testnet/contract/CDAIY2OUWONM37EKDVJRAEZ3OSAL4HC4JUDZ7MAWF6G2EKVULTXAHE3K) |
+| Pool Free Money, the thief's own coin | [CBPWOBS57MHJMYKJPXQTIR6WHT2F3M5LCYBYJXKQH5FQPDLL5AI72PEF](https://stellar.expert/explorer/testnet/contract/CBPWOBS57MHJMYKJPXQTIR6WHT2F3M5LCYBYJXKQH5FQPDLL5AI72PEF) |
+| Pool Trust Me, a boss with free hands | [CDVF6ZPZCMT2HBZJXVOM5SNY7B36UG4HH6JXX2TVID4BPEYW7E63JPKM](https://stellar.expert/explorer/testnet/contract/CDVF6ZPZCMT2HBZJXVOM5SNY7B36UG4HH6JXX2TVID4BPEYW7E63JPKM) |
+| Test dollar | [CB3XUGGJE3SJO5R6W3PFDGLRUUHTCO3ZZJIRNSCUB3O33BDB5745OJZT](https://stellar.expert/explorer/testnet/contract/CB3XUGGJE3SJO5R6W3PFDGLRUUHTCO3ZZJIRNSCUB3O33BDB5745OJZT) |
 
-The safe runs the code with the fingerprint `39c0253832ce8b96f7399775ce7cef7b6638004c58e3fc4e0958eaed3417bd01`.
+The safe runs the code with the fingerprint `776bf64883becaf3a718db8e0c62e496c7818a93700a31e2cc3aee0d0d874b0e`.
 
 | Who | What | What came of it | Transaction |
 | --- | --- | --- | --- |
-| Anna | puts in $10,000 |  | [5a70e4…c838](https://stellar.expert/explorer/testnet/tx/5a70e4e60921fabead3a95a11e84b2bdd7f6192d0935c1a9e1b6ce37dde4c838) |
-| Boris | puts in $2,500, which can only ever leave to his vault |  | [c09bf2…1111](https://stellar.expert/explorer/testnet/tx/c09bf219c329f40797dfa6c4a2c245690d1d30994a9d003c55262fb78b281111) |
-| The thief | shows the safe a pool with a worthless coin | no: another price list | [859be4…eb17](https://stellar.expert/explorer/testnet/tx/859be47c91a095f05180aa8cbae1ceb386e9b283337f1be93e814a1f61aeeb17) |
-| The thief | tries to send the savings there | the transaction fails, and nothing moves | [7ae528…a343](https://stellar.expert/explorer/testnet/tx/7ae528a54d1e0853993a2c446cf47480d9cfd0beccfb892289388b323feaa343) |
-| The thief | shows the safe a pool with a boss who can still change the rules | no: a boss who can change the rules | [26ef1b…54df](https://stellar.expert/explorer/testnet/tx/26ef1b0995f93529e6784a14b7fffbba569b6218bea23b92829e443d8fc254df) |
-| The thief | tries to send the savings there | the transaction fails, and nothing moves | [208c20…33dd](https://stellar.expert/explorer/testnet/tx/208c2083612ba8006eb655db5973611ba2583d9db15c14d71d701962426633dd) |
-| A stranger | puts Steady in the window |  | [d345bd…ba5d](https://stellar.expert/explorer/testnet/tx/d345bd235785fb00cd61b3390e839bc35451319b2eeba147f6a6e416a7edba5d) |
-| The helper | puts Better in the window |  | [735ab7…edb2](https://stellar.expert/explorer/testnet/tx/735ab7be42990576b1eccb84bf28c4b8fd954e8228b3f32654bcee7f5ec0edb2) |
-| A stranger | points at Steady, a week later | 25% of $12,501.00 is away | [0dc9aa…0392](https://stellar.expert/explorer/testnet/tx/0dc9aa8db3521dfc7c0b6aedc3c569640fd8736e177ded68a9e76c48a14b0392) |
-| The helper | points at Better, which pays more (week 2) | 50% of $12,501.00 is away | [e63f09…0589](https://stellar.expert/explorer/testnet/tx/e63f09e480076fddb1373c8302b133b1c3025187b52e0dcfc556704187120589) |
-| The helper | says that Better may hold more by now (week 3) | 75% of $12,501.00 is away | [00f1b2…cf1a](https://stellar.expert/explorer/testnet/tx/00f1b2b95ba9c4265bfa8382a636db5a67a3b7d913b8121508af72d43f44cf1a) |
-| The helper | says it again, up to the limit (week 4) | 80% of $12,501.00 is away | [f53ce2…6c31](https://stellar.expert/explorer/testnet/tx/f53ce29c232857c8113f488f47e0a43a437effc9004dd4f6bc5439e026ef6c31) |
-| The boss of Better | closes the pool |  | [941968…a3a6](https://stellar.expert/explorer/testnet/tx/941968e0cc89b81815c1389332584ddd81e16ffef90c65c9df885445f968a3a6) |
-| A stranger | rings the bell | 0% of $12,501.00 is away | [4c759e…a544](https://stellar.expert/explorer/testnet/tx/4c759e87e23a2993bcae6646b613dfe4daac9806c5fd5eac063365b3737da544) |
-| The helper | collects the pay | $0.0001329, a tenth of what the savers earned above Steady | [4c49ca…9adb](https://stellar.expert/explorer/testnet/tx/4c49ca5daad60d9229562b0d5da349fa90a369c61bb4097cdc4e29fd40649adb) |
-| Boris | leaves with everything | $2,500.0003450 arrive in his vault, more than he put in | [c95cc1…acf3](https://stellar.expert/explorer/testnet/tx/c95cc1342eb6fc131abd9de772b4508f8059a7d0443ffd053a0e67a3af09acf3) |
-| The helper | points at Better again, now that it is open | 80% of $10,001.00 is away | [82359c…45cd](https://stellar.expert/explorer/testnet/tx/82359ce9e4d8ce4780ebd36adf4d3134d651205197d423aff6ab7142d76c45cd) |
+| Anna | puts in $10,000 |  | [056977…84b4](https://stellar.expert/explorer/testnet/tx/0569774e5ab8406dec71f5f7ddcef86621ae32dc472bcc34c26fae62887b84b4) |
+| Boris | puts in $2,500, which can only ever leave to his vault |  | [a25f42…1ab4](https://stellar.expert/explorer/testnet/tx/a25f42397e1f7ec0d714fe264be0cf074bc9299975246c18b8bedb3bc4291ab4) |
+| The thief | shows the safe a pool with a worthless coin | no: another price list | [068ffc…aad4](https://stellar.expert/explorer/testnet/tx/068ffca0004c985b1f7669bdb9262a6566db450635d87d99253d1043e4ecaad4) |
+| The thief | tries to send the savings there | the transaction fails, and nothing moves | [12c728…91ad](https://stellar.expert/explorer/testnet/tx/12c7287deed4bc894c51848fc617f4bcb13472967ed301ea58614e22c78191ad) |
+| The thief | shows the safe a pool with a boss who can still change the rules | no: a boss who can change the rules | [fb8cdb…bd44](https://stellar.expert/explorer/testnet/tx/fb8cdb66c9ac455c7d49726779aa81be94a73a9476cdc086b938bcd178a4bd44) |
+| The thief | tries to send the savings there | the transaction fails, and nothing moves | [a16a39…1b0e](https://stellar.expert/explorer/testnet/tx/a16a39bfe0f201611aed78ebff1dd965bb542f32d4cce3f21959761e7aaa1b0e) |
+| A stranger | puts Steady in the window |  | [8a8caf…d83f](https://stellar.expert/explorer/testnet/tx/8a8cafe2b0fa0b13a94586211689f01cb1cc4c021eac46b36a82407b8bd4d83f) |
+| The helper | puts Better in the window |  | [7c500d…d3ec](https://stellar.expert/explorer/testnet/tx/7c500d29b922490185242e5f30a06505b0f63d98952e4c221b2b372d4cb0d3ec) |
+| A stranger | points at Steady, a week later | 25% of $12,501.00 is away | [dadf72…564c](https://stellar.expert/explorer/testnet/tx/dadf725786ae84768e60ea80744310d9f77efe236f43a6ccdd4c9c7e965b564c) |
+| The helper | points at Better, which pays more (week 2) | 50% of $12,501.00 is away | [7b77d7…ef2e](https://stellar.expert/explorer/testnet/tx/7b77d7f3b702960a45a60371e4e352f9471b1e60573f8cb31195f8c90217ef2e) |
+| The helper | says that Better may hold more by now (week 3) | 75% of $12,501.00 is away | [0b7ed0…d63c](https://stellar.expert/explorer/testnet/tx/0b7ed0da8ff94a32db626dbe31d86fe6d1ff5dab9c739c7c3e6f67cdcc81d63c) |
+| The helper | says it again, up to the limit (week 4) | 80% of $12,501.00 is away | [d1c87c…fdbd](https://stellar.expert/explorer/testnet/tx/d1c87cc501a864a70d68f0df3a5299d85f3426350c7ab9c7d63e19fd15cafdbd) |
+| The boss of Better | closes the pool |  | [5f2d4a…dd59](https://stellar.expert/explorer/testnet/tx/5f2d4aeb12fa29be4f5229c12fbba1d0de52f6e7e55b331d4824bdf6839fdd59) |
+| A stranger | rings the bell | 0% of $12,501.00 is away | [4b537c…106a](https://stellar.expert/explorer/testnet/tx/4b537cfe1ae3acb4eb2466723431ad8144fe0689f633140698f22beb5c41106a) |
+| The helper | collects the pay | $0.0001329, a tenth of what the savers earned above Steady | [59b86d…c0cd](https://stellar.expert/explorer/testnet/tx/59b86daafadfc6adc5764a24368f780581f843e6c866ca38f12e1996d3bac0cd) |
+| Boris | leaves with everything | $2,500.0003450 arrive in his vault, more than he put in | [ca7b4b…0739](https://stellar.expert/explorer/testnet/tx/ca7b4bb696546dd57f313ccf1c0c646a2e8ad596d16a537ad51b167cc13d0739) |
+| The helper | points at Better again, now that it is open | 80% of $10,001.00 is away | [24b4e5…a910](https://stellar.expert/explorer/testnet/tx/24b4e52046db677d1f58ba161edbdfe6404ef251ef56b7e61f0c8e5ce42ba910) |
 
 By its own meter, Steady paid 1.12% a year and Better 4.41%.
