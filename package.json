@@ -13,7 +13,8 @@
     "test": "stellar contract build && cargo test",
     "helper": "node scripts/helper.mjs",
     "look": "node scripts/look.mjs",
-    "testnet": "node scripts/testnet.mjs"
+    "testnet": "node scripts/testnet.mjs",
+    "verify": "node scripts/verify.mjs"
   },
   "dependencies": {
     "@fontsource/atkinson-hyperlegible": "^6.0.0",

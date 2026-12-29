@@ -1,10 +1,11 @@
-# Opens the demo page in a real browser and plays through it, against the contracts on testnet.
-name: demo page works
+# Looks at what is live on testnet: the transactions in the record, the safe's code, the helper, and the demo
+# page in a real browser.
+name: live on testnet
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["web/**", "scripts/look.mjs", "scripts/site.mjs", ".github/workflows/look.yml"]
+    paths: ["web/**", "scripts/**", ".github/workflows/look.yml"]
   workflow_run:
     workflows: [testnet]
     types: [completed]
@@ -19,7 +20,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - uses: stellar/stellar-cli@v30.0.1
+      - uses: Swatinem/rust-cache@v2
+      - run: stellar contract build
       - run: npm ci
+      - run: npm run verify
+      - run: npm run helper -- 2
       - run: npm install --no-save playwright@1.66.1
       - run: |
           npm start &

@@ -78,6 +78,8 @@ flowchart LR
 | Pool Better, honest | [`CDAIY2OUWONM37EKDVJRAEZ3OSAL4HC4JUDZ7MAWF6G2EKVULTXAHE3K`](https://stellar.expert/explorer/testnet/contract/CDAIY2OUWONM37EKDVJRAEZ3OSAL4HC4JUDZ7MAWF6G2EKVULTXAHE3K) |
 | Pool Free Money, a thief's | [`CBPWOBS57MHJMYKJPXQTIR6WHT2F3M5LCYBYJXKQH5FQPDLL5AI72PEF`](https://stellar.expert/explorer/testnet/contract/CBPWOBS57MHJMYKJPXQTIR6WHT2F3M5LCYBYJXKQH5FQPDLL5AI72PEF) |
 
+`npm install && npm run verify` looks all of them up again, and compares the safe's code with what you built.
+
 Every pool, call and refusal is in [docs/TESTNET.md](docs/TESTNET.md) with its transaction, and in
 [deployments/testnet.json](deployments/testnet.json) for machines.
 
