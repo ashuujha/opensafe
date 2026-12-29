@@ -20,12 +20,11 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
-      - run: npm install --no-save playwright@1.56.1
-      - run: npx playwright install --with-deps chromium
+      - run: npm install --no-save playwright@1.66.1
       - run: |
           npm start &
           sleep 3
-          npm run look
+          CHANNEL=chrome npm run look
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -1,11 +1,12 @@
 // Plays through the demo page in a real browser, against the contracts on testnet, and says what it saw.
-// The workflow "demo page works" runs it. Locally: npx playwright install chromium, then npm run look.
+// The workflow "demo page works" runs it. On your own computer: npm install --no-save playwright, npm start in
+// another window, and then CHANNEL=chrome npm run look.
 import { chromium } from "playwright";
 import { mkdirSync } from "node:fs";
 
 const address = process.env.PAGE ?? "http://localhost:8080/";
 mkdirSync("look", { recursive: true });
-const browser = await chromium.launch();
+const browser = await chromium.launch({ channel: process.env.CHANNEL });
 const problems = [];
 let pictures = 0;
 
