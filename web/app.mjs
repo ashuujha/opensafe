@@ -1,6 +1,6 @@
 // The demo page. It reads the safe from Stellar's test network, lets a visitor be a saver, and lets them play
 // the stranger.
-import { Asset } from "@stellar/stellar-sdk";
+import { Asset, Keypair } from "@stellar/stellar-sdk";
 import { Deployed, Refused, balance, newAccount, server, trust } from "./chain.mjs";
 
 const $ = (id) => document.getElementById(id);
@@ -9,6 +9,7 @@ const PORTION = 1_000n * 10_000_000n; // what the faucet gives
 const REFRESH = 15_000; // milliseconds
 const YEAR = 31_536_000; // seconds
 const QUIET = 600; // after so many seconds without a helper, the page says so
+const CENT = 100_000;
 
 const QUESTIONS = [
   ["Who made you?", "Nobody the safe knows made this pool."],
@@ -84,6 +85,9 @@ async function look() {
     looked,
   });
   if (visitor) mine.claim = Number(await safe.look(asker, "claim", { who: visitor.publicKey() }));
+  $("leave").hidden = !mine.claim;
+  $("join").hidden = Boolean(mine.claim);
+  $("movein").hidden = Boolean(mine.claim) || !record.pools.old;
 
   $("home").textContent = `${money(books.loose, 2)} at home`;
   $("out").textContent = place ? `${money(away, 2)} away` : "nothing away";
@@ -156,8 +160,6 @@ async function withPlayMoney() {
 
 async function nowASaver(text, hash) {
   $("mine").replaceChildren(`${text} `, link("Look it up", explorer("tx", hash)));
-  for (const id of ["movein", "join"]) $(id).hidden = true;
-  $("leave").hidden = false;
   await look();
 }
 
@@ -189,9 +191,6 @@ async function leave() {
   const { value, hash } = await safe.call(visitor, "leave", { who: id, shares });
   mine.claim = 0;
   $("mine").replaceChildren(`You put in $1,000 and got ${money(value)} back. `, link("Look it up", explorer("tx", hash)));
-  $("movein").hidden = !record.pools.old;
-  $("join").hidden = false;
-  $("leave").hidden = true;
   await look();
 }
 
@@ -220,11 +219,14 @@ function showPlaces() {
   $("places").addEventListener("change", blank);
 }
 
-const chosen = () => document.querySelector("input[name=place]:checked");
-const chosenName = () => chosen().parentElement.querySelector("b").textContent;
+/** The pool that is chosen right now. A press reads it once, because a call takes a while. */
+function chosen() {
+  const radio = document.querySelector("input[name=place]:checked");
+  return { id: radio.value, name: radio.parentElement.querySelector("b").textContent };
+}
 
 function blank() {
-  $("chosen").textContent = `Six questions to ${chosenName()}`;
+  $("chosen").textContent = `Six questions to ${chosen().name}`;
   showQuestions(-1);
   $("verdict").textContent = "Press “Ask the six questions”.";
 }
@@ -241,33 +243,70 @@ function showQuestions(answer) {
   $("questions").replaceChildren(...rows);
 }
 
-async function ask() {
-  const answer = await safe.look(asker, "ask", { place: chosen().value, hint: undefined });
+async function ask(pool) {
+  const answer = await safe.look(asker, "ask", { place: pool.id, hint: undefined });
   showQuestions(answer);
   $("verdict").textContent = answer
     ? `Stopped at question ${answer}. ${reason(answer)}`
     : "Six good answers. This pool may hold savings, a little more every week.";
 }
 
+// The visitor's throwaway account. Its secret key is kept in this tab's session storage, so that a reload does
+// not lose sight of the play money. It is a key for Stellar's test network only, where nothing has any value.
+const KEPT = "opensafe-testnet-visitor";
 let visitor;
+
+function greet() {
+  const id = visitor.publicKey();
+  const who = link(`${id.slice(0, 6)}…${id.slice(-4)}`, explorer("account", id));
+  $("visitor").replaceChildren("You are ", who, ", a throwaway account that this page made in your browser. It has no rights over the safe. Neither has anybody else.");
+}
+
+/** After a reload: the account from before, if this tab had one and the network knows it. */
+async function comeBack() {
+  try {
+    const key = Keypair.fromSecret(sessionStorage.getItem(KEPT));
+    await server.getAccount(key.publicKey());
+    visitor = key;
+    greet();
+  } catch {
+    // No account yet, or this browser keeps nothing.
+  }
+}
+
 async function account() {
+  if (!visitor) await comeBack();
   if (!visitor) {
     visitor = await newAccount();
-    const id = visitor.publicKey();
-    $("visitor").replaceChildren("You are ", link(`${id.slice(0, 6)}…${id.slice(-4)}`, explorer("account", id)), ", a throwaway account that this page made in your browser. It has no rights over the safe. Neither has anybody else.");
+    try {
+      sessionStorage.setItem(KEPT, visitor.secret());
+    } catch {
+      // Then a reload starts afresh.
+    }
+    greet();
   }
   return visitor;
 }
 
-/** A real call to the contract, signed by the visitor's own account. */
-const act = (name, args, done) => async () => {
-  const ours = now.place === chosen().value;
-  $("verdict").textContent = "Making a throwaway account with free test XLM…";
+/** Where the savings are lent out, and how much. */
+async function lentOut() {
+  const [worth, books] = await Promise.all([safe.look(asker, "worth"), safe.look(asker, "books")]);
+  return { place: books.place, away: Number(worth - books.loose) };
+}
+
+/**
+ * A real call to the contract, signed by the visitor's own account. A call that goes through may still have
+ * changed nothing, so `done` gets what was lent out before and after, and says what really came of it.
+ */
+const act = (name, args, done) => async (pool) => {
+  if (!visitor) $("verdict").textContent = "Making a throwaway account with free test XLM…";
   const who = await account();
   $("verdict").textContent = "Waiting for the next ledger, about five seconds…";
-  const { hash } = await safe.call(who, name, args(chosen().value, who.publicKey()));
-  $("verdict").textContent = done(ours);
-  write(`${done(ours)} `, hash);
+  const before = await lentOut();
+  const { hash } = await safe.call(who, name, args(pool.id, who.publicKey()));
+  const text = done(pool, before, await lentOut());
+  $("verdict").textContent = text;
+  write(`${text} `, hash);
   await look();
 };
 
@@ -277,25 +316,27 @@ function write(text, hash) {
   $("log").prepend(line);
 }
 
+/** Runs a job for the pool that is chosen at the press. Until it ends, nothing can be pressed or chosen. */
 function button(id, job, failed) {
   $(id).addEventListener("click", async () => {
-    const buttons = document.querySelectorAll("button");
-    buttons.forEach((one) => (one.disabled = true));
+    const pool = chosen();
+    const controls = document.querySelectorAll("button, #places input");
+    controls.forEach((one) => (one.disabled = true));
     try {
-      await job();
+      await job(pool);
     } catch (error) {
       const known = error instanceof Refused && error.code;
-      failed(known ? `The safe says no. ${reason(error.code)}` : explain(error), error);
+      failed(known ? `The safe says no. ${reason(error.code)}` : explain(error), error, pool);
     } finally {
-      buttons.forEach((one) => (one.disabled = false));
+      controls.forEach((one) => (one.disabled = false));
     }
   });
 }
 
-function refused(text, { code }) {
+function refused(text, { code }, pool) {
   if (code > 0 && code <= 6) showQuestions(code);
   $("verdict").textContent = text;
-  write(`${chosenName()}: ${text}`);
+  write(`${pool.name}: ${text}`);
 }
 
 const explain = (error) =>
@@ -319,7 +360,6 @@ function showStory() {
   $("ids").replaceChildren("The safe lives at ", link(record.opensafe.id, explorer("contract", record.opensafe.id)));
 }
 
-$("movein").hidden = !record.pools.old;
 showPlaces();
 blank();
 showStory();
@@ -327,16 +367,27 @@ button("movein", moveIn, tell);
 button("join", join, tell);
 button("leave", leave, tell);
 button("ask", ask, refused);
-const moved = () => `The safe moved what may go to ${chosenName()}, and counted it.`;
-const noted = () => `Read the meter of ${chosenName()}.`;
-const rang = (ours) =>
-  ours
-    ? `The bell rang for ${chosenName()}, and the money came home.`
-    : `The bell rang for ${chosenName()}. None of our money was there, and its week in the window starts again.`;
+
+function moved(pool, before, after) {
+  const more = after.away - (before.place === pool.id ? before.away : 0);
+  return after.place !== pool.id || more < CENT
+    ? `Nothing moved: ${pool.name} already holds all it may hold for now.`
+    : `The safe moved ${money(more, 2)} to ${pool.name}, and counted every dollar.`;
+}
+const noted = (pool) => `Read the meter of ${pool.name}.`;
+function rang(pool, before, after) {
+  if (before.place !== pool.id) {
+    return `The bell rang for ${pool.name}. None of our money was there, and its week in the window starts again.`;
+  }
+  const home = `The bell rang for ${pool.name}, and ${money(before.away - after.away, 2)} came home.`;
+  return after.place ? `${home} The rest follows when the pool has cash again.` : home;
+}
 button("carry", act("carry", (to, helper) => ({ to, helper }), moved), refused);
 button("note", act("note", (place) => ({ place }), noted), refused);
 button("ring", act("ring", (place, who) => ({ who, place, hint: undefined }), rang), refused);
 setInterval(show, 100);
 const refresh = () => look().catch((error) => ($("read").textContent = explain(error)));
+await comeBack();
 await refresh();
+if (mine.claim) tell("Welcome back. Your play money is still in the safe.");
 setInterval(refresh, REFRESH);
