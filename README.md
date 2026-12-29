@@ -21,15 +21,21 @@ There is no owner, no upgrade and no pause button.
 
 ## Who it is for
 
-**Savers who do not watch.** Blend's main pool on Stellar closed to new loans this autumn. On 28 December 2026,
-[4,210 accounts](https://github.com/Dakshhhhh-ops/firebreak/blob/main/packages/census/depositors/README.md) with
-more than a dollar were still inside, with $7.8 million in all. The middle one holds $10.88. Dollars there earned
-[0.0006% a year](https://github.com/ROHANROOSWELT/Postern/blob/main/docs/evidence/stellar-defi-tam.json), while the
-new pool next door paid about 5.6%. `move_in` takes savings out of such a pool with one signature, once, and they
-never have to choose a pool again.
+**Savers with a few hundred dollars or more, who do not watch rates.** Blend's main pool on Stellar closed to new loans
+this autumn. On 28 December 2026,
+[4,210 accounts](https://github.com/Dakshhhhh-ops/firebreak/blob/main/packages/census/depositors/README.md) with more
+than a dollar were still inside, with $7.8 million in all. Dollars there earned
+[0.0006% a year](https://github.com/ROHANROOSWELT/Postern/blob/main/docs/evidence/stellar-defi-tam.json), while the new
+pool next door paid about 5.6%.
 
-**Helpers who do watch.** On a deposit of $10.88 a helper would earn about 12 cents a year, so nobody would come.
-In one shared safe, a visit costs the same for one saver as for a hundred, and one visit serves them all.
+Most of those accounts are tiny, and for them the gain is cents. OpenSafe is not for them. But 958 accounts hold $100 or
+more, and because the other 3,252 hold less than $100 each, those 958 hold more than 95% of the money. At those rates a
+saver with $1,000 would earn about $40 a year here and almost nothing where the money is now. (A fifth always stays
+at home, and the helper gets a tenth of the extra gain.) It takes one signature, once (`move_in`), and no person and no
+bot ever holds a key to the money.
+
+**Helpers who do watch.** Nobody would watch one account: even on $1,000, the helper's tenth is about $4.50 a year. In
+one shared safe, a visit costs the same for one saver as for a hundred, and one visit serves them all.
 
 ## How it works
 
@@ -98,7 +104,8 @@ npm install && npm start      # http://localhost:8080
 There is nothing to configure. The page makes its own throwaway testnet account when you send a call.
 
 **A helper**, the stranger from the story, as a small program. Every minute it reads the meters, points the safe at the
-pool that pays most, and rings the bell when an answer goes wrong. It makes its own testnet account too.
+pool that pays most, and rings the bell when an answer goes wrong. It makes its own testnet account too. One of these
+is [always running](.github/workflows/helper.yml) for the live safe, and the demo page shows when it last looked.
 
 ```sh
 npm run helper                # or: npm run helper -- 3, for three rounds
@@ -127,15 +134,18 @@ Optional environment variables: `PORT` for the page, `RPC_URL` for another Stell
 | Real | Stands in for the real thing |
 | --- | --- |
 | The safe, live on testnet, and every transaction in the story | Dollars, XLM and BLND are test coins that we printed |
+| A helper that watches the live safe around the clock | It is our own. Nobody else has come for the pay yet |
 | Blend's own published chain code, not a mock-up | We deployed our own copy of it, because the story needs a thief's pool and a pool that closes |
 | Every refusal on the demo page | The price list is [set by hand](tests/price-list/src/lib.rs). On mainnet it would be the oracle of the first pool |
 | The six questions, asked about Blend's eleven real pools, [rebuilt in a test](tests/tests/six_questions.rs): only Fixed v2.1 passes | On testnet a week lasts one minute, and a pool may hold a quarter more after each one, not a tenth |
 
 **Not finished**
 
-- The bell does not ring by itself. `npm run helper` is a small program that rings it, but somebody has to run it.
-- On the demo page you can save, leave, and play the stranger. Moving in from an old pool (`move_in`) and changing the
-  exit address work in the contract and in the tests, but have no buttons yet.
+- The helper on watch is ours, on GitHub's free machines. Until strangers come for the pay, that is one point of
+  failure: if it stops, nobody rings the bell. It has no key and no rights, so it cannot move money wrongly. It can only
+  fail to show up, and then the page says so.
+- On the demo page you can move savings in from a closed pool, save, leave, and play the stranger. Changing the exit
+  address works in the contract and in the tests, but has no button yet.
 - We have talked to no real savers yet.
 - The safe understands Blend pools only.
 
@@ -147,6 +157,13 @@ Optional environment variables: `PORT` for the page, `RPC_URL` for another Stell
 - A pool with no cash left. Savers wait until borrowers pay back.
 - A strange coin that waits at a pool's door from before its boss's hands were tied, if nobody names it in the week
   that the pool stands in the window. [This test](tests/tests/bell.rs) shows how naming it works.
+
+## What comes next
+
+1. Five conversations with people who really have savings in Blend's closed pool: would they sign once, and what would
+   stop them?
+2. An outside audit, before a single real dollar.
+3. Mainnet with the oracle of the first pool, real weeks, and helpers who are not us.
 
 ## What is new
 
