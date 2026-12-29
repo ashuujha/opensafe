@@ -1,0 +1,14 @@
+// Read from Stellar's main network on 27 December 2026 by Firebreak's census (packages/census/snapshots/census-2026-12-27.json).
+&[
+    Real { name: "FixedV2", old_maker: true, same_feed: true, tied: true, status: 3, sealed: false, coins: &[("CAS3J7GY", 7500000, 7500000), ("CCW67TSZ", 9500000, 9500000), ("CDTKPWPL", 9500000, 9500000)] },
+    Real { name: "FixedV2.1", old_maker: false, same_feed: true, tied: true, status: 0, sealed: true, coins: &[("CAS3J7GY", 7500000, 7500000), ("CCW67TSZ", 9500000, 9500000), ("CDTKPWPL", 9500000, 9500000)] },
+    Real { name: "YieldBloxV2", old_maker: true, same_feed: false, tied: false, status: 3, sealed: false, coins: &[("CAS3J7GY", 7500000, 7500000), ("CCW67TSZ", 9500000, 9500000), ("CDTKPWPL", 0, 9000000), ("CAUIKL3I", 0, 5000000), ("CB226ZOE", 0, 9000000), ("CBLV4ATS", 0, 9000000), ("CAL6ER2T", 0, 8000000), ("CCCRWH6Q", 9000000, 9000000)] },
+    Real { name: "Orbit", old_maker: true, same_feed: false, tied: false, status: 4, sealed: false, coins: &[("CAS3J7GY", 7500000, 0), ("CBLV4ATS", 9000000, 0), ("CAL6ER2T", 8500000, 0), ("CBZPEXQL", 0, 10000000)] },
+    Real { name: "Forex", old_maker: true, same_feed: false, tied: false, status: 5, sealed: false, coins: &[("CAS3J7GY", 1, 9500000), ("CDIKURWH", 1, 9500000), ("CBN3NCJS", 1, 9500000), ("CBCO65UO", 1, 9500000)] },
+    Real { name: "Etherfuse", old_maker: true, same_feed: false, tied: false, status: 4, sealed: false, coins: &[("CAS3J7GY", 7500000, 7500000), ("CCW67TSZ", 9500000, 9500000), ("CAL6ER2T", 8000000, 8000000), ("CBLV4ATS", 9000000, 9000000), ("CD6M4R23", 8000000, 8000000)] },
+    Real { name: "YieldBlox (CBNR7)", old_maker: true, same_feed: false, tied: false, status: 6, sealed: false, coins: &[("CAS3J7GY", 7500000, 7500000), ("CCW67TSZ", 9500000, 9500000), ("CDTKPWPL", 9000000, 9000000), ("CAUIKL3I", 0, 5000000), ("CB226ZOE", 9000000, 9000000), ("CBLV4ATS", 9000000, 9000000), ("CAL6ER2T", 8000000, 8000000)] },
+    Real { name: "Orbit (CB4OF)", old_maker: true, same_feed: false, tied: true, status: 6, sealed: false, coins: &[("CAS3J7GY", 7500000, 0), ("CBLV4ATS", 9000000, 0), ("CAL6ER2T", 8500000, 0), ("CBKGPWGK", 0, 10000000)] },
+    Real { name: "Etherfuse (CALRF)", old_maker: true, same_feed: false, tied: false, status: 6, sealed: false, coins: &[("CAS3J7GY", 7500000, 7500000), ("CCW67TSZ", 9500000, 9500000), ("CAL6ER2T", 8000000, 8000000), ("CBLV4ATS", 9000000, 9000000), ("CD6M4R23", 8000000, 8000000)] },
+    Real { name: "Etherfuse (CADR6)", old_maker: true, same_feed: false, tied: false, status: 6, sealed: false, coins: &[("CAS3J7GY", 7500000, 7500000), ("CCW67TSZ", 9500000, 9500000), ("CAL6ER2T", 8000000, 8000000), ("CBLV4ATS", 9000000, 9000000), ("CD6M4R23", 8000000, 8000000)] },
+    Real { name: "Spectra PTs (CDZVH)", old_maker: true, same_feed: false, tied: false, status: 2, sealed: false, coins: &[("CCXU7Z4F", 9000000, 0)] },
+]
