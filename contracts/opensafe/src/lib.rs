@@ -73,6 +73,7 @@ impl OpenSafe {
                 ripe: 0,
                 turn: now,
                 part: 0,
+                short: 0,
             },
         );
     }
@@ -236,6 +237,7 @@ impl OpenSafe {
                 panic_with_error!(&e, Refusal::NoCashThereNow);
             }
             (books.helper, books.base, books.turn) = (Some(helper.clone()), base, now);
+            books.short = 0; // what another place lost is not this helper's fault
         }
         let more = goal - (money::worth(&e, &rules, &books) - books.loose);
         if more > 0 {

@@ -73,3 +73,67 @@ fn an_empty_pool_does_not_lock_what_never_went_there() {
     w.safe.mock_all_auths().leave(&anna, &(shares * 99 / 100));
     assert!(w.cash.balance(&anna) >= 989 * USD);
 }
+
+// ------------------------------------------------------------------------------ closed: the helper's pay
+
+/// What the savings away earned above the old pool since the helper brought them, in dollars, and what the helper
+/// got for it: at risk, waiting and collected.
+fn pay_after(w: &World, helper: &Address, start: (i128, i128, u64), base: i128) -> (f64, f64) {
+    let (meter, was, since) = start;
+    let grown = w.good.get_reserve(&w.cash.address).data.b_rate as f64 / meter as f64 - 1.0;
+    let years = (w.e.ledger().timestamp() - since) as f64 / 31_536_000.0;
+    let extra = was as f64 * (grown - base as f64 / 1e7 * years) / 1e7;
+    let books = w.safe.books();
+    let shares = books.ripe + books.fresh + w.safe.free(helper) + w.safe.shares(helper);
+    (extra, shares as f64 * w.safe.worth() as f64 / books.total as f64 / 1e7)
+}
+
+/// The rate jumps up for a day and falls below the old pool's for six, ten weeks long. Returns the savers' gain
+/// and the helper's pay after the bad weeks, and again after twelve good weeks.
+fn swings(asks_every_time: bool) -> [(f64, f64); 2] {
+    let w = world();
+    w.saver(100_000);
+    let helper = w.stranger();
+    w.weeks(9);
+    w.safe.carry(&w.first.address, &w.stranger());
+    w.weeks(1);
+    w.safe.carry(&w.good.address, &helper);
+    let base = w.safe.books().base;
+    let meter = w.good.get_reserve(&w.cash.address).data.b_rate;
+    let start = (meter, w.safe.worth() - w.safe.books().loose, w.e.ledger().timestamp());
+    w.mint(&w.cash.address, &w.bank, 10_000_000 * USD);
+    for _ in 0..10 {
+        w.days(1);
+        if asks_every_time {
+            w.safe.collect(&helper);
+        }
+        assert!(request(&w.good, &w.bank, &[(REPAY, &w.cash.address, ALL / 1000)]));
+        w.days(6);
+        if asks_every_time {
+            w.safe.collect(&helper);
+        }
+        assert!(request(&w.good, &w.bank, &[(BORROW, &w.cash.address, 800_000 * USD)]));
+    }
+    let bad = pay_after(&w, &helper, start, base);
+    for _ in 0..12 {
+        w.days(7);
+        if asks_every_time {
+            w.safe.collect(&helper);
+        }
+    }
+    [bad, pay_after(&w, &helper, start, base)]
+}
+
+#[test]
+fn a_helper_earns_nothing_while_the_savers_are_behind() {
+    for asks_every_time in [false, true] {
+        let [(lost, pay), (gained, later)] = swings(asks_every_time);
+        println!("asks every time: {asks_every_time}. Savers {lost:.4}, helper {pay:.4}. Later: savers {gained:.4}, helper {later:.4}");
+        assert!(lost < -10.0 && gained > 10.0);
+        assert!(pay < 0.01, "the savers are ${lost:.2} behind, and the helper got ${pay:.4}");
+        assert!(
+            (later - gained / 10.0).abs() < 0.02 + gained / 1000.0,
+            "a tenth of ${gained:.4}, not ${later:.4}"
+        );
+    }
+}

@@ -109,6 +109,8 @@ pub struct Books {
     pub turn: u64,
     /// The part of the savings that was away after the last move.
     pub part: i128,
+    /// What this place still has to earn back before its helper earns again, in dollars.
+    pub short: i128,
 }
 
 /// One look at a place's meter.

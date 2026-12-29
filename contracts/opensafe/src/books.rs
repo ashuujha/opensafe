@@ -24,18 +24,38 @@ pub fn open(e: &Env) -> (Rules, Books) {
             let was = receipts * books.meter / METER;
             let grown = receipts * meter / METER - was;
             let anyway = was * books.base * (now - books.time) as i128 / WHOLE / YEAR;
-            let pay = (grown - anyway).max(0) * rules.limits.fee / WHOLE;
-            if pay > 0 {
-                let all = books.loose + was + grown;
+            let gain = grown - anyway - books.short;
+            let all = books.loose + was + grown;
+            if gain >= 0 {
+                let pay = gain * rules.limits.fee / WHOLE;
                 let shares = pay * books.total / (all - pay);
                 books.total += shares;
                 books.fresh += shares;
+                books.short = 0;
+            } else {
+                books.short = make_up(&mut books, rules.limits.fee, -gain, all);
             }
         }
         books.meter = meter;
     }
     books.time = now;
     (rules, books)
+}
+
+/// The place has paid less than the last one would have. The helper loses his part of that from the
+/// pay that is still at risk. Returns what the place has to earn back before he earns again.
+fn make_up(books: &mut Books, fee: i128, loss: i128, all: i128) -> i128 {
+    let at_risk = (books.ripe + books.fresh) * all / books.total;
+    let back = (loss * fee / WHOLE).min(at_risk);
+    if back == 0 {
+        return loss;
+    }
+    let shares = back * books.total / all;
+    let from_fresh = shares.min(books.fresh);
+    books.fresh -= from_fresh;
+    books.ripe -= shares - from_fresh;
+    books.total -= shares;
+    loss - back * WHOLE / fee
 }
 
 /// Every call that changes something ends here.
