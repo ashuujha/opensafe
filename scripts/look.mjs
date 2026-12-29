@@ -27,8 +27,14 @@ async function visit(name, viewport) {
     if (!wanted.test(seen)) problems.push(`${name}: ${what}: expected ${wanted}, saw "${seen}"`);
   };
 
-  await page.waitForFunction(() => /ledger/.test(document.getElementById("read").innerText), null, { timeout: 60_000 });
-  expect("the safe", `${await text("worth")} ${await text("split")}`.replace(/\s+/g, " "), /\$\d/);
+  const ready = () => page.waitForFunction(() => /ledger/.test(document.getElementById("read").innerText), null, { timeout: 60_000 });
+  const radios = page.locator("#places input[type=radio]");
+  const mine = async () => `${await text("whose")}: ${await text("worth")}. ${await text("earn")}`;
+  const saver = /Your savings: \$(1,000|999\.99).*a year at today's rate.*take out all of it today/;
+
+  await ready();
+  expect("the safe", `${await text("worth")} ${await text("split")}. ${await text("earn")}`.replace(/\s+/g, " "), /\$\d.*would earn about \$\d+ a year at today's rate/);
+  expect("the helper", await text("helper"), /A helper last looked \d+ (second|minute)/);
   await picture();
   for (const [key, wanted] of [["steady", /Six good/], ["better", /Six good/], ["worthless", /question 2/], ["freeHands", /question 5/]]) {
     await choose(key);
@@ -37,34 +43,46 @@ async function visit(name, viewport) {
   }
   const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   expect("too wide by", String(wide), /^0$/);
-  await picture();
-  if (name === "phone") return page.close();
 
-  await press("carry");
-  expect("sending the savings to a thief", await text("verdict"), /says no/);
+  // Somebody picks another pool while a call is on its way.
+  await choose("worthless");
+  await page.click("#carry");
+  await page.waitForTimeout(300);
+  const locked = (await radios.nth(3).isDisabled()) && (await page.locator("#places input[type=text]").isDisabled());
+  await radios.nth(3).check({ force: true, timeout: 1500 }).catch(() => {});
+  await settled();
+  const stillChosen = await radios.nth(2).isChecked();
+  const line = await page.locator("#log li").first().innerText();
+  expect("switching pool during a call", `choices locked: ${locked}, Free Money still chosen: ${stillChosen}. ${line}`, /locked: true, Free Money still chosen: true\. Free Money: The safe says no\. Its prices/);
   await choose("better");
   await press("ring");
   expect("ringing for no reason", await text("verdict"), /All is well/);
   await press("note");
-  expect("reading a meter", await text("verdict"), /Read the meter/);
+  expect("reading a meter", await text("verdict"), /Read the meter of Better/);
   await picture();
-  const mine = async () => `${await text("whose")}: ${await text("worth")}. ${await text("earn")}`;
-  const saver = /Your savings: \$(1,000|999\.99).*a year at today's rate.*take out all of it today/;
+
   if (await page.locator("#movein").isVisible()) {
     await press("movein");
     expect("moving in from the closed pool", await text("mine"), /One signature took/);
     expect("my money", await mine(), saver);
-    expect("the helper", await text("helper"), /A helper last looked \d+ (second|minute)/);
     await picture();
-    await page.waitForTimeout(12_000);
+    // The visitor's $1,000 came home. The first call lends most of it out, and the second has nothing left to move.
+    await press("carry");
+    expect("sending the savings to Better", await text("verdict"), /The safe moved \$\d|already holds all/);
+    await press("carry");
+    expect("sending them again", await text("verdict"), /Nothing moved: Better already holds all it may hold for now/);
     await press("leave");
     expect("leaving", await text("mine"), /got \$1,000\.\d/);
-    await picture();
   }
   await press("join");
   expect("putting in fresh money", await mine(), saver);
+  await page.reload();
+  await ready();
+  const back = `${await text("whose")}. Take everything out: ${await page.locator("#leave").isVisible()}. Put in: ${await page.locator("#join").isVisible()}. ${await text("mine")}`;
+  expect("reloading after putting in $1,000", back, /Your savings\. Take everything out: true\. Put in: false\. Welcome back/);
+  await picture();
   await press("leave");
-  expect("leaving again", await text("mine"), /got \$/);
+  expect("leaving after the reload", await text("mine"), /got \$/);
   await page.screenshot({ path: `look/${name}-all.png`, fullPage: true });
   await page.close();
 }
