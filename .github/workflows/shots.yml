@@ -1,0 +1,49 @@
+# Films the 3D shots of the pitch film, a few frames on each machine.
+name: 3D shots
+on:
+  push:
+    branches: [film]
+    paths: ["film3d/shots.py", "film3d/go"]
+permissions:
+  contents: write
+jobs:
+  film:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 17
+      matrix:
+        part: ["vault 0 28", "vault 28 56", "vault 56 84", "close 0 36", "close 36 72", "coins 0 39", "coins 39 78", "still 0 40", "still 40 80", "still 80 120", "key 0 42", "key 42 84", "screens 0 42", "screens 42 84", "chair 0 42", "chair 42 84"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6 fonts-dejavu-core > /dev/null
+      - run: pip install -q bpy==5.3.1 pillow
+      - run: cd film3d && python shots.py ${{ matrix.part }} 1600 32 | grep FRAME
+      - run: echo "name=$(echo '${{ matrix.part }}' | tr ' ' '-')" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shot-${{ env.name }}
+          path: film3d/out
+  join:
+    needs: film
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: shot-*
+          path: film3d/out
+          merge-multiple: true
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          cd film3d
+          for s in out/*/; do n=$(basename "$s"); ls "$s" | wc -l; ffmpeg -y -loglevel error -framerate 30 -pattern_type glob -i "$s*.jpg" -c:v libx264 -preset slow -crf 13 -pix_fmt yuv420p "$n.mp4"; done
+          ls -la *.mp4
+          git config user.name "Ashutosh"
+          git config user.email "186135145+ashuujha@users.noreply.github.com"
+          git add -f *.mp4 && git commit -q -m "The 3D shots" && git pull -q --rebase origin film && git push -q origin HEAD:film
