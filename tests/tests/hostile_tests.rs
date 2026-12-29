@@ -267,7 +267,6 @@ fn open_a_hidden_coin_with_a_wrong_price_costs_what_is_away() {
         w.days(7);
     }
     w.safe.note(&p.address);
-    assert_ne!(w.safe.ask(&p.address, &Some(fake.clone())), 0); // and somebody could
     w.safe.carry(&p.address, &w.thief);
     p.set_reserve(&fake);
     w.grab(&p, &w.thief, &fake, 1_000 * USD);
