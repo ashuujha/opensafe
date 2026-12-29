@@ -20,8 +20,8 @@ jobs:
       - run: |
           Xvfb :99 -screen 0 1920x1080x24 &
           sleep 2
-          export DISPLAY=:99 XCURSOR_THEME=DMZ-White XCURSOR_SIZE=32
-          printf 'Xcursor.theme: DMZ-White\nXcursor.size: 32\n' | xrdb -merge
+          export DISPLAY=:99 XCURSOR_THEME=DMZ-White XCURSOR_SIZE=48
+          printf 'Xcursor.theme: DMZ-White\nXcursor.size: 48\n' | xrdb -merge
           openbox &
           sleep 1
           node film/person.mjs

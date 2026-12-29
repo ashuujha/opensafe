@@ -134,9 +134,9 @@ await wheelTo("#saver", 40); mark("saver"); await pause(0.9);
   await hand(...screen(box.x + box.width * 0.93, y - 2), { hurry: 0.45 }); await pause(0.7);
   await hand(...screen(box.x + box.width * 0.3, y), { hurry: 0.5 }); await pause(0.2); x("mouseup", 1); await pause(0.9);
 }
-await press("#movein"); mark("movein"); await wait(settled); mark("moved"); await pause(3);
+await press("#movein"); mark("movein"); await wait(settled); mark("moved"); await pause(1.6);
 await wheelTo("#top", 0); await pause(0.4);
-await press("#places .place", 1, 0.6, 0.35); await pause(1);
+await press("#places .place", 1, 0.6, 0.35); await pause(0.4);
 await press("#carry"); mark("carry"); await wait(settled); mark("carried"); await pause(2.8);
 await press("#ring"); await settled(); mark("rang"); await pause(2);
 await wheelTo("#chosen", 120); await pause(1.2);
