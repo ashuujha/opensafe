@@ -216,6 +216,24 @@ fn limits_must_make_sense() {
     assert!(!Limits { week: 0, ..limits() }.make_sense());
 }
 
+/// The demo page's own story: a pool that is closed to new loans, where nobody borrows and savings earn
+/// nothing. One signature moves them into the safe.
+#[test]
+fn one_tap_out_of_a_pool_that_is_closed_to_new_loans() {
+    let w = world();
+    let dollars = [w.coins()[1].clone()];
+    let old = w.pool(&w.stranger(), &w.prices.address, &dollars, REAL, 2_000_000, false);
+    old.mock_all_auths().set_status(&2); // on ice: no new loans, and savings may still come and go
+    let anna = w.rich(1_000);
+    assert!(request(&old, &anna, &[(SUPPLY, &w.cash.address, 1_000 * USD)]));
+    w.days(30);
+    assert_eq!(old.get_reserve(&w.cash.address).data.b_rate, opensafe::METER); // it paid nothing
+    w.safe.mock_all_auths().move_in(&anna, &old.address, &anna);
+    assert!(old.get_positions(&anna).supply.is_empty());
+    assert!(w.safe.claim(&anna) >= 1_000 * USD - 1);
+    w.assert_books(&[anna], &[]);
+}
+
 /// What one visit costs does not depend on how many people share the safe.
 #[test]
 fn a_visit_costs_the_same_for_one_and_for_a_hundred() {

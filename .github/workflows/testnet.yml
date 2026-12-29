@@ -2,6 +2,12 @@
 name: testnet
 on:
   workflow_dispatch:
+    inputs:
+      what:
+        description: "story: deploy everything anew and play it. old-pool: add the closed pool to what is live"
+        type: choice
+        default: story
+        options: [story, old-pool]
 permissions:
   contents: write
 concurrency: testnet
@@ -14,11 +20,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - uses: stellar/stellar-cli@v30.0.1
-      - uses: Swatinem/rust-cache@v2
-      - run: stellar contract build
       - run: npm ci
-      - run: npm run testnet
+      - if: inputs.what == 'old-pool'
+        run: npm run old-pool
+      - if: inputs.what != 'old-pool'
+        uses: stellar/stellar-cli@v30.0.1
+      - if: inputs.what != 'old-pool'
+        uses: Swatinem/rust-cache@v2
+      - if: inputs.what != 'old-pool'
+        run: stellar contract build && npm run testnet
       - name: Write it down
         run: |
           git config user.name "Ashutosh"
