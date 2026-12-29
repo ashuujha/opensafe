@@ -122,13 +122,15 @@ const sending = (key, job) =>
 
 async function plan(transaction) {
   const answer = await server.simulateTransaction(transaction, LEEWAY);
-  if (rpc.Api.isSimulationError(answer)) throw new Refused(answer.error);
-  return answer;
+  if (!rpc.Api.isSimulationError(answer)) return answer;
+  // A busy server also answers with an error. That is no refusal: `again` asks once more.
+  if (/queue full|retry later/i.test(answer.error)) throw new Error(answer.error);
+  throw new Refused(answer.error);
 }
 
 /** Asks the network what a call would do, without doing it. */
 export const simulate = (source, operation) =>
-  plan(build(new Account(source, "0"), [operation]).build());
+  again("asking", () => plan(build(new Account(source, "0"), [operation]).build()));
 
 /** Signs and sends one contract call, and waits until it is in a ledger. */
 export const send = (key, operation) =>
