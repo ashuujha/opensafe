@@ -80,21 +80,21 @@ flowchart LR
 
 ## Live on testnet
 
-**OpenSafe: [`CD7L2VJAZMH3JC5STSWO5BWSVJG3J2XYZUBXQXKGH7LPKLE7AYBWUJKK`](https://stellar.expert/explorer/testnet/contract/CD7L2VJAZMH3JC5STSWO5BWSVJG3J2XYZUBXQXKGH7LPKLE7AYBWUJKK)**
+**OpenSafe: [`CAZFLRUC4QP4X55Z5Y6JYTCIEBYTIBRKLRWIDCHULFAYRO2V3IT6BPPM`](https://stellar.expert/explorer/testnet/contract/CAZFLRUC4QP4X55Z5Y6JYTCIEBYTIBRKLRWIDCHULFAYRO2V3IT6BPPM)**
 
 | What happened | Transaction |
 | --- | --- |
-| A thief shows the safe a pool with a worthless coin, and hears no | [`068ffca0…ecaad4`](https://stellar.expert/explorer/testnet/tx/068ffca0004c985b1f7669bdb9262a6566db450635d87d99253d1043e4ecaad4) |
-| The thief tries to send the savings there, and the transaction fails | [`12c7287d…8191ad`](https://stellar.expert/explorer/testnet/tx/12c7287deed4bc894c51848fc617f4bcb13472967ed301ea58614e22c78191ad) |
-| A stranger points at a better pool, and the safe moves there by itself | [`7b77d7f3…17ef2e`](https://stellar.expert/explorer/testnet/tx/7b77d7f3b702960a45a60371e4e352f9471b1e60573f8cb31195f8c90217ef2e) |
-| That pool closes, a stranger rings the bell, and the money comes home | [`4b537cfe…41106a`](https://stellar.expert/explorer/testnet/tx/4b537cfe1ae3acb4eb2466723431ad8144fe0689f633140698f22beb5c41106a) |
-| Boris leaves with $2,500.0003450. He had put in $2,500 | [`ca7b4bb6…3d0739`](https://stellar.expert/explorer/testnet/tx/ca7b4bb696546dd57f313ccf1c0c646a2e8ad596d16a537ad51b167cc13d0739) |
+| A thief shows the safe a pool with a worthless coin, and hears no | [`0a283507…da7229`](https://stellar.expert/explorer/testnet/tx/0a28350774999e4d4691c85b56f191e463fa9d871216cbd1730ceb2666da7229) |
+| The thief tries to send the savings there, and the transaction fails | [`e2745d52…32f26f`](https://stellar.expert/explorer/testnet/tx/e2745d52a6cf1dcd254006b9d65c5f6cc329122d7a584905a026e0477e32f26f) |
+| A stranger points at a better pool, and the safe moves there by itself | [`d2a5ef2b…8513df`](https://stellar.expert/explorer/testnet/tx/d2a5ef2b6f66f621a908ff23f2cbdf468b37011dd8d9f0fae1c9f2bbe08513df) |
+| That pool closes, a stranger rings the bell, and the money comes home | [`fe0f70f3…812c14`](https://stellar.expert/explorer/testnet/tx/fe0f70f3ae9332ba9f23b8302e55870d6cedc2093b03558a04b2c9d9d6812c14) |
+| Boris leaves with $2,500.0003450. He had put in $2,500 | [`17ee13f0…b4914c`](https://stellar.expert/explorer/testnet/tx/17ee13f0eef771f68b4437e43fd04bab520ba0da7afa15d89827e266f6b4914c) |
 
 | Other contracts | |
 | --- | --- |
-| Blend's pool factory, our copy | [`CBIMXFVOCOAF2J4ZGYFK5PKXSLU6Y7POO7CATU2RN7KJW5VWODQXMAX7`](https://stellar.expert/explorer/testnet/contract/CBIMXFVOCOAF2J4ZGYFK5PKXSLU6Y7POO7CATU2RN7KJW5VWODQXMAX7) |
-| Pool Better, honest | [`CDAIY2OUWONM37EKDVJRAEZ3OSAL4HC4JUDZ7MAWF6G2EKVULTXAHE3K`](https://stellar.expert/explorer/testnet/contract/CDAIY2OUWONM37EKDVJRAEZ3OSAL4HC4JUDZ7MAWF6G2EKVULTXAHE3K) |
-| Pool Free Money, a thief's | [`CBPWOBS57MHJMYKJPXQTIR6WHT2F3M5LCYBYJXKQH5FQPDLL5AI72PEF`](https://stellar.expert/explorer/testnet/contract/CBPWOBS57MHJMYKJPXQTIR6WHT2F3M5LCYBYJXKQH5FQPDLL5AI72PEF) |
+| Blend's pool factory, our copy | [`CALNOTF2EGZF54BZELLT45BXNXX7XDARYZSQIM2PNYBMKJBKRBUA7GQT`](https://stellar.expert/explorer/testnet/contract/CALNOTF2EGZF54BZELLT45BXNXX7XDARYZSQIM2PNYBMKJBKRBUA7GQT) |
+| Pool Better, honest | [`CCBWUHNN6JAS7UJOXSRCPSAH2IVU47W4AAOQSBPZ3V7YLOICBLGLJA7J`](https://stellar.expert/explorer/testnet/contract/CCBWUHNN6JAS7UJOXSRCPSAH2IVU47W4AAOQSBPZ3V7YLOICBLGLJA7J) |
+| Pool Free Money, a thief's | [`CBK4TQMCJHYBCSYQ5BUINZ5AVAAXZ4JU6XWVXRAJE5AEZCJVP55MNQT2`](https://stellar.expert/explorer/testnet/contract/CBK4TQMCJHYBCSYQ5BUINZ5AVAAXZ4JU6XWVXRAJE5AEZCJVP55MNQT2) |
 
 `npm install && npm run verify` looks all of them up again, and compares the safe's code with what you built.
 
