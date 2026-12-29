@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>OpenSafe</title>
+    <meta
+      name="description"
+      content="One savings safe for many people on Stellar. Anyone can point it at a better rate, and only the safe touches the money."
+    />
+    <link rel="icon" href="logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="vendor/stellar-sdk.min.js" defer></script>
+    <script type="importmap">
+      { "imports": { "@stellar/stellar-sdk": "./vendor/stellar-sdk.mjs" } }
+    </script>
+    <script type="module" src="app.mjs"></script>
+  </head>
+  <body>
+    <header class="top">
+      <a class="name" href="#top"><img src="logo.svg" alt="" width="34" height="34" />OpenSafe</a>
+      <nav>
+        <a href="#stranger">Try to trick it</a>
+        <a href="#passbook">What happened</a>
+        <a href="https://github.com/ashuujha/opensafe">Code</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="opening">
+        <div class="words">
+          <h1>Anyone can point it at a better rate. Only the safe touches the money.</h1>
+          <p>
+            OpenSafe is one savings safe for many people, on top of Blend's lending pools on Stellar.
+            Rates move and pools close, and nobody wants to watch that every week. So here any stranger
+            may say: that pool pays more. The safe asks the pool six questions itself, moves a little
+            money, counts it, and brings it home when a rule breaks.
+          </p>
+        </div>
+
+        <div class="safe" aria-live="off">
+          <p class="amount"><span id="worth">$10,000.0000000</span></p>
+          <p class="under" id="read">Asking Stellar's test network…</p>
+          <div class="split" id="split">
+            <div class="home"><b id="home">at home</b><span>at least a fifth stays</span></div>
+            <div class="out"><b id="out">away</b><span id="where">lent out by a pool</span></div>
+          </div>
+          <div class="yours">
+            <button id="join">Put in $1,000 of play money</button>
+            <button id="leave" hidden>Take everything out</button>
+            <p id="mine" aria-live="polite">Stellar's test network. A week lasts one minute here.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="stranger">
+        <h2>Be the stranger</h2>
+        <p class="lead">
+          Four pools stand in the window. Two are honest, and two belong to a thief. Choose one and try to
+          get the savings there. Nothing here is recorded: every answer comes from the contract.
+        </p>
+        <div class="counter">
+          <fieldset class="window" id="places">
+            <legend>Pools in the window</legend>
+          </fieldset>
+
+          <div class="paper">
+            <h3 id="chosen">Six questions</h3>
+            <ol class="questions" id="questions"></ol>
+            <p class="verdict" id="verdict" aria-live="polite">Press “Ask the six questions”.</p>
+            <div class="buttons">
+              <button id="ask">Ask the six questions</button>
+              <button id="carry">Send the savings there</button>
+              <button id="note">Read its meter</button>
+              <button id="ring">Ring the bell</button>
+            </div>
+            <ul class="log" id="log" aria-live="polite"></ul>
+          </div>
+        </div>
+        <p class="small" id="visitor">
+          To send a call, this page makes a throwaway account in your browser and fills it with free test XLM.
+          It has no rights over the safe. Neither has anybody else.
+        </p>
+      </section>
+
+      <section id="passbook">
+        <h2>What happened so far</h2>
+        <p class="lead" id="played">
+          The first ten minutes of this safe. Every line is a transaction that you can look up.
+        </p>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Who</th>
+                <th>What</th>
+                <th>What came of it</th>
+                <th>Look it up</th>
+              </tr>
+            </thead>
+            <tbody id="story"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="two">
+        <div>
+          <h2>Why it holds</h2>
+          <ul class="plain">
+            <li><b>A stranger can only point.</b> They sign nothing for the safe and hold nothing.</li>
+            <li>
+              <b>The safe asks for itself.</b> Who made the pool, whose prices, which coins, how strict, can
+              its boss change the rules, is it open and insured.
+            </li>
+            <li><b>A little at a time.</b> A new pool waits a week, then gets a tenth more each week.</li>
+            <li><b>At least a fifth stays home,</b> whatever happens.</li>
+            <li>
+              <b>The questions never stop.</b> When an answer goes wrong, anyone can ring the bell, and the
+              money comes home.
+            </li>
+            <li><b>Nobody has a master key.</b> There is no owner, no upgrade and no pause button.</li>
+          </ul>
+        </div>
+        <div>
+          <h2>What it cannot stop</h2>
+          <ul class="plain">
+            <li>A price list that lies. The safe takes the same one as the pool that it started from.</li>
+            <li>A fault in Blend itself, or loans in a pool that turn bad faster than its insurance.</li>
+            <li>The issuer of a dollar coin, who can freeze it.</li>
+            <li>A pool with no cash left. Savers then wait until borrowers pay back.</li>
+            <li>Nobody outside the team has checked this code. Keep real money away from it.</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p id="ids"></p>
+      <p>
+        Made for Stellar Hacks: Full Orbit.
+        <a href="https://github.com/ashuujha/opensafe">Source, tests and how to run it</a>
+      </p>
+    </footer>
+  </body>
+</html>

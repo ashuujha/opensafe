@@ -1,4 +1,5 @@
 // Talking to Stellar's test network: accounts, contracts, and calls that either happen or say why not.
+// The demo page and scripts/testnet.mjs share this file.
 import {
   Account,
   Address,
@@ -10,17 +11,21 @@ import {
   TransactionBuilder,
   contract,
   hash,
+  nativeToScVal,
   rpc,
 } from "@stellar/stellar-sdk";
-import { randomBytes } from "node:crypto";
 
-export const RPC_URL = process.env.RPC_URL ?? "https://soroban-testnet.stellar.org";
+export const RPC_URL =
+  globalThis.process?.env.RPC_URL ?? "https://soroban-testnet.stellar.org";
 export const NETWORK = Networks.TESTNET;
 export const server = new rpc.Server(RPC_URL);
 
 const FEE = 100_000; // stroops on top of what the network asks: a hundredth of an XLM
+// A call may have more to work out in the ledger than in the plan, because time has passed.
+const LEEWAY = { cpuInstructions: 5_000_000 };
 const TRIES = 6;
 
+export const randomBytes = (length) => crypto.getRandomValues(new Uint8Array(length));
 export const sleep = (seconds) => new Promise((done) => setTimeout(done, seconds * 1000));
 
 /** The network looked at a call and said no. `code` is the contract's own reason, if it gave one. */
@@ -30,6 +35,9 @@ export class Refused extends Error {
     this.code = Number(/Error\(Contract, #(\d+)\)/.exec(text)?.[1] ?? 0);
   }
 }
+
+/** For JSON, which knows no big numbers. */
+export const plain = (_, value) => (typeof value === "bigint" ? Number(value) : value);
 
 const again = async (what, job) => {
   for (let attempt = 1; ; attempt++) {
@@ -85,7 +93,9 @@ async function submit(key, transaction) {
   const wait = { attempts: 60, sleepStrategy: () => 1000 };
   const done = await server.pollTransaction(sent.hash, wait);
   if (done.status === "NOT_FOUND") throw new Error(`lost sight of ${sent.hash}`);
-  return { hash: sent.hash, ok: done.status === "SUCCESS", value: done.returnValue };
+  const ok = done.status === "SUCCESS";
+  const why = ok ? "" : JSON.stringify(done.resultXdr?.result ?? "", plain).slice(0, 200);
+  return { hash: sent.hash, ok, why, value: done.returnValue };
 }
 
 /** Runs a job that sends something. If it fails, the account's sequence number is read again. */
@@ -94,7 +104,7 @@ const sending = (key, job) =>
     again("sending", async () => {
       try {
         const done = await submit(key, await job(await accountOf(key)));
-        if (!done.ok) throw new Error(`failed in the ledger: ${done.hash}`);
+        if (!done.ok) throw new Error(`failed in the ledger: ${done.hash} ${done.why}`);
         return done;
       } catch (error) {
         accounts.delete(key.publicKey());
@@ -104,7 +114,7 @@ const sending = (key, job) =>
   );
 
 async function plan(transaction) {
-  const answer = await server.simulateTransaction(transaction);
+  const answer = await server.simulateTransaction(transaction, LEEWAY);
   if (rpc.Api.isSimulationError(answer)) throw new Refused(answer.error);
   return answer;
 }
@@ -147,6 +157,11 @@ export class Deployed {
     this.spec = contract.Spec.fromWasm(wasm);
   }
 
+  /** Reads the code, and with it the interface, from the network. */
+  static async find(id) {
+    return new Deployed(id, await server.getContractWasmByContractId(id));
+  }
+
   operation(name, args = {}) {
     return new Contract(this.id).call(name, ...this.spec.funcArgsToScVals(name, args));
   }
@@ -156,8 +171,9 @@ export class Deployed {
     return { hash: done.hash, value: this.spec.funcResToNative(name, done.value) };
   }
 
-  async look(key, name, args) {
-    const answer = await simulate(key.publicKey(), this.operation(name, args));
+  /** Asks without doing anything. `asker` is any address; nobody has to sign. */
+  async look(asker, name, args) {
+    const answer = await simulate(asker, this.operation(name, args));
     return this.spec.funcResToNative(name, answer.result.retval);
   }
 }
@@ -198,6 +214,10 @@ export const pay = (issuer, to, coin, amount) =>
     issuer,
     Operation.payment({ destination: to.publicKey(), asset: coin.asset, amount: String(amount) }),
   );
+
+/** The issuer prints coins for a contract, which cannot get an ordinary payment. */
+export const print = (issuer, to, coin, amount) =>
+  send(issuer, new Contract(coin.id).call("mint", Address.fromString(to).toScVal(), nativeToScVal(amount, { type: "i128" })));
 
 export async function balance(who, coin) {
   const answer = await server.getAssetBalance(who, coin.asset, NETWORK);

@@ -5,6 +5,7 @@ members = [
     "contracts/tied-boss",
     "contracts/boss-maker",
     "tests",
+    "tests/faucet",
     "tests/naive-safe",
     "tests/price-list",
     "tests/thief-code",

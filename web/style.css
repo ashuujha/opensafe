@@ -1,0 +1,459 @@
+@font-face {
+  font-family: "Zilla Slab";
+  src: url("vendor/zilla-slab-600.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  src: url("vendor/atkinson-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible";
+  src: url("vendor/atkinson-700.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --paper: #e6eeea;
+  --sheet: #fafdfb;
+  --rule: #b4c8c0;
+  --ink: #17263a;
+  --soft: #4a5b6b;
+  --green: #0f5b3e;
+  --pale: #cfe3d9;
+  --brass: #8a5f0b;
+  --stamp: #ad1f23;
+  --slab: "Zilla Slab", "Rockwell", Georgia, serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+}
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1.0625rem/1.55 "Atkinson Hyperlegible", system-ui, sans-serif;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--slab);
+  font-weight: 600;
+  line-height: 1.12;
+  margin: 0;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(2.1rem, 6.2vw, 3.6rem);
+}
+h2 {
+  font-size: clamp(1.7rem, 4vw, 2.3rem);
+}
+h3 {
+  font-size: 1.35rem;
+}
+p {
+  margin: 0;
+}
+a {
+  color: var(--green);
+  text-underline-offset: 0.18em;
+}
+:focus-visible {
+  outline: 3px solid var(--brass);
+  outline-offset: 2px;
+}
+
+.top,
+main > section,
+footer {
+  width: min(70rem, 100%);
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 2rem);
+}
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding-block: 1rem;
+}
+.name {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font: 600 1.4rem/1 var(--slab);
+  color: var(--ink);
+  text-decoration: none;
+}
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+}
+nav a {
+  padding-block: 0.35rem;
+}
+
+.opening {
+  display: grid;
+  gap: 2rem 3rem;
+  padding-block: clamp(1.5rem, 5vw, 3.5rem) 3rem;
+}
+.opening h1 + p {
+  margin-top: 1.1rem;
+  max-width: 38rem;
+}
+.lead {
+  margin-top: 0.7rem;
+  max-width: 44rem;
+}
+
+/* The safe: a heavy box with a door that shows how much is behind it. */
+.safe {
+  align-self: center;
+  background: var(--green);
+  color: #f3faf6;
+  border-radius: 0.6rem;
+  padding: 1.4rem 1.3rem 1.2rem;
+  border: 0.4rem solid #0a4630;
+}
+.amount {
+  font: 600 clamp(1.9rem, 8.6vw, 2.9rem) / 1.05 var(--slab);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.under {
+  color: #cfe3d9;
+  margin-top: 0.35rem;
+}
+.split {
+  display: grid;
+  grid-template-columns: var(--home, 20fr) var(--out, 80fr);
+  margin-top: 1.2rem;
+  border-radius: 0.25rem;
+  overflow: hidden;
+  transition: grid-template-columns 0.8s ease;
+}
+.split div {
+  min-width: 6.4rem;
+  padding: 0.7rem 0.75rem;
+  line-height: 1.3;
+}
+.split span {
+  display: block;
+  font-size: 0.9rem;
+}
+.home {
+  background: #f3faf6;
+  color: var(--ink);
+}
+.out {
+  background: #e7c778;
+  color: #2b2108;
+}
+.yours {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 0.9rem;
+  margin-top: 1.1rem;
+}
+.yours p {
+  flex: 1 1 14rem;
+  font-size: 0.98rem;
+  color: #dcebe4;
+}
+.yours a {
+  color: #fff;
+}
+.yours button {
+  color: var(--green);
+  background: #f3faf6;
+  border-color: #f3faf6;
+}
+.yours button:hover {
+  background: #e7c778;
+  border-color: #e7c778;
+}
+.yours button:focus-visible {
+  outline-color: #e7c778;
+}
+
+#stranger,
+#passbook,
+.two {
+  padding-block: 2.5rem;
+  border-top: 1px solid var(--rule);
+}
+.counter {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 1.4rem;
+}
+.window {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+  align-content: start;
+}
+.window legend {
+  font: 600 1.35rem/1.12 var(--slab);
+  padding: 0 0 0.6rem;
+}
+.place {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 0.7rem;
+  padding: 0.75rem 0.85rem;
+  background: var(--sheet);
+  border: 2px solid var(--rule);
+  border-radius: 0.35rem;
+  cursor: pointer;
+}
+.place:has(input:checked) {
+  border-color: var(--green);
+  background: #f1faf5;
+}
+.place input {
+  margin: 0.28rem 0 0;
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--green);
+}
+.place b {
+  font: 600 1.15rem/1.3 var(--slab);
+}
+.place span {
+  grid-column: 2;
+  color: var(--soft);
+}
+.place input[type="text"] {
+  grid-column: 2;
+  width: 100%;
+  height: auto;
+  margin-top: 0.4rem;
+  padding: 0.5rem 0.6rem;
+  font: inherit;
+  border: 1px solid var(--rule);
+  border-radius: 0.25rem;
+  background: #fff;
+  color: var(--ink);
+}
+
+/* A ruled sheet, as in a savings passbook. */
+.paper {
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: 0.35rem;
+  padding: 1.1rem clamp(0.9rem, 3vw, 1.4rem) 1.3rem;
+}
+.questions {
+  list-style: none;
+  counter-reset: question;
+  margin: 0.7rem 0 0;
+  padding: 0;
+}
+.questions li {
+  counter-increment: question;
+  display: grid;
+  grid-template-columns: 1.6rem 1fr auto;
+  gap: 0.2rem 0.4rem;
+  align-items: baseline;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+.questions li::before {
+  content: counter(question);
+  font: 600 1.1rem/1 var(--slab);
+  color: var(--soft);
+}
+.questions em {
+  font-style: normal;
+  font-weight: 700;
+  color: var(--soft);
+  white-space: nowrap;
+}
+.questions .yes em {
+  color: var(--green);
+}
+.questions .no {
+  color: var(--stamp);
+}
+.questions .no em {
+  color: var(--stamp);
+  border: 2px solid var(--stamp);
+  border-radius: 0.2rem;
+  padding: 0 0.4rem;
+  transform: rotate(-4deg);
+}
+.questions .unasked {
+  color: #76858f;
+}
+.questions .unasked em {
+  font-weight: 400;
+}
+.verdict {
+  margin-top: 0.9rem;
+  min-height: 3.1em;
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 0.7rem;
+}
+button {
+  font: 700 1rem/1.2 "Atkinson Hyperlegible", system-ui, sans-serif;
+  padding: 0.75rem 1rem;
+  min-height: 2.9rem;
+  color: var(--green);
+  background: transparent;
+  border: 2px solid var(--green);
+  border-radius: 0.3rem;
+  cursor: pointer;
+}
+button:hover {
+  background: var(--pale);
+}
+#ask {
+  color: #fff;
+  background: var(--green);
+}
+#ask:hover {
+  background: #0a4630;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: progress;
+}
+.log {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+}
+.log li {
+  padding: 0.55rem 0;
+  border-top: 1px solid var(--rule);
+}
+.log li.bad {
+  color: var(--stamp);
+}
+.small {
+  margin-top: 0.9rem;
+  color: var(--soft);
+  max-width: 44rem;
+}
+
+.scroll {
+  margin-top: 1.2rem;
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+}
+th,
+td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.6rem 0.8rem;
+  border-bottom: 1px solid var(--rule);
+}
+th {
+  font: 600 1.05rem/1.2 var(--slab);
+  background: var(--pale);
+}
+td:first-child {
+  white-space: nowrap;
+  font-weight: 700;
+}
+td:last-child {
+  white-space: nowrap;
+}
+
+.two {
+  display: grid;
+  gap: 2.2rem 3rem;
+}
+.plain {
+  margin: 0.9rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.plain li {
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+footer {
+  border-top: 1px solid var(--rule);
+  padding-block: 1.5rem 3rem;
+  color: var(--soft);
+  display: grid;
+  gap: 0.4rem;
+}
+#ids {
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 52rem) {
+  .opening {
+    grid-template-columns: 1.15fr 1fr;
+  }
+  .counter {
+    grid-template-columns: 1fr 1.25fr;
+  }
+  .two {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* On a phone the passbook becomes a list, so that nothing hides at the right edge. */
+@media (max-width: 40rem) {
+  thead {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  tr {
+    display: block;
+    padding: 0.7rem 0.85rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  td {
+    display: inline;
+    padding: 0;
+    border: 0;
+  }
+  td:first-child {
+    white-space: normal;
+  }
+  td:nth-child(3),
+  td:last-child {
+    display: block;
+    color: var(--soft);
+  }
+  .buttons button {
+    flex: 1 1 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

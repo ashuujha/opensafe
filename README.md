@@ -1,7 +1,148 @@
 # OpenSafe
 
-One savings safe for many people, on Stellar, on top of Blend's lending pools.
+**One savings safe for many people on Stellar. Anyone can point it at a better rate, and only the safe touches the money.**
 
-**Anyone may point at a better place, and nobody but the safe touches the money.**
+[Live demo](https://ashuujha.github.io/opensafe/) · [What happened on testnet](docs/TESTNET.md) · [How to run](#how-to-run) · [How it was attacked](docs/ATTACKS.md)
 
-Work in progress for Stellar Hacks: Full Orbit. Testnet only. Nobody outside the team has checked this code.
+[![tests](https://github.com/ashuujha/opensafe/actions/workflows/ci.yml/badge.svg)](https://github.com/ashuujha/opensafe/actions/workflows/ci.yml)
+
+Savings in a lending pool need watching. Rates move, pools close, and most people never look again. The usual
+answer is a manager or a bot that holds a key to everybody's money. OpenSafe needs neither.
+
+A stranger tells the safe: "that pool pays more." The safe does not believe a word of it. It asks the pool six
+questions itself, moves a little money, counts it, and pays the stranger a tenth of what the savers earn *above*
+the old pool. When one of the six answers goes wrong later, anyone can ring the bell, and the money comes home.
+
+There is no owner, no upgrade and no pause button.
+
+> Testnet only. Nobody outside the team has checked this code. Keep real money away from it.
+
+## Who it is for
+
+**Savers who do not watch.** Blend's main pool on Stellar closed to new loans this autumn. On 28 December 2026,
+[4,210 accounts](https://github.com/Dakshhhhh-ops/firebreak/blob/main/packages/census/depositors/README.md) with
+more than a dollar were still inside, with $7.8 million in all. The middle one holds $10.88. Dollars there earned
+[0.0006% a year](https://github.com/ROHANROOSWELT/Postern/blob/main/docs/evidence/stellar-defi-tam.json), while the
+new pool next door paid about 5.6%. `move_in` takes savings out of such a pool with one signature, once, and they
+never have to choose a pool again.
+
+**Helpers who do watch.** On a deposit of $10.88 a helper would earn about 12 cents a year, so nobody would come.
+In one shared safe, a visit costs the same for one saver as for a hundred, and one visit serves them all.
+
+## How it works
+
+```mermaid
+flowchart LR
+  S([Any stranger]) -- "that pool pays more" --> O[OpenSafe]
+  O -- "six questions" --> P[(Blend pool)]
+  O -- "a little more every week,<br/>never more than 80%" --> P
+  P -- "all of it, when somebody<br/>rings the bell and is right" --> O
+  O -- "a tenth of the extra gain" --> S
+  V([Savers]) <--> O
+```
+
+| The safe asks the pool | How it finds out | What that stops |
+| --- | --- | --- |
+| 1. Who made you? | Asks Blend's factory. It never trusts a code fingerprint, because since [CAP-85](https://github.com/stellar/stellar-protocol/blob/master/core/cap-0085.md) a contract can change its code later | A copy that robs you tomorrow |
+| 2. Whose prices do you use? | Must be the price list of the pool that the safe started with | A thief's own prices |
+| 3. Which coins do you lend against? | Only coins that the first pool also takes | A coin that the thief prints |
+| 4. Are your rules as strict? | Factors, limits, and how dear borrowing gets when the pool runs empty | A thief who borrows everything and never pays back |
+| 5. Can anybody change your rules? | The boss must be a contract with tied hands, and no change may be waiting. Blend shows waiting changes to no contract, so the safe tries to finish them itself: the answer "not yet" gives them away | Good rules today, bad rules next week |
+| 6. Are you open and insured? | Makes the pool look at its own insurance now | A pool on its way out |
+
+- **The window.** A new pool waits a week. Its rate comes from two readings of its own meter, at least a week
+  apart, so a rate that is pumped up for a minute does not count.
+- **A little at a time.** A pool may hold a tenth more of the savings for each week in the window, never more than
+  80%, and never more than a quarter of the pool.
+- **The count.** After every move the safe counts everything. If more than rounding is missing, all is undone.
+- **The pay.** Helpers get shares, only from real gain. The last month of it stays at risk, and goes to whoever
+  rings the bell when a rule broke.
+- **The exit.** A saver's money can go to one address only, chosen on the first day. A change waits a week, so a
+  stolen key cannot empty an account.
+
+## Live on testnet
+
+<!-- ids -->
+
+Every pool, call and refusal is in [docs/TESTNET.md](docs/TESTNET.md) with its transaction, and in
+[deployments/testnet.json](deployments/testnet.json) for machines.
+
+## How to run
+
+**The demo page**, against the contracts that are live on testnet. You need Node 22.12 or later.
+
+```sh
+npm install && npm start      # http://localhost:8080
+```
+
+There is nothing to configure. The page makes its own throwaway testnet account when you send a call.
+
+**The contracts and every attack on them.** You need [Rust](https://rustup.rs) and
+[Stellar CLI](https://developers.stellar.org/docs/tools/cli/install-cli) 30.0.1. The right Rust version installs itself.
+
+```sh
+npm test                      # stellar contract build && cargo test
+cargo test -p attacks --features attacks/wasm      # the same, with the safe as real chain code
+```
+
+**The whole story on testnet, from nothing.** It makes its own accounts, deploys everything and plays for about
+twelve minutes. Run `stellar contract build` first.
+
+```sh
+npm run testnet
+```
+
+Optional environment variables: `PORT` for the page, `RPC_URL` for another Stellar RPC server. No secrets anywhere.
+
+## What is real here, and what is not
+
+| Real | Stands in for the real thing |
+| --- | --- |
+| The safe, live on testnet, and every transaction in the story | Dollars, XLM and BLND are test coins that we printed |
+| Blend's own published chain code, not a mock-up | We deployed our own copy of it, because the story needs a thief's pool and a pool that closes |
+| Every refusal on the demo page | The price list is [set by hand](tests/price-list/src/lib.rs). On mainnet it would be the oracle of the first pool |
+| The six questions, asked about Blend's eleven real pools, [rebuilt in a test](tests/tests/six_questions.rs): only Fixed v2.1 passes | On testnet a week lasts one minute, and a pool may hold a quarter more after each one, not a tenth |
+
+**Not finished**
+
+- Nobody rings the bell by itself yet. It takes a person, or a bot that anyone could write.
+- The demo page lets you play the stranger. Joining and leaving work on chain, but have no buttons yet.
+- We have talked to no real savers yet.
+- The safe understands Blend pools only.
+
+**What it cannot stop**
+
+- A price list that lies. The safe trusts the same one as the pool it started with.
+- A fault in Blend itself, or loans that turn bad faster than a pool's insurance can cover.
+- The issuer of a dollar coin, who can freeze it.
+- A pool with no cash left. Savers wait until borrowers pay back.
+- A strange coin that waits at a pool's door from before its boss's hands were tied, if nobody names it in the week
+  that the pool stands in the window. [This test](tests/tests/bell.rs) shows how naming it works.
+
+## What is new
+
+Moving savings between lenders is not new. Who does it, how it is checked and how it is paid is. The closest neighbours
+that we found are [Parachute](https://github.com/SohamJuneja/parachute), where anyone may rescue a Blend loan, and
+[Postern](https://github.com/ROHANROOSWELT/Postern), where anyone may take savings out at a promised minimum once
+their owner has signed. Most others name one agent and give it a budget. We read the front pages of about fifteen of
+them and found none that puts these three together: a stranger who can only point, a contract that questions the pool
+by itself and keeps asking, and pay that comes only out of the extra gain.
+
+## Where things are
+
+| | |
+| --- | --- |
+| [contracts/opensafe](contracts/opensafe/src) | The safe. `questions.rs` asks, `money.rs` moves, `books.rs` counts, `lib.rs` is what people can call |
+| [contracts/tied-boss](contracts/tied-boss/src/lib.rs), [contracts/boss-maker](contracts/boss-maker/src/lib.rs) | A pool boss that can only open and close its pool, and the factory that makes them |
+| [tests](tests) | A small world with Blend's real code, and everything that thieves try in it |
+| [scripts/testnet.mjs](scripts/testnet.mjs) | Plays the story on testnet and writes it down |
+| [web](web) | The demo page. No framework, nothing to compile |
+| [vendor/blend](vendor) | Blend's published contracts, under their MIT licence |
+
+## Credits
+
+[Blend](https://github.com/blend-capital) for the pools. [Firebreak](https://github.com/Dakshhhhh-ops/firebreak) for its
+census of Blend's pools and depositors, and [Postern](https://github.com/ROHANROOSWELT/Postern) for the rates of both
+pools. All the code here was written during Stellar Hacks: Full Orbit, with the help of an AI coding assistant.
+
+MIT licence.

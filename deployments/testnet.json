@@ -1,0 +1,140 @@
+{
+  "network": {
+    "name": "testnet",
+    "passphrase": "Test SDF Network ; September 2015",
+    "rpc": "https://soroban-testnet.stellar.org"
+  },
+  "played": "2026-12-29T15:50:47.000Z",
+  "opensafe": {
+    "id": "CCJUEUH6X43INTBRNKYBUKS3D72L5RL5ME7PE2WKMBNCSTE453TIPOHR",
+    "codeHash": "39c0253832ce8b96f7399775ce7cef7b6638004c58e3fc4e0958eaed3417bd01"
+  },
+  "blend": {
+    "poolFactory": "CCHQH27QPHOQ54BANIJU7KQ5QMIUYWDIY57XGYHTHQL7TMVZU6VZRMAL"
+  },
+  "pools": {
+    "steady": {
+      "id": "CCRFUC7HW2LSK44HK4DJUTNJTGPKUCULDKA6A7WEKAARV2QNIO2U2YRY"
+    },
+    "better": {
+      "id": "CBIBBKX4FS7FZB63PS7GLPVUYJOLRRX5X2WRVSVEICMDXLVLSSDPRYMS"
+    },
+    "worthless": {
+      "id": "CDZUEUOMFSLT6QKYVOFADZHJ76RLKXYQOH2FV4H37WOCWKHGB7BG4I75"
+    },
+    "freeHands": {
+      "id": "CBZ4KBSI5PU3YDKO3XRIOKUAACYJAMNHYYAEPQX3U3KQAL6R42ACQNLK"
+    }
+  },
+  "people": {
+    "team": "GAIH3ULLFQ4DGSECF2AR555KZ4KNDGEKN4AFI4SU2M7B43MGK3QJZNSR"
+  },
+  "rates": {
+    "steady": 1.12,
+    "better": 4.41
+  },
+  "story": [
+    {
+      "who": "Anna",
+      "what": "puts in $10,000",
+      "result": "",
+      "transaction": "6322a4b61171c0e10c4b90378940ca64850c1b2179a139e24dd043315305f4a3"
+    },
+    {
+      "who": "Boris",
+      "what": "puts in $2,500, to be paid out to his vault only",
+      "result": "",
+      "transaction": "a7c3406cf6be5f23c25aeb122ee7b00ea00aefc738e328fe4273f3a59bf1482b"
+    },
+    {
+      "who": "The thief",
+      "what": "asks the safe about his pool with his own coin",
+      "result": "no: another price list",
+      "transaction": "f12446bb5fa28298e893d71d73c85c9980a27d55b19c6e56c71b9207ce8e7fc0"
+    },
+    {
+      "who": "The thief",
+      "what": "tries to send the savings there",
+      "result": "the transaction fails, and nothing moves",
+      "transaction": "8af137fa607f6640de0262f76fbf554a8ba6fda9c97e66a438b7a161a8c2f53a"
+    },
+    {
+      "who": "The thief",
+      "what": "asks the safe about his pool with a boss who can still change the rules",
+      "result": "no: a boss who can change the rules",
+      "transaction": "86bb58a1ab6292a21c006e53adf434659f7a637a7b2535fb5d50d3cf118b8232"
+    },
+    {
+      "who": "The thief",
+      "what": "tries to send the savings there",
+      "result": "the transaction fails, and nothing moves",
+      "transaction": "1cc64a3b89c8b52d4c17a65d3e817d344c6d33bb2ac9be6fb6f9f0f8db024652"
+    },
+    {
+      "who": "A stranger",
+      "what": "puts Steady in the window",
+      "result": "",
+      "transaction": "61bc943d1e72da7e76af80fb48740bd2ca90e8097e864ae8f03f46686a84f182"
+    },
+    {
+      "who": "The helper",
+      "what": "puts Better in the window",
+      "result": "",
+      "transaction": "387be248beb5df1c6824226f8690d4cdd42d3aa38e7b960a68fa076d83c10fc8"
+    },
+    {
+      "who": "A stranger",
+      "what": "points at Steady, a week later",
+      "result": "25% of $12500.9999999 is away",
+      "transaction": "66a13454a9f656680dbaf432d2a4cca465ef549798e364a924fc1a8e3f84575b"
+    },
+    {
+      "who": "The helper",
+      "what": "points at Better, which pays more (week 2)",
+      "result": "50% of $12501.0000882 is away",
+      "transaction": "41eaf7f30e3683577611909c9b3dd0079d9fd6070fade643ca947314e1e8f2e9"
+    },
+    {
+      "who": "The helper",
+      "what": "says that Better may hold more by now (week 3)",
+      "result": "75% of $12501.0007916 is away",
+      "transaction": "7bb26a6bf53a61715d094aa9836979ac2e1e3ffeaf7af6b1b3ef8d03fae78942"
+    },
+    {
+      "who": "The helper",
+      "what": "says it again, up to the limit (week 4)",
+      "result": "80% of $12501.0018416 is away",
+      "transaction": "ec07fed32afd4b1f92c582875ab5252a4e2eeb55bb2d2724e0dc7e89f89d722c"
+    },
+    {
+      "who": "The boss of Better",
+      "what": "closes his pool",
+      "result": "",
+      "transaction": "aaa39470ee204ee12555ccb137797c95cb22e7dff6d8795759bb8ff271ab0c53"
+    },
+    {
+      "who": "A stranger",
+      "what": "rings the bell",
+      "result": "0% of $12501.0019815 is away",
+      "transaction": "b448a795cb58d7ec8ea155ebc503f2d081bd59f8524d832e3af33133bc8eec17"
+    },
+    {
+      "who": "The helper",
+      "what": "collects his pay",
+      "result": "$0.0001411, a tenth of what the savers earned above Steady",
+      "transaction": "fef0ea0a9bb60d6506f2be7080ac493991b68402e00d37a3f7f77c52ada024ef"
+    },
+    {
+      "who": "Boris",
+      "what": "leaves with everything",
+      "result": "$2500.0003663 arrive in his vault, more than he brought",
+      "transaction": "21972c4a652d631d08419ae457e0aad52ac68574c33ad738e65a2235344fbb12"
+    },
+    {
+      "who": "The helper",
+      "what": "points at Better again, now that it is open",
+      "result": "80% of $10001.0016151 is away",
+      "transaction": "bf46b24e109876b31e7f5fde00c02aca55907c1bfc892eeaa69a353e6a148282"
+    }
+  ]
+}

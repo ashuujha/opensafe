@@ -1,0 +1,29 @@
+# For agents and for judges in a hurry
+
+Start the demo: `npm install && npm start`, then open http://localhost:8080. It needs Node 22.12 or later and nothing
+else. It talks to the contracts in `deployments/testnet.json` on Stellar's test network.
+
+Check the contracts: `npm test` builds them and runs all attacks. It needs Rust (`rust-toolchain.toml` picks the
+version) and Stellar CLI 30.0.1. The tests read the built chain code, so build before you test.
+
+| Command | What it does |
+| --- | --- |
+| `stellar contract build` | Builds every contract into `target/wasm32v1-none/release` |
+| `cargo test` | 37 tests with the safe as plain Rust |
+| `cargo test -p attacks --features attacks/wasm` | The same tests with the safe as real chain code |
+| `WALKS=20 STEPS=600 cargo test -p attacks --test by_chance -- --nocapture` | Longer walks by chance |
+| `npm run testnet` | Deploys everything anew on testnet and plays the story, in about twelve minutes |
+
+Environment variables, all optional: `PORT` (demo page), `RPC_URL` (another RPC server), `WALKS`, `STEPS`, `FROM` and
+`POOLS` (longer tests). There are no secrets: every account is made fresh and thrown away.
+
+Look at one thing on chain without installing anything:
+
+```sh
+stellar contract invoke --network testnet --source-account <any funded account> --id <OpenSafe> --send=no -- ask --place <a pool>
+```
+
+It answers 0 for a pool that passes, or the number of the first question that went wrong.
+
+House rules for changes: a new rule in the safe needs a test in `tests/tests` that fails without it. Trust addresses,
+never code fingerprints. Look functions write nothing.

@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["scripts/testnet.mjs", "scripts/chain.mjs", ".github/workflows/testnet.yml"]
+    paths: ["scripts/testnet.mjs", ".github/workflows/testnet.yml"]
 permissions:
   contents: write
 concurrency: testnet

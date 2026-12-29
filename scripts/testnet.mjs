@@ -2,7 +2,6 @@
 // code, four pools, the safe, savers, a helper and a thief. It takes about ten minutes, because a week
 // lasts one minute here. What happened is written to deployments/testnet.json and docs/TESTNET.md.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { randomBytes } from "node:crypto";
 import { hash } from "@stellar/stellar-sdk";
 import {
   Deployed,
@@ -15,12 +14,15 @@ import {
   newAccount,
   newCoin,
   pay,
+  plain,
+  print,
+  randomBytes,
   send,
   sendRefused,
   server,
   trust,
   upload,
-} from "./chain.mjs";
+} from "../web/chain.mjs";
 
 const USD = 10_000_000n;
 const PERCENT = 100_000n;
@@ -35,6 +37,7 @@ const CODE = {
   tiedBoss: ours("tied_boss"),
   bossMaker: ours("boss_maker"),
   priceList: ours("price_list"),
+  faucet: ours("faucet"),
   pool: blends("pool"),
   poolFactory: blends("pool_factory"),
   backstop: blends("backstop"),
@@ -53,7 +56,8 @@ const REFUSALS = {
 
 const began = Date.now();
 const say = (text) => console.log(`${String(Math.round((Date.now() - began) / 1000)).padStart(4)}s  ${text}`);
-const dollars = (amount) => `$${(Number(amount) / 1e7).toFixed(7).replace(/0{1,5}$/, "")}`;
+const dollars = (amount, digits = 7) =>
+  `$${(Number(amount) / 1e7).toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
 
 // ---------------------------------------------------------------------------------- people and coins
 
@@ -239,6 +243,8 @@ const safe = await deploy(team, CODE.opensafe, {
   limits,
 });
 say(`OPENSAFE ${safe.id}`);
+const faucet = await deploy(team, CODE.faucet, { coin: usd.id });
+await print(issuer, faucet.id, usd, 10_000_000n * USD);
 
 // --------------------------------------------------------------------------------------- the story
 
@@ -253,18 +259,18 @@ async function step(who, text, job) {
 }
 const id = (key) => key.publicKey();
 const away = async () => {
-  const [all, books] = [await safe.look(stranger, "worth"), await safe.look(stranger, "books")];
-  return `${Math.round(Number(((all - books.loose) * 1000n) / all) / 10)}% of ${dollars(all)} is away`;
+  const [all, books] = [await safe.look(id(stranger), "worth"), await safe.look(id(stranger), "books")];
+  return `${Math.round(Number(((all - books.loose) * 1000n) / all) / 10)}% of ${dollars(all, 2)} is away`;
 };
 const join = (who, amount, exit) => () => safe.call(who, "join", { who: id(who), amount, exit });
 
 await step("Anna", "puts in $10,000", join(anna, 10_000n * USD, id(anna)));
-await step("Boris", "puts in $2,500, to be paid out to his vault only", join(boris, 2_500n * USD, id(vault)));
+await step("Boris", "puts in $2,500, which can only ever leave to his vault", join(boris, 2_500n * USD, id(vault)));
 
-for (const [name, text] of [["worthless", "his own coin"], ["freeHands", "a boss who can still change the rules"]]) {
+for (const [name, text] of [["worthless", "a worthless coin"], ["freeHands", "a boss who can still change the rules"]]) {
   const place = pools[name].pool.id;
   const question = safe.operation("ask", { place, hint: undefined });
-  await step("The thief", `asks the safe about his pool with ${text}`, async () => {
+  await step("The thief", `shows the safe a pool with ${text}`, async () => {
     const done = await safe.call(thief, "ask", { place, hint: undefined });
     return { ...done, result: `no: ${REFUSALS[done.value]}` };
   });
@@ -297,26 +303,26 @@ for (const [week, text] of [
   await networkSeconds(WEEK + 3, clock);
   await step("The helper", `${text} (week ${week})`, carry(helper, places[1]));
 }
-const rate = async (place) => Number(await safe.look(stranger, "paid", { place })) / 1e5;
+const rate = async (place) => Number(await safe.look(id(stranger), "paid", { place })) / 1e5;
 const rates = { steady: await rate(places[0]), better: await rate(places[1]) };
 say(`Steady really paid ${rates.steady.toFixed(2)}% a year, Better ${rates.better.toFixed(2)}%`);
 
-await step("The boss of Better", "closes his pool", () => pools.better.boss.call(bossTwo, "set_status", { status: 2 }));
+await step("The boss of Better", "closes the pool", () => pools.better.boss.call(bossTwo, "set_status", { status: 2 }));
 await step("A stranger", "rings the bell", async () => {
   const done = await safe.call(stranger, "ring", { who: id(stranger), place: places[1], hint: undefined });
   return { ...done, result: await away() };
 });
-await step("The helper", "collects his pay", async () => {
+await step("The helper", "collects the pay", async () => {
   const done = await safe.call(helper, "collect", { helper: id(helper) });
-  const claim = await safe.look(helper, "claim", { who: id(helper) });
+  const claim = await safe.look(id(helper), "claim", { who: id(helper) });
   return { ...done, result: `${dollars(claim)}, a tenth of what the savers earned above Steady` };
 });
 await step("Boris", "leaves with everything", async () => {
-  const shares = await safe.look(boris, "shares", { who: id(boris) });
+  const shares = await safe.look(id(boris), "shares", { who: id(boris) });
   const done = await safe.call(boris, "leave", { who: id(boris), shares });
   const got = await balance(id(vault), usd);
   if (got <= 2_500n * USD) throw new Error("Boris got less than he brought");
-  return { ...done, result: `${dollars(got)} arrive in his vault, more than he brought` };
+  return { ...done, result: `${dollars(got)} arrive in his vault, more than he put in` };
 });
 
 // The pool opens again, and Anna's money goes back to work, so that visitors find a safe that is alive.
@@ -336,6 +342,7 @@ const record = {
   network: { name: "testnet", passphrase: NETWORK, rpc: RPC_URL },
   played: new Date().toISOString(),
   opensafe: { id: safe.id, codeHash: hex(hash(CODE.opensafe)) },
+  faucet: faucet.id,
   bossMaker: { id: bosses.id, codeHash: hex(hash(CODE.bossMaker)), makes: hex(hash(CODE.tiedBoss)) },
   blend: { poolFactory: factory.id, backstop: backstop.id, emitter: emitter.id, comet: comet.id },
   priceLists: { common: prices.id, thiefs: thiefsPrices.id },
@@ -376,8 +383,9 @@ ${story.map((row) => `| ${row.who} | ${row.what} | ${row.result} | [${short(row.
 
 By its own meter, Steady paid ${rates.steady.toFixed(2)}% a year and Better ${rates.better.toFixed(2)}%.
 `;
-mkdirSync(new URL("../deployments", import.meta.url), { recursive: true });
-const plain = (_, value) => (typeof value === "bigint" ? Number(value) : value);
+for (const folder of ["deployments", "docs"]) {
+  mkdirSync(new URL(`../${folder}`, import.meta.url), { recursive: true });
+}
 writeFileSync(new URL("../deployments/testnet.json", import.meta.url), `${JSON.stringify(record, plain, 2)}\n`);
 writeFileSync(new URL("../docs/TESTNET.md", import.meta.url), page);
 say("written down in deployments/testnet.json and docs/TESTNET.md");

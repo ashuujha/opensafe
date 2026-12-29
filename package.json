@@ -11,9 +11,12 @@
   "scripts": {
     "start": "node scripts/serve.mjs",
     "test": "stellar contract build && cargo test",
+    "helper": "node scripts/helper.mjs",
     "testnet": "node scripts/testnet.mjs"
   },
   "dependencies": {
+    "@fontsource/atkinson-hyperlegible": "^6.0.0",
+    "@fontsource/zilla-slab": "^6.0.0",
     "@stellar/stellar-sdk": "17.4.0"
   }
 }
