@@ -9,9 +9,9 @@ export const site = `${root}site`;
 
 const SDK = `${root}node_modules/@stellar/stellar-sdk/dist/stellar-sdk.min.js`;
 const FONTS = {
-  "zilla-slab-600": "zilla-slab/files/zilla-slab-latin-600-normal",
-  "atkinson-400": "atkinson-hyperlegible/files/atkinson-hyperlegible-latin-400-normal",
-  "atkinson-700": "atkinson-hyperlegible/files/atkinson-hyperlegible-latin-700-normal",
+  "londrina-900": "londrina-solid/files/londrina-solid-latin-900-normal",
+  "work-400": "work-sans/files/work-sans-latin-400-normal",
+  "work-600": "work-sans/files/work-sans-latin-600-normal",
 };
 
 export function build() {

@@ -54,6 +54,17 @@ async function visit(name, viewport) {
   const stillChosen = await radios.nth(2).isChecked();
   const line = await page.locator("#log li").first().innerText();
   expect("switching pool during a call", `choices locked: ${locked}, Free Money still chosen: ${stillChosen}. ${line}`, /locked: true, Free Money still chosen: true\. Free Money: The safe says no\. Its prices/);
+  // The same call by hand: the money is dragged out of the safe and dropped on the thief's stall.
+  await page.waitForTimeout(2500);
+  await page.locator("#stage").scrollIntoViewIfNeeded();
+  const box = await page.locator("#stage").boundingBox();
+  const spot = (x, y) => [box.x + (x / 760) * box.width, box.y + ((y + 62) / 482) * box.height];
+  await page.mouse.move(...spot(319, 212));
+  await page.mouse.down();
+  await page.mouse.move(...spot(90, 230), { steps: 12 });
+  await page.mouse.up();
+  await settled();
+  expect("dragging the money to the thief", `${await text("verdict")} Tries: ${await text("tries")}. Stolen: ${await text("stolen")}, ${await text("tricks")}`, /The safe says no.*Tries: 2\. Stolen: \$0\.00, stopped 2 times/);
   await choose("better");
   await press("ring");
   expect("ringing for no reason", await text("verdict"), /All is well/);
