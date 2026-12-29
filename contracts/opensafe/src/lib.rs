@@ -270,8 +270,12 @@ impl OpenSafe {
         let mut away = 0;
         if ours {
             if broken {
-                // The pay at risk goes from the one who brought us here to the one who rang.
-                books::set_free(&e, &who, books.ripe + books.fresh);
+                // The one who brought us here loses the pay at risk. Half goes to the one who rang,
+                // the rest back to the savers. If he rings himself, they get all of it.
+                let at_risk = books.ripe + books.fresh;
+                let reward = if books.helper == Some(who.clone()) { 0 } else { at_risk / 2 };
+                books::set_free(&e, &who, reward);
+                books.total -= at_risk - reward;
                 (books.ripe, books.fresh, books.helper) = (0, 0, None);
             }
             let all = money::worth(&e, &rules, &books);

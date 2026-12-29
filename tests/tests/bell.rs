@@ -28,8 +28,8 @@ fn a_strange_coin_at_the_door_rings_the_bell_a_week_before_it_can_hurt() {
     let books = w.safe.books();
     assert_eq!(books.place, None);
     assert!(books.loose >= before);
-    // The pay at risk goes from the one who brought us there to the one who rang.
-    assert!(w.safe.free(&anna) >= pay_at_risk);
+    // Half of the pay at risk goes from the one who brought us there to the one who rang.
+    assert!(w.safe.free(&anna) >= pay_at_risk / 2);
     assert_eq!((books.ripe, books.fresh, w.safe.free(&helper)), (0, 0, 0));
 
     w.days(1);

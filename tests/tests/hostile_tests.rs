@@ -137,3 +137,39 @@ fn a_helper_earns_nothing_while_the_savers_are_behind() {
         );
     }
 }
+
+// -------------------------------------------------------------------------- closed: the guilty helper
+
+/// A helper has brought the safe to a pool whose boss then breaks a rule. Somebody rings. Returns the pay that was
+/// at risk, what the helper can collect, what the one who rang can collect, and what the savers got, in shares.
+fn broken_pool(who_rings: impl Fn(&World, &Address) -> Address) -> (i128, i128, i128, i128) {
+    let MovedIn { w, p, helper } = moved_in(true);
+    w.days(20);
+    let before = w.safe.books();
+    let fake = overpriced_coin(&w);
+    p.mock_all_auths().queue_set_reserve(&fake, &rules_for(2));
+    let who = who_rings(&w, &helper);
+    w.safe.ring(&who, &p.address, &Some(fake));
+    let books = w.safe.books();
+    assert_eq!((books.ripe, books.fresh, &books.helper), (0, 0, &None));
+    let guilty = w.safe.collect(&helper);
+    let ringer = if who == helper { 0 } else { w.safe.collect(&who) };
+    (before.ripe + before.fresh, guilty, ringer, before.total - w.safe.books().total)
+}
+
+#[test]
+fn a_helper_who_rings_his_own_bell_gets_nothing() {
+    let (at_risk, guilty, _, savers) = broken_pool(|_, helper| helper.clone());
+    println!("{at_risk} shares at risk: the guilty helper collects {guilty}, and {savers} go back to the savers");
+    assert!(at_risk > 0);
+    assert_eq!((guilty, savers), (0, at_risk));
+}
+
+/// No contract can tell two addresses of one person apart. So whoever rings gets half, and the other half goes back
+/// to the savers: breaking the rules costs the helper at least that, whatever name he rings under.
+#[test]
+fn somebody_else_who_rings_gets_half_and_the_savers_get_the_other() {
+    let (at_risk, guilty, ringer, savers) = broken_pool(|w, _| w.stranger());
+    assert!(at_risk > 0);
+    assert_eq!((guilty, ringer, savers), (0, at_risk / 2, at_risk - at_risk / 2));
+}
