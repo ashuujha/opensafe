@@ -36,6 +36,12 @@ export class Refused extends Error {
   }
 }
 
+/**
+ * A program that plays a long story asks again after a no, because one of the network's servers can be a
+ * ledger behind. A person wants to hear the no at once.
+ */
+export const patience = { withRefusals: false };
+
 /** For JSON, which knows no big numbers. */
 export const plain = (_, value) => (typeof value === "bigint" ? Number(value) : value);
 
@@ -44,7 +50,8 @@ const again = async (what, job) => {
     try {
       return await job();
     } catch (error) {
-      if (attempt === TRIES) throw error;
+      const final = error instanceof Refused && !patience.withRefusals;
+      if (final || attempt === TRIES) throw error;
       console.log(`   ${what}: ${String(error.message ?? error).slice(0, 160)} (try ${attempt})`);
       await sleep(2 * attempt);
     }
