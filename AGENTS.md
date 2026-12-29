@@ -9,7 +9,7 @@ version) and Stellar CLI 30.0.1. The tests read the built chain code, so build b
 | Command | What it does |
 | --- | --- |
 | `stellar contract build` | Builds every contract into `target/wasm32v1-none/release` |
-| `cargo test` | 41 tests with the safe as plain Rust |
+| `cargo test` | 43 tests with the safe as plain Rust |
 | `cargo test -p attacks --features attacks/wasm` | The same tests with the safe as real chain code |
 | `WALKS=20 STEPS=600 cargo test -p attacks --test by_chance -- --nocapture` | Longer walks by chance |
 | `npm run helper -- 3` | Three rounds of a helper that watches the live safe on testnet |

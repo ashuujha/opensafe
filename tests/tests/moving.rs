@@ -76,6 +76,37 @@ fn our_own_weight_counts() {
     assert_eq!(refusal(answer), Refusal::DoesNotPayMore);
 }
 
+/// Somebody reads the meter every day. That does not make the week shorter.
+#[test]
+fn many_readings_do_not_make_a_week() {
+    let w = world();
+    w.saver(100_000);
+    let place = &w.good.address;
+    for _ in 0..4 {
+        w.safe.note(place);
+        w.days(1);
+    }
+    let answer = w.safe.try_carry(place, &w.stranger());
+    assert_eq!(refusal(answer), Refusal::NotAWeekInTheWindow);
+    w.days(3);
+    w.safe.carry(place, &w.stranger());
+}
+
+/// An average over many weeks says little about today, so a reading grows too old after five.
+#[test]
+fn an_old_reading_does_not_count() {
+    let w = world();
+    w.saver(100_000);
+    let place = &w.good.address;
+    w.safe.note(place);
+    w.days(36);
+    let answer = w.safe.try_carry(place, &w.stranger());
+    assert_eq!(refusal(answer), Refusal::NotAWeekInTheWindow);
+    w.safe.note(place);
+    w.days(7);
+    w.safe.carry(place, &w.stranger());
+}
+
 /// A thief pumps the rate for a minute. The meter does not care about minutes.
 #[test]
 fn a_pumped_rate_moves_nobody() {

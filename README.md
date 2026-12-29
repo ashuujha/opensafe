@@ -62,7 +62,21 @@ flowchart LR
 
 ## Live on testnet
 
-<!-- ids -->
+**OpenSafe: [`CD7L2VJAZMH3JC5STSWO5BWSVJG3J2XYZUBXQXKGH7LPKLE7AYBWUJKK`](https://stellar.expert/explorer/testnet/contract/CD7L2VJAZMH3JC5STSWO5BWSVJG3J2XYZUBXQXKGH7LPKLE7AYBWUJKK)**
+
+| What happened | Transaction |
+| --- | --- |
+| A thief shows the safe a pool with a worthless coin, and hears no | [`068ffca0…ecaad4`](https://stellar.expert/explorer/testnet/tx/068ffca0004c985b1f7669bdb9262a6566db450635d87d99253d1043e4ecaad4) |
+| The thief tries to send the savings there, and the transaction fails | [`a16a39bf…aa1b0e`](https://stellar.expert/explorer/testnet/tx/a16a39bfe0f201611aed78ebff1dd965bb542f32d4cce3f21959761e7aaa1b0e) |
+| A stranger points at a better pool, and the safe moves there by itself | [`7b77d7f3…17ef2e`](https://stellar.expert/explorer/testnet/tx/7b77d7f3b702960a45a60371e4e352f9471b1e60573f8cb31195f8c90217ef2e) |
+| That pool closes, a stranger rings the bell, and the money comes home | [`4b537cfe…41106a`](https://stellar.expert/explorer/testnet/tx/4b537cfe1ae3acb4eb2466723431ad8144fe0689f633140698f22beb5c41106a) |
+| Boris leaves with $2,500.0003450. He had put in $2,500 | [`ca7b4bb6…3d0739`](https://stellar.expert/explorer/testnet/tx/ca7b4bb696546dd57f313ccf1c0c646a2e8ad596d16a537ad51b167cc13d0739) |
+
+| Other contracts | |
+| --- | --- |
+| Blend's pool factory, our copy | [`CBIMXFVOCOAF2J4ZGYFK5PKXSLU6Y7POO7CATU2RN7KJW5VWODQXMAX7`](https://stellar.expert/explorer/testnet/contract/CBIMXFVOCOAF2J4ZGYFK5PKXSLU6Y7POO7CATU2RN7KJW5VWODQXMAX7) |
+| Pool Better, honest | [`CDAIY2OUWONM37EKDVJRAEZ3OSAL4HC4JUDZ7MAWF6G2EKVULTXAHE3K`](https://stellar.expert/explorer/testnet/contract/CDAIY2OUWONM37EKDVJRAEZ3OSAL4HC4JUDZ7MAWF6G2EKVULTXAHE3K) |
+| Pool Free Money, a thief's | [`CBPWOBS57MHJMYKJPXQTIR6WHT2F3M5LCYBYJXKQH5FQPDLL5AI72PEF`](https://stellar.expert/explorer/testnet/contract/CBPWOBS57MHJMYKJPXQTIR6WHT2F3M5LCYBYJXKQH5FQPDLL5AI72PEF) |
 
 Every pool, call and refusal is in [docs/TESTNET.md](docs/TESTNET.md) with its transaction, and in
 [deployments/testnet.json](deployments/testnet.json) for machines.
