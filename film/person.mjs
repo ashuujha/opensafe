@@ -142,12 +142,15 @@ await press("#ring"); await settled(); mark("rang"); await pause(2);
 await wheelTo("#chosen", 120); await pause(1.2);
 if (await page.locator("#log a").count()) {
   // The proof: the same call on a public explorer, which has nothing to do with this page.
-  const [other] = await Promise.all([context.waitForEvent("page"), press("#log a", 0)]);
-  mark("explorer");
-  await wait(() => other.waitForLoadState("load").catch(() => {}).then(() => pause(3)));
-  await hand(at[0] + 160, at[1] - 120); for (let i = 0; i < 4; i++) { x("click", 5); await pause(0.12); }
-  await pause(3); mark("explored");
-  x("key", "ctrl+w"); await pause(0.8);
+  await wheelTo("#log a", 420); await pause(0.5);
+  const [other] = await Promise.all([context.waitForEvent("page", { timeout: 15_000 }).catch(() => null), press("#log a", 0)]);
+  if (other) {
+    mark("explorer");
+    await wait(() => other.waitForLoadState("load", { timeout: 20_000 }).catch(() => {}).then(() => pause(3)));
+    await hand(at[0] + 160, at[1] - 120); for (let i = 0; i < 4; i++) { x("click", 5); await pause(0.12); }
+    await pause(3); mark("explored");
+    x("key", "ctrl+w"); await pause(0.8);
+  }
 }
 await wheelTo("#how", 30); mark("how"); await pause(1.2);
 await press("#reelsteps button", 1); await pause(3.4); await press("#reelsteps button", 2); await pause(3.2); await press("#reelsteps button", 3); await pause(3.6);
