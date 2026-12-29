@@ -72,6 +72,7 @@ impl OpenSafe {
                 fresh: 0,
                 ripe: 0,
                 turn: now,
+                part: 0,
             },
         );
     }
@@ -119,7 +120,8 @@ impl OpenSafe {
     }
 
     /// Take money out. It goes to the saver's exit address, whoever asks. Home and place each pay
-    /// their part. Returns the dollars.
+    /// their part, and what came in after the last move is paid from home: somebody who puts money
+    /// in and takes it out again does not call home the savings of others. Returns the dollars.
     pub fn leave(e: Env, who: Address, shares: i128) -> i128 {
         who.require_auth();
         let (rules, mut books) = books::open(&e);
@@ -128,7 +130,11 @@ impl OpenSafe {
         }
         let all = money::worth(&e, &rules, &books);
         let amount = shares * all / books.total;
-        let from_place = amount - amount * books.loose / all;
+        // What home would keep if as much stayed away as after the last move. Never "home pays
+        // first": that would send the first savers' whole money away in the first week.
+        let keeps = (all - amount) * (WHOLE - books.part) / WHOLE;
+        let from_home = (amount * books.loose / all).max(books.loose - keeps).min(amount);
+        let from_place = amount - from_home;
         if from_place > 0 {
             let before = books.loose;
             money::take_out(&e, &rules, &mut books, from_place + 1);
@@ -235,7 +241,7 @@ impl OpenSafe {
         if more > 0 {
             money::put_in(&e, &rules, &mut books, &to, more);
         }
-        let away = Self::count(&e, &rules, &books, all);
+        let away = Self::count(&e, &rules, &mut books, all);
         books::close(&e, &books);
         Carried { place: to, helper, away, home: books.loose }.publish(&e);
     }
@@ -269,7 +275,7 @@ impl OpenSafe {
             let all = money::worth(&e, &rules, &books);
             let out = all - books.loose;
             money::take_out(&e, &rules, &mut books, out + 1);
-            away = Self::count(&e, &rules, &books, all);
+            away = Self::count(&e, &rules, &mut books, all);
         }
         books::close(&e, &books);
         let why = wrong.map_or(0, |refusal| refusal as u32);
@@ -348,12 +354,14 @@ impl OpenSafe {
 }
 
 impl OpenSafe {
-    /// The count after every move. Returns what is away.
-    fn count(e: &Env, rules: &Rules, books: &Books, before: i128) -> i128 {
+    /// The count after every move. Remembers which part is away, and returns how much that is.
+    fn count(e: &Env, rules: &Rules, books: &mut Books, before: i128) -> i128 {
         let after = money::worth(e, rules, books);
         if after + DUST < before {
             panic_with_error!(e, Refusal::MoneyIsMissing);
         }
-        after - books.loose
+        let away = after - books.loose;
+        books.part = away * WHOLE / after;
+        away
     }
 }

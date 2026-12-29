@@ -108,8 +108,9 @@ fn at_home_the_last_rate_is_remembered_for_a_month() {
 
 #[test]
 fn when_a_place_is_empty_nobody_takes_more_than_his_part_of_what_is_at_home() {
-    let MovedIn { w, p, .. } = moved_in(false);
+    let MovedIn { w, p, helper } = moved_in(false);
     let (anna, borrower, cash) = (w.saver(1_000), w.stranger(), &w.cash.address);
+    w.safe.carry(&p.address, &helper); // from now on anna's money is partly away, like everybody's
     w.mint(&w.xlm.address, &borrower, 100_000_000 * USD);
     w.grab(&p, &borrower, &w.xlm.address, 100_000_000 * USD);
     w.others_run_first(&p);

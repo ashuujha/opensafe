@@ -107,6 +107,8 @@ pub struct Books {
     pub ripe: i128,
     /// When `fresh` last turned `ripe`.
     pub turn: u64,
+    /// The part of the savings that was away after the last move.
+    pub part: i128,
 }
 
 /// One look at a place's meter.
