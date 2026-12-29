@@ -9,12 +9,12 @@ permissions:
 jobs:
   film:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     strategy:
       fail-fast: false
-      max-parallel: 17
+      max-parallel: 16
       matrix:
-        part: ["vault 0 28", "vault 28 56", "vault 56 84", "close 0 36", "close 36 72", "coins 0 39", "coins 39 78", "still 0 40", "still 40 80", "still 80 120", "key 0 42", "key 42 84", "screens 0 42", "screens 42 84", "chair 0 42", "chair 42 84"]
+        part: ["key 0 26", "key 26 52", "key 52 78", "key 78 84", "close 0 26", "close 26 52", "close 52 72", "vault 0 26", "vault 26 52", "vault 52 56", "still 0 24", "still 24 48", "still 48 72", "still 72 96", "still 96 120", "chair 0 26", "chair 26 52", "chair 52 78", "chair 78 84"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -22,9 +22,10 @@ jobs:
           python-version: "3.13"
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libxkbcommon0 libsm6 fonts-dejavu-core > /dev/null
       - run: pip install -q bpy==5.3.1 pillow
-      - run: cd film3d && python shots.py ${{ matrix.part }} 1600 32 | grep FRAME
+      - run: cd film3d && python shots.py ${{ matrix.part }} 1440 26 | grep FRAME
       - run: echo "name=$(echo '${{ matrix.part }}' | tr ' ' '-')" >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: shot-${{ env.name }}
           path: film3d/out

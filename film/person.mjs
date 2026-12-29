@@ -143,7 +143,7 @@ await wheelTo("#chosen", 120); await pause(1.2);
 if (await page.locator("#log a").count()) {
   // The proof: the same call on a public explorer, which has nothing to do with this page.
   await wheelTo("#log a", 420); await pause(0.5);
-  const [other] = await Promise.all([context.waitForEvent("page", { timeout: 15_000 }).catch(() => null), press("#log a", 0)]);
+  const [other] = await Promise.all([context.waitForEvent("page", { timeout: 15_000 }).catch(() => null), (async () => { const r = await page.evaluate(() => { const q = document.querySelector("#log a").getClientRects()[0]; return [q.left + q.width / 2, q.top + q.height / 2]; }); await hand(...screen(...r)); await pause(0.35); x("mousedown", 1); await pause(0.09); x("mouseup", 1); })()]);
   if (other) {
     mark("explorer");
     await wait(() => other.waitForLoadState("load", { timeout: 20_000 }).catch(() => {}).then(() => pause(3)));
