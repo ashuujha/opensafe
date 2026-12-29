@@ -45,19 +45,9 @@ impl OpenSafe {
         let mut coins: Vec<Coin> = vec![&e];
         for asset in pool.get_reserve_list().iter() {
             let config = pool.get_reserve(&asset).config;
-            coins.push_back(Coin {
-                asset,
-                c_factor: config.c_factor,
-                l_factor: config.l_factor,
-            });
+            coins.push_back(Coin { asset, c_factor: config.c_factor, l_factor: config.l_factor });
         }
-        let rules = Rules {
-            cash,
-            trusted,
-            feed: pool.get_config().oracle,
-            coins,
-            limits,
-        };
+        let rules = Rules { cash, trusted, feed: pool.get_config().oracle, coins, limits };
         if !questions::known_maker(&e, &rules, &first) {
             panic_with_error!(&e, Refusal::UnknownMaker);
         }
@@ -94,12 +84,7 @@ impl OpenSafe {
         let shares = books::let_in(&e, &mut books, all, &who, amount, &exit);
         token::Client::new(&e, &rules.cash).transfer(&who, e.current_contract_address(), &amount);
         books::close(&e, &books);
-        Joined {
-            who,
-            amount,
-            shares,
-        }
-        .publish(&e);
+        Joined { who, amount, shares }.publish(&e);
         shares
     }
 
@@ -119,23 +104,14 @@ impl OpenSafe {
             wishes.push_back(money::wish(&rules, money::WITHDRAW, i64::MAX as i128));
         }
         if has.collateral.get(index).unwrap_or(0) > 0 {
-            wishes.push_back(money::wish(
-                &rules,
-                money::WITHDRAW_COLLATERAL,
-                i64::MAX as i128,
-            ));
+            wishes.push_back(money::wish(&rules, money::WITHDRAW_COLLATERAL, i64::MAX as i128));
         }
         let before = cash.balance(&me);
         old.submit(&who, &who, &me, &wishes);
         let amount = cash.balance(&me) - before;
         let shares = books::let_in(&e, &mut books, all, &who, amount, &exit);
         books::close(&e, &books);
-        Joined {
-            who,
-            amount,
-            shares,
-        }
-        .publish(&e);
+        Joined { who, amount, shares }.publish(&e);
         shares
     }
 
@@ -172,11 +148,7 @@ impl OpenSafe {
         who.require_auth();
         let (rules, _) = books::open(&e);
         let from = e.ledger().timestamp() + rules.limits.week;
-        let exit = Exit {
-            to: books::exit_of(&e, &who),
-            next: Some(to),
-            from,
-        };
+        let exit = Exit { to: books::exit_of(&e, &who), next: Some(to), from };
         books::keep(&e, &Key::Exit(who), &exit);
     }
 
@@ -184,15 +156,7 @@ impl OpenSafe {
     pub fn stop_exit(e: Env, who: Address) {
         let to = books::exit_of(&e, &who);
         to.require_auth();
-        books::keep(
-            &e,
-            &Key::Exit(who),
-            &Exit {
-                to,
-                next: None,
-                from: 0,
-            },
-        );
+        books::keep(&e, &Key::Exit(who), &Exit { to, next: None, from: 0 });
     }
 
     // ------------------------------------------------------------------------------- strangers
@@ -204,22 +168,13 @@ impl OpenSafe {
             panic_with_error!(&e, Refusal::UnknownMaker);
         }
         let now = e.ledger().timestamp();
-        let new = Reading {
-            time: now,
-            meter: money::meter(&e, &rules, &place),
-        };
+        let new = Reading { time: now, meter: money::meter(&e, &rules, &place) };
         let key = Key::Window(place);
         let window = match e.storage().persistent().get::<_, Window>(&key) {
-            None => Window {
-                since: now,
-                old: Reading { time: 0, meter: 0 },
-                new,
-            },
-            Some(seen) if now >= seen.new.time + rules.limits.week => Window {
-                since: seen.since,
-                old: seen.new,
-                new,
-            },
+            None => Window { since: now, old: Reading { time: 0, meter: 0 }, new },
+            Some(seen) if now >= seen.new.time + rules.limits.week => {
+                Window { since: seen.since, old: seen.new, new }
+            }
             Some(seen) => seen,
         };
         books::keep(&e, &key, &window);
@@ -240,11 +195,7 @@ impl OpenSafe {
         let staying = books.place == Some(to.clone());
 
         // How much may go: a little more for every week in the window, and never everything.
-        let window: Window = e
-            .storage()
-            .persistent()
-            .get(&Key::Window(to.clone()))
-            .unwrap();
+        let window: Window = e.storage().persistent().get(&Key::Window(to.clone())).unwrap();
         let weeks = ((now - window.since) / limits.week) as i128;
         let goal = all * limits.most.min(limits.step * weeks) / WHOLE;
         if goal <= 0 {
@@ -260,11 +211,7 @@ impl OpenSafe {
             // Our own money waters the rate down, so count with less than the place pays today.
             let part = others * WHOLE / (others + goal);
             let there = there * part / WHOLE * part / WHOLE;
-            let remembered = if now < books.base_until {
-                books.base
-            } else {
-                0
-            };
+            let remembered = if now < books.base_until { books.base } else { 0 };
             let (base, bar) = match &books.place {
                 Some(place) => {
                     let here = money::paid(&e, &rules, place);
@@ -287,13 +234,7 @@ impl OpenSafe {
         }
         let away = Self::count(&e, &rules, &books, all);
         books::close(&e, &books);
-        Carried {
-            place: to,
-            helper,
-            away,
-            home: books.loose,
-        }
-        .publish(&e);
+        Carried { place: to, helper, away, home: books.loose }.publish(&e);
     }
 
     /// Ring the bell: "something is wrong with this place." The safe checks it itself. If it is true
@@ -326,14 +267,7 @@ impl OpenSafe {
         }
         books::close(&e, &books);
         let why = wrong.map_or(0, |refusal| refusal as u32);
-        Rang {
-            place,
-            who,
-            why,
-            away,
-            home: books.loose,
-        }
-        .publish(&e);
+        Rang { place, who, why, away, home: books.loose }.publish(&e);
     }
 
     /// A helper's pay becomes ordinary shares once it is out of danger: earned in a place we have

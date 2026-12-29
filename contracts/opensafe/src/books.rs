@@ -41,9 +41,7 @@ pub fn open(e: &Env) -> (Rules, Books) {
 /// Every call that changes something ends here.
 pub fn close(e: &Env, books: &Books) {
     e.storage().instance().set(&Key::Books, books);
-    e.storage()
-        .instance()
-        .extend_ttl(SAFE_AWAKE.0, SAFE_AWAKE.1);
+    e.storage().instance().extend_ttl(SAFE_AWAKE.0, SAFE_AWAKE.1);
 }
 
 /// Our last receipt is gone. The helper brought us here and we left whole, so his pay is free.
@@ -74,15 +72,7 @@ pub fn let_in(
     }
     let key = Key::Exit(who.clone());
     if !e.storage().persistent().has(&key) {
-        keep(
-            e,
-            &key,
-            &Exit {
-                to: exit.clone(),
-                next: None,
-                from: 0,
-            },
-        );
+        keep(e, &key, &Exit { to: exit.clone(), next: None, from: 0 });
     }
     books.loose += amount;
     books.total += shares;
@@ -91,10 +81,7 @@ pub fn let_in(
 }
 
 pub fn shares_of(e: &Env, who: &Address) -> i128 {
-    e.storage()
-        .persistent()
-        .get(&Key::Shares(who.clone()))
-        .unwrap_or(0)
+    e.storage().persistent().get(&Key::Shares(who.clone())).unwrap_or(0)
 }
 
 pub fn give(e: &Env, who: &Address, more: i128) {
@@ -106,10 +93,7 @@ pub fn give(e: &Env, who: &Address, more: i128) {
 }
 
 pub fn free_of(e: &Env, helper: &Address) -> i128 {
-    e.storage()
-        .persistent()
-        .get(&Key::Free(helper.clone()))
-        .unwrap_or(0)
+    e.storage().persistent().get(&Key::Free(helper.clone())).unwrap_or(0)
 }
 
 pub fn set_free(e: &Env, helper: &Address, more: i128) {
@@ -123,11 +107,7 @@ pub fn exit_of(e: &Env, who: &Address) -> Address {
     let exit: Option<Exit> = e.storage().persistent().get(&Key::Exit(who.clone()));
     match exit {
         None => who.clone(),
-        Some(Exit {
-            next: Some(next),
-            from,
-            ..
-        }) if e.ledger().timestamp() >= from => next,
+        Some(Exit { next: Some(next), from, .. }) if e.ledger().timestamp() >= from => next,
         Some(exit) => exit.to,
     }
 }
@@ -135,7 +115,5 @@ pub fn exit_of(e: &Env, who: &Address) -> Address {
 /// Writes an entry and keeps it awake.
 pub fn keep<T: IntoVal<Env, Val>>(e: &Env, key: &Key, value: &T) {
     e.storage().persistent().set(key, value);
-    e.storage()
-        .persistent()
-        .extend_ttl(key, ENTRY_AWAKE.0, ENTRY_AWAKE.1);
+    e.storage().persistent().extend_ttl(key, ENTRY_AWAKE.0, ENTRY_AWAKE.1);
 }

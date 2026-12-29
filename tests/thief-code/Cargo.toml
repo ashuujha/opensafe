@@ -1,0 +1,14 @@
+[package]
+name = "thief-code"
+description = "What a dishonest lender turns into after it has been checked. Only for the tests."
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = "30.1.0"

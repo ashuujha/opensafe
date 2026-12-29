@@ -14,10 +14,7 @@ pub const WITHDRAW_COLLATERAL: u32 = 3;
 const STALE_WEEKS: u64 = 5;
 
 pub fn meter(e: &Env, rules: &Rules, place: &Address) -> i128 {
-    pool::Client::new(e, place)
-        .get_reserve(&rules.cash)
-        .data
-        .b_rate
+    pool::Client::new(e, place).get_reserve(&rules.cash).data.b_rate
 }
 
 /// What a place really paid savers a year, from its own meter, over at least a week. A price that is
@@ -25,13 +22,7 @@ pub fn meter(e: &Env, rules: &Rules, place: &Address) -> i128 {
 pub fn paid(e: &Env, rules: &Rules, place: &Address) -> i128 {
     let (now, week) = (e.ledger().timestamp(), rules.limits.week);
     let window: Option<Window> = e.storage().persistent().get(&Key::Window(place.clone()));
-    let from = window.map(|w| {
-        if now >= w.new.time + week {
-            w.new
-        } else {
-            w.old
-        }
-    });
+    let from = window.map(|w| if now >= w.new.time + week { w.new } else { w.old });
     match from {
         Some(from) if now <= from.time + STALE_WEEKS * week => {
             let grown = meter(e, rules, place) - from.meter;
@@ -102,9 +93,5 @@ pub fn take_out(e: &Env, rules: &Rules, books: &mut Books, amount: i128) {
 }
 
 pub fn wish(rules: &Rules, request_type: u32, amount: i128) -> pool::Request {
-    pool::Request {
-        request_type,
-        address: rules.cash.clone(),
-        amount,
-    }
+    pool::Request { request_type, address: rules.cash.clone(), amount }
 }

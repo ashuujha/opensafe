@@ -9,8 +9,9 @@ pub mod factory {
     soroban_sdk::contractimport!(file = "../../vendor/blend/wasm/pool_factory.wasm");
 }
 
+#[allow(dead_code)] // only its client is used
 #[contractclient(name = "BossMakerClient")]
-pub trait BossMaker {
+trait BossMaker {
     fn is_boss(e: Env, who: Address) -> bool;
 }
 
@@ -68,15 +69,11 @@ pub fn ask(e: &Env, rules: &Rules, place: &Address, hint: Option<Address>) -> Op
 
 pub fn known_maker(e: &Env, rules: &Rules, place: &Address) -> bool {
     let makers = &rules.trusted.makers;
-    makers
-        .iter()
-        .any(|maker| factory::Client::new(e, &maker).is_pool(place))
+    makers.iter().any(|maker| factory::Client::new(e, &maker).is_pool(place))
 }
 
 fn tied_hands(e: &Env, rules: &Rules, boss: &Address) -> bool {
     let makers = &rules.trusted.boss_makers;
     rules.trusted.bosses.contains(boss)
-        || makers
-            .iter()
-            .any(|maker| BossMakerClient::new(e, &maker).is_boss(boss))
+        || makers.iter().any(|maker| BossMakerClient::new(e, &maker).is_boss(boss))
 }

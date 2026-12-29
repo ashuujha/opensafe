@@ -24,9 +24,7 @@ impl BossMaker {
         let code: BytesN<32> = e.storage().instance().get(&Key::Code).unwrap();
         let deployer = e.deployer().with_current_contract(salt);
         let boss = deployer.deploy_contract(ContractExecutable::Wasm(code), (owner, pool));
-        e.storage()
-            .persistent()
-            .set(&Key::Made(boss.clone()), &true);
+        e.storage().persistent().set(&Key::Made(boss.clone()), &true);
         boss
     }
 

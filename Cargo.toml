@@ -1,6 +1,14 @@
 [workspace]
 resolver = "2"
-members = ["contracts/opensafe", "contracts/tied-boss", "contracts/boss-maker"]
+members = [
+    "contracts/opensafe",
+    "contracts/tied-boss",
+    "contracts/boss-maker",
+    "tests",
+    "tests/naive-safe",
+    "tests/price-list",
+    "tests/thief-code",
+]
 exclude = ["vendor/blend"]
 
 [profile.release]
