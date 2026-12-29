@@ -38,7 +38,8 @@ home in time". It does not, if the thief first borrows all the cash against good
 A test that always passes proves nothing. So [scripts/guards.mjs](../scripts/guards.mjs) switches off the guards of the
 safe one at a time, 39 of them, and runs all the tests each time. Every time at least one test fails. The first round
 found four guards that no test noticed, and four new tests came out of that. `npm run guards` does it again, in about
-twenty minutes.
+twenty minutes, and [GitHub keeps the logs](https://github.com/ashuujha/opensafe/actions/workflows/guards.yml) of its
+own runs.
 
 ## What the tests do not show
 
