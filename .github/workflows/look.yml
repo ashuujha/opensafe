@@ -3,6 +3,12 @@
 name: live on testnet
 on:
   workflow_dispatch:
+    inputs:
+      page:
+        description: "live: the page on the internet, from main. here: the page of the branch you pick, started on this machine"
+        type: choice
+        default: live
+        options: [live, here]
   push:
     branches: [main]
     paths: ["web/**", "scripts/**", ".github/workflows/look.yml"]
@@ -18,7 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ inputs.page == 'here' && github.ref || 'main' }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -29,7 +35,14 @@ jobs:
       - run: npm run verify
       - run: npm run helper -- 1
       - run: npm install --no-save playwright@1.66.1
+      - name: Start the page here
+        if: inputs.page == 'here'
+        run: |
+          npm start > /dev/null &
+          echo "PAGE=http://localhost:8080/" >> "$GITHUB_ENV"
+          sleep 5
       - name: Wait until the live page is this version
+        if: inputs.page != 'here'
         run: |
           node scripts/site.mjs
           for try in $(seq 1 60); do

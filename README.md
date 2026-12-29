@@ -70,8 +70,11 @@ flowchart LR
   safe may be no more than a quarter of the pool. Both limits are checked at the moment the safe moves money, not in
   between.
 - **The count.** After every move the safe counts everything. If more than rounding is missing, all is undone.
-- **The pay.** Helpers get shares, only from real gain. The last month of it stays at risk, and goes to whoever
-  rings the bell when a rule broke.
+- **The pay.** Helpers get shares, only from real gain: what a pool cost the savers has to be earned back first. The
+  last month of the pay stays at risk. When a rule broke, half of that goes to whoever rings the bell and half back to
+  the savers, and a helper who rings for himself gets nothing.
+- **The way out.** Whoever leaves is paid from home and from the pool, and the part that stays lent out is the same as
+  after the last move. So a big visit does not stop the savings of others from earning.
 - **The exit.** A saver's money can go to one address only, chosen on the first day. A change waits a week, so a
   stolen key cannot empty an account.
 
@@ -159,22 +162,23 @@ Optional environment variables: `PORT` for the page, `RPC_URL` for another Stell
 - A price list that lies. The safe trusts the same one as the pool it started with.
 - A fault in Blend itself, or loans that turn bad faster than a pool's insurance can cover.
 - The issuer of a dollar coin, who can freeze it.
-- A pool with no cash left. Savers wait until borrowers pay back, and until then they cannot take out their part of
-  the money at home either.
+- A pool with no cash left. Savers wait until borrowers pay back. Only money that came in after the safe's last move
+  can leave before that.
 
-A stress test on 29 December found more, in the rules of the safe itself. They are open, and each needs a new version
-of the contract:
+A stress test on 29 December found five weaknesses in the rules of the safe itself. Three are closed, and
+[hostile_tests.rs](tests/tests/hostile_tests.rs) holds the attacks that worked before and fail now: a big visit that
+stopped the savings from earning, a helper who was paid while the savers lost, and a helper who rang the bell for his
+own pay. Two are open, and a test shows each of them:
 
-- A big deposit followed by a withdrawal pulls savings back home, so they earn less until someone calls `carry` again.
-  In a test, the share that earns interest fell from 80% to 7%. The helper on watch repairs it within minutes.
 - The quarter limit can be passed by lending to the pool, moving the safe in and pulling out again, all in one
   transaction. In a test, the safe became 89% of the pool.
-- A helper can be paid although savers earned less than in the old pool. In a test where the rate swung, the helper
-  got $6.00 while savers earned $71.68 less.
-- A helper who brought the safe to a pool that breaks a rule can ring the bell and keep the pay.
 - A coin that waits at a pool's door, together with a wrong price for it on the shared list, can cost the savers most
   of what is lent out: $80,000 of $100,000 in a test. Naming the coin in time stops it
-  ([this test](tests/tests/bell.rs) shows how), but the helper program does not look for such coins yet.
+  ([this test](tests/tests/bell.rs) shows how), but the helper program does not look for such coins yet. A second,
+  independent price list would stop it too, and the safe has only one.
+
+And one that no contract can close: a helper with a second address can ring under that name, and keep half of the pay
+at risk. The other half is what it costs him.
 
 ## What comes next
 

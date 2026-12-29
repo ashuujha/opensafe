@@ -94,6 +94,10 @@ async function visit(name, viewport) {
   await picture();
   await press("leave");
   expect("leaving after the reload", await text("mine"), /got \$/);
+  // The visit was short, and the savings of the others go on earning: four fifths are still lent out.
+  const dollars = async (id) => Number((await text(id)).replace(/[$,]/g, ""));
+  const part = (100 * (await dollars("lent"))) / (await dollars("all"));
+  expect("lent out after the visit", `${part.toFixed(1)}%`, /^(79|80)\./);
   await page.screenshot({ path: `look/${name}-all.png`, fullPage: true });
   await page.close();
 }
