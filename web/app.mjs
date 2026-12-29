@@ -376,10 +376,7 @@ async function lentOut() {
  */
 const act = (name, args, done, effect = () => {}) => async (pool) => {
   const pointing = name === "carry";
-  if (pointing) {
-    $("tries").textContent = ++tries;
-    stage.pointing();
-  }
+  if (pointing) stage.pointing();
   let before, hash, after;
   try {
     if (!visitor) $("verdict").textContent = "Making a throwaway account with free test XLM…";
@@ -388,6 +385,11 @@ const act = (name, args, done, effect = () => {}) => async (pool) => {
     before = await lentOut();
     ({ hash } = await safe.call(who, name, args(pool.id, who.publicKey())));
     after = await lentOut();
+    if (pointing) $("tries").textContent = ++tries;
+  } catch (error) {
+    // A nonsense address or a silent network is no answer from the contract, and does not count as a try.
+    if (pointing && error instanceof Refused && error.code) $("tries").textContent = ++tries;
+    throw error;
   } finally {
     if (pointing) stage.answered();
   }

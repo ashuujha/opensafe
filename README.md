@@ -108,7 +108,7 @@ npm install && npm start      # http://localhost:8080
 
 There is nothing to configure. The page makes its own throwaway testnet account when you send a call.
 
-**A helper**, the stranger from the story, as a small program. Every minute it reads the meters, points the safe at the
+**A helper**, the stranger from the story, as a small program. Every two minutes it reads the meters, points the safe at the
 pool that pays most, and rings the bell when an answer goes wrong. It makes its own testnet account too. One of these
 is [always running](.github/workflows/helper.yml) for the live safe, and the demo page shows when it last looked.
 
