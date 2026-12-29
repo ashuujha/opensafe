@@ -31,9 +31,12 @@ const REASONS = {
   13: "Some money was missing after the move, so everything was undone.",
   14: "All is well. The safe looked for itself and found nothing wrong, so the bell stays silent.",
   15: "There is nothing to move there yet.",
+  16: "That amount is too small.",
+  17: "You do not have that many shares.",
   18: "The pool has no cash right now.",
+  1216: "Nothing moved: what is left to move is too little for the pool to take.", // Blend's own words for it
 };
-const reason = (code) => QUESTIONS[code - 1]?.[1] ?? REASONS[code];
+const reason = (code) => QUESTIONS[code - 1]?.[1] ?? REASONS[code] ?? `The pool answered with its own error ${code}.`;
 
 const PLACES = [
   ["steady", "Steady", "Honest. It pays a little."],

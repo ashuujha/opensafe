@@ -111,7 +111,7 @@ function paint(now) {
   $("s-shut").setAttribute("transform", `translate(228 0) scale(${Math.max(0.001, at.shut)} 1) translate(-228 0)`);
   $("s-shut").setAttribute("opacity", at.shut > 0.02 ? 1 : 0);
 
-  const reach = 8 + at.glove * 96;
+  const reach = 8 + at.glove * 118;
   $("s-glove").setAttribute("opacity", at.glove > 0.02 ? 1 : 0);
   $("s-spring").setAttribute("d", `M412 196${Array.from({ length: 8 }, (_, i) => `L${412 + ((i + 0.5) * reach) / 8} ${196 + (i % 2 ? 15 : -15)}`).join("")}L${412 + reach} 196`);
   $("s-fist").setAttribute("transform", `translate(${412 + reach} 196)`);
@@ -289,7 +289,7 @@ export const caught = () =>
     sign("NO");
     mouth("oh");
     at.siren = 1;
-    await to(at, { glove: 1 }, 90, out);
+    await to(at, { glove: 1 }, 110, out);
     at.quake = 1;
     at.stars = 1;
     mouth("sad");
@@ -308,7 +308,7 @@ export const caught = () =>
       at.quake = 1.4;
       await to(at, { quake: 0 }, 380, out);
     });
-    await Promise.all([fall, home, to(at, { glove: 0 }, 480)]);
+    await Promise.all([fall, home, wait(260).then(() => to(at, { glove: 0 }, 420))]);
     robot.spin = 0;
     wait(1100).then(() =>
       act(async () => {
