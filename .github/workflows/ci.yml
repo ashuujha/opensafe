@@ -1,0 +1,21 @@
+# Builds the contracts and runs every attack on them, as plain Rust and as chain code.
+name: tests
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["contracts/**", "tests/**", "vendor/**", "Cargo.*", "rust-toolchain.toml", ".github/workflows/ci.yml"]
+jobs:
+  attacks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: stellar/stellar-cli@v30.0.1
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --all --check
+      - run: stellar contract build
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+      - run: cargo test
+      - run: cargo test -p attacks --features attacks/wasm
+      - run: sha256sum target/wasm32v1-none/release/*.wasm

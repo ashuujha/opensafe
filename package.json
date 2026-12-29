@@ -1,0 +1,19 @@
+{
+  "name": "opensafe",
+  "version": "0.1.0",
+  "private": true,
+  "description": "One savings safe for many people on Stellar. Anyone may point at a better place, and only the safe touches the money.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "stellar contract build && cargo test",
+    "testnet": "node scripts/testnet.mjs"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "17.4.0"
+  }
+}
