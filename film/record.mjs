@@ -3,13 +3,13 @@ import { chromium } from "playwright";
 import { spawn } from "node:child_process";
 import { writeFileSync } from "node:fs";
 
-const browser = await chromium.launch({
+const context = await chromium.launchPersistentContext("/tmp/film-profile", {
   channel: "chrome",
   headless: false,
-  args: ["--kiosk", "--window-position=0,0", "--window-size=1920,1080", "--force-device-scale-factor=1.5", "--hide-scrollbars", "--disable-infobars", "--no-first-run"],
+  viewport: null,
+  args: ["--kiosk", "--window-position=0,0", "--window-size=1280,720", "--force-device-scale-factor=1.5", "--hide-scrollbars", "--no-first-run", "--disable-features=Translate"],
   ignoreDefaultArgs: ["--enable-automation"],
 });
-const context = await browser.newContext({ viewport: null });
 await context.addInitScript(() => {
   addEventListener("DOMContentLoaded", () => {
     const dot = document.createElement("div");
@@ -22,10 +22,11 @@ await context.addInitScript(() => {
     addEventListener("mouseup", () => (dot.style.transform = ""), true);
   });
 });
-const page = await context.newPage();
+const page = context.pages()[0] ?? (await context.newPage());
 await page.goto("http://localhost:8080/");
 await page.waitForFunction(() => /ledger/.test(document.getElementById("read").innerText), null, { timeout: 60_000 });
 await page.waitForTimeout(1500);
+console.log(await page.evaluate(() => `${innerWidth}x${innerHeight} at ${devicePixelRatio}`));
 
 const recorder = spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "x11grab", "-draw_mouse", "0", "-framerate", "30", "-video_size", "1920x1080", "-i", process.env.DISPLAY, "-c:v", "libx264", "-preset", "veryfast", "-crf", "16", "-pix_fmt", "yuv420p", "film/raw.mp4"], { stdio: ["pipe", "inherit", "inherit"] });
 await page.waitForTimeout(1500);
@@ -34,7 +35,7 @@ const marks = {};
 const mark = (name) => { marks[name] = (Date.now() - began) / 1000 + 1.5; console.log(name, marks[name].toFixed(1)); };
 const hold = (seconds) => page.waitForTimeout(seconds * 1000);
 
-let at = { x: 900, y: 640 };
+let at = { x: 620, y: 600 };
 async function glide(selector, nth = 0) {
   const box = await page.locator(selector).nth(nth).boundingBox();
   const to = { x: box.x + Math.min(box.width / 2, 120), y: box.y + box.height / 2 };
@@ -82,4 +83,4 @@ if (await page.locator("#leave").isVisible()) {
 recorder.stdin.write("q");
 await new Promise((done) => recorder.on("close", done));
 writeFileSync("film/marks.json", JSON.stringify(marks, null, 1));
-await browser.close();
+await context.close();
