@@ -48,15 +48,23 @@ async function visit(name, viewport) {
   await press("note");
   expect("reading a meter", await text("verdict"), /Read the meter/);
   await picture();
-  if (await page.locator("#join").isVisible()) {
-    await press("join");
-    expect("joining", await text("mine"), /Yours: \$(1,000|999\.99)/);
+  const mine = async () => `${await text("whose")}: ${await text("worth")}. ${await text("earn")}`;
+  const saver = /Your savings: \$(1,000|999\.99).*a year at today's rate.*take out all of it today/;
+  if (await page.locator("#movein").isVisible()) {
+    await press("movein");
+    expect("moving in from the closed pool", await text("mine"), /One signature took/);
+    expect("my money", await mine(), saver);
+    expect("the helper", await text("helper"), /A helper last looked \d+ (second|minute)/);
     await picture();
     await page.waitForTimeout(12_000);
     await press("leave");
-    expect("leaving", await text("mine"), /got \$/);
+    expect("leaving", await text("mine"), /got \$1,000\.\d/);
     await picture();
   }
+  await press("join");
+  expect("putting in fresh money", await mine(), saver);
+  await press("leave");
+  expect("leaving again", await text("mine"), /got \$/);
   await page.screenshot({ path: `look/${name}-all.png`, fullPage: true });
   await page.close();
 }

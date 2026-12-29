@@ -11,9 +11,12 @@
   "scripts": {
     "start": "node scripts/serve.mjs",
     "test": "stellar contract build && cargo test",
+    "guards": "node scripts/guards.mjs",
     "helper": "node scripts/helper.mjs",
     "look": "node scripts/look.mjs",
-    "testnet": "node scripts/testnet.mjs"
+    "old-pool": "node scripts/old-pool.mjs",
+    "testnet": "node scripts/testnet.mjs && node scripts/old-pool.mjs",
+    "verify": "node scripts/verify.mjs"
   },
   "dependencies": {
     "@fontsource/atkinson-hyperlegible": "^6.0.0",

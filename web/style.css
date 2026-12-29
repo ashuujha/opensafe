@@ -161,20 +161,20 @@ nav a {
   background: #e7c778;
   color: #2b2108;
 }
+.whose {
+  font-weight: 700;
+  color: #dcebe4;
+}
+.helper {
+  margin-top: 0.7rem;
+  color: #dcebe4;
+  min-height: 1.55em;
+}
 .yours {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 0.6rem 0.9rem;
-  margin-top: 1.1rem;
-}
-.yours p {
-  flex: 1 1 14rem;
-  font-size: 0.98rem;
-  color: #dcebe4;
-}
-.yours a {
-  color: #fff;
+  gap: 0.6rem;
+  margin-top: 0.8rem;
 }
 .yours button {
   color: var(--green);
@@ -185,8 +185,28 @@ nav a {
   background: #e7c778;
   border-color: #e7c778;
 }
+.yours button.quiet {
+  color: #f3faf6;
+  background: transparent;
+}
+.yours button.quiet:hover {
+  color: var(--green);
+  background: #f3faf6;
+}
 .yours button:focus-visible {
   outline-color: #e7c778;
+}
+.mine {
+  margin-top: 0.8rem;
+  min-height: 3.1em;
+}
+.mine a {
+  color: #fff;
+}
+.note {
+  margin-top: 0.6rem;
+  font-size: 0.92rem;
+  color: #cfe3d9;
 }
 
 #stranger,
@@ -446,7 +466,8 @@ footer {
     display: block;
     color: var(--soft);
   }
-  .buttons button {
+  .buttons button,
+  .yours button {
     flex: 1 1 100%;
   }
 }

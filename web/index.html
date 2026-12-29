@@ -39,17 +39,23 @@
         </div>
 
         <div class="safe" aria-live="off">
+          <p class="whose" id="whose">Everybody's savings</p>
           <p class="amount"><span id="worth">$ …</span></p>
-          <p class="under" id="read">Asking Stellar's test network…</p>
+          <p class="under" id="earn">Asking Stellar's test network…</p>
           <div class="split" id="split">
             <div class="home"><b id="home">at home</b><span>at least a fifth stays</span></div>
             <div class="out"><b id="out">away</b><span id="where">lent out by a pool</span></div>
           </div>
+          <p class="helper" id="helper"></p>
           <div class="yours">
-            <button id="join">Put in $1,000 of play money</button>
+            <button id="movein">Move my savings in</button>
+            <button id="join" class="quiet">Put in fresh play money</button>
             <button id="leave" hidden>Take everything out</button>
-            <p id="mine" aria-live="polite">Stellar's test network. A week lasts one minute here.</p>
           </div>
+          <p class="mine" id="mine" aria-live="polite">
+            Play the saver: say $1,000 of yours sits in a pool that closed and pays nothing. One tap moves it in.
+          </p>
+          <p class="note" id="read">Play money on Stellar's test network.</p>
         </div>
       </section>
 

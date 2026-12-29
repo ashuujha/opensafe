@@ -1,11 +1,14 @@
-// The demo page. It reads the safe from Stellar's test network and lets a visitor play the stranger.
+// The demo page. It reads the safe from Stellar's test network, lets a visitor be a saver, and lets them play
+// the stranger.
 import { Asset } from "@stellar/stellar-sdk";
-import { Deployed, Refused, newAccount, server, trust } from "./chain.mjs";
+import { Deployed, Refused, balance, newAccount, server, trust } from "./chain.mjs";
 
 const $ = (id) => document.getElementById(id);
 const DOLLAR = 10_000_000;
 const PORTION = 1_000n * 10_000_000n; // what the faucet gives
 const REFRESH = 15_000; // milliseconds
+const YEAR = 31_536_000; // seconds
+const QUIET = 600; // after so many seconds without a helper, the page says so
 
 const QUESTIONS = [
   ["Who made you?", "Nobody the safe knows made this pool."],
@@ -47,10 +50,16 @@ let safe;
 
 // ------------------------------------------------------------------------------- the safe right now
 
-const now = { worth: 0, perSecond: 0, at: 0, place: undefined };
+const dollar = { asset: new Asset("TUSD", record.people.issuer) };
+/** What the last look found. `yearly` is what a dollar in the safe earns in a year, after the helper's part. */
+const now = { worth: 0, yearly: 0, at: 0, place: undefined, cash: 0, part: 0, clock: 0, looked: 0 };
+/** The visitor's own savings, in ten-millionths of a dollar. */
+const mine = { claim: 0 };
+let fee;
 
 async function look() {
   safe ??= await Deployed.find(record.opensafe.id);
+  fee ??= Number((await safe.look(asker, "rules")).limits.fee) / DOLLAR;
   const [worth, books, ledger] = await Promise.all([
     safe.look(asker, "worth"),
     safe.look(asker, "books"),
@@ -59,15 +68,31 @@ async function look() {
   const away = worth - books.loose;
   const part = Number(away) / Number(worth);
   const place = PLACES.find(([key]) => record.pools[key].id === books.place);
-  const rate = place ? await rateOf(place[0]) : 0;
-  Object.assign(now, { worth: Number(worth), perSecond: (Number(away) * rate) / 31_536_000, at: performance.now(), place: books.place });
+  const [rate, looked, cash] = place
+    ? await Promise.all([rateOf(place[0]), lastLook(books.place), balance(books.place, dollar).catch(() => away)])
+    : [0, 0, 0];
+  // The helper who brought the savings here gets a tenth of what they earn above the last place.
+  const helpers = books.helper ? fee * Math.max(0, rate - Number(books.base) / DOLLAR) : 0;
+  Object.assign(now, {
+    worth: Number(worth),
+    yearly: part * (rate - helpers),
+    at: performance.now(),
+    place: books.place,
+    cash: Number(cash),
+    part,
+    clock: Number(ledger.closeTime),
+    looked,
+  });
+  if (visitor) mine.claim = Number(await safe.look(asker, "claim", { who: visitor.publicKey() }));
+
   $("home").textContent = `${money(books.loose, 2)} at home`;
   $("out").textContent = place ? `${money(away, 2)} away` : "nothing away";
   $("where").textContent = place ? `lent out by ${place[1]}, at ${(rate * 100).toFixed(2)}% a year` : "every dollar is at home";
   $("split").style.setProperty("--home", `${Math.round((1 - part) * 100)}fr`);
   $("split").style.setProperty("--out", `${Math.round(part * 100)}fr`);
-  $("read").textContent = `in the safe, read from ledger ${ledger.sequence.toLocaleString("en-US")}`;
-  if (mine.claim) mine.claim = Number(await safe.look(asker, "claim", { who: visitor.publicKey() }));
+  const all = mine.claim ? `Everybody's savings together: ${money(worth, 2)}. ` : "";
+  $("read").textContent = `${all}Read from ledger ${ledger.sequence.toLocaleString("en-US")} of Stellar's test network, where a week lasts one minute.`;
+  show();
 }
 
 /** What a pool really paid, by its own meter. Without a fresh reading we show what it paid in the story. */
@@ -79,43 +104,92 @@ async function rateOf(key) {
   }
 }
 
-/** Between two looks, the interest runs on. */
-function tick() {
+/** When somebody last read this pool's meter, on the network's clock. Helpers do that once a week. */
+async function lastLook(place) {
+  const seen = await safe.look(asker, "window", { place });
+  return Number(seen?.new.time ?? 0);
+}
+
+const plural = (count, unit) => `${count} ${unit}${count === 1 ? "" : "s"}`;
+const span = (seconds) =>
+  seconds < 90 ? plural(Math.round(seconds), "second") : seconds < 5400 ? plural(Math.round(seconds / 60), "minute") : plural(Math.round(seconds / 3600), "hour");
+
+/** The money first: the visitor's own once there is some, and everybody's before that. */
+function show() {
   if (!now.at) return;
-  const grown = (now.perSecond * (performance.now() - now.at)) / 1000;
-  $("worth").textContent = money(now.worth + grown);
-  if (mine.claim) $("mine").textContent = `Yours: ${money(mine.claim + (grown * mine.claim) / now.worth)}`;
+  const passed = (performance.now() - now.at) / 1000;
+  const grown = 1 + (now.yearly * passed) / YEAR; // between two looks, the interest runs on
+  const quiet = now.clock - now.looked + passed;
+  $("helper").textContent = !now.looked
+    ? ""
+    : quiet < QUIET
+      ? `A helper last looked ${span(quiet)} ago.`
+      : `No helper has looked for ${span(quiet)}. Anyone can be one: npm run helper.`;
+  if (!mine.claim) {
+    $("whose").textContent = "Everybody's savings";
+    $("worth").textContent = money(now.worth * grown);
+    $("earn").textContent = `$1,000 here would earn about $${(1000 * now.yearly).toFixed(0)} a year at today's rate.`;
+    return;
+  }
+  // A saver's part of what is away has to come out of the pool, and the pool can only pay what it has in cash.
+  const free = now.part ? Math.min(mine.claim, now.cash / now.part) : mine.claim;
+  const out = free >= mine.claim ? "all of it" : money(free, 2);
+  $("whose").textContent = "Your savings";
+  $("worth").textContent = money(mine.claim * grown);
+  $("earn").textContent = `About $${((mine.claim / DOLLAR) * now.yearly).toFixed(2)} a year at today's rate. You can take out ${out} today.`;
 }
 
 // -------------------------------------------------------------------------------- the visitor saves
 
-const mine = { claim: 0 };
+const tell = (text) => ($("mine").textContent = text);
 
-async function join() {
-  const tell = (text) => ($("mine").textContent = text);
+/** A throwaway account with 1,000 test dollars from the faucet. */
+async function withPlayMoney() {
   tell("Making a throwaway account for you…");
   const who = await account();
-  const id = who.publicKey();
-  tell("Getting 1,000 test dollars…");
-  await trust(who, { asset: new Asset("TUSD", record.people.issuer) });
+  tell("Getting $1,000 of play money…");
+  await trust(who, dollar);
   const faucet = await Deployed.find(record.faucet);
-  await faucet.call(who, "give", { to: id });
-  tell("Putting them in the safe…");
-  await safe.call(who, "join", { who: id, amount: PORTION, exit: id });
-  mine.claim = Number(await safe.look(asker, "claim", { who: id }));
-  $("join").hidden = true;
+  await faucet.call(who, "give", { to: who.publicKey() });
+  return who;
+}
+
+async function nowASaver(text, hash) {
+  $("mine").replaceChildren(`${text} `, link("Look it up", explorer("tx", hash)));
+  for (const id of ["movein", "join"]) $(id).hidden = true;
   $("leave").hidden = false;
   await look();
 }
 
-async function leave() {
-  mine.claim = 0;
-  $("mine").textContent = "Counting your part and paying it out…";
-  const who = await account();
+/** The whole story in one tap: savings sit in a pool that closed, and one signature brings them here. */
+async function moveIn() {
+  const who = await withPlayMoney();
   const id = who.publicKey();
+  tell("Setting the scene: your $1,000 goes into Old Pool, which is closed and pays nothing…");
+  const old = await Deployed.find(record.pools.old.id);
+  const supply = { request_type: 0, address: record.coins.usd, amount: PORTION };
+  await old.call(who, "submit", { from: id, spender: id, to: id, requests: [supply] });
+  tell("Now the one signature: out of Old Pool, straight into the safe…");
+  const { hash } = await safe.call(who, "move_in", { who: id, from: old.id, exit: id });
+  await nowASaver("One signature took your $1,000 out of the closed pool and into the safe.", hash);
+}
+
+async function join() {
+  const who = await withPlayMoney();
+  const id = who.publicKey();
+  tell("Putting it in the safe…");
+  const { hash } = await safe.call(who, "join", { who: id, amount: PORTION, exit: id });
+  await nowASaver("Your $1,000 is in the safe.", hash);
+}
+
+async function leave() {
+  tell("Counting your part and paying it out…");
+  const id = visitor.publicKey();
   const shares = await safe.look(asker, "shares", { who: id });
-  const { value, hash } = await safe.call(who, "leave", { who: id, shares });
+  const { value, hash } = await safe.call(visitor, "leave", { who: id, shares });
+  mine.claim = 0;
   $("mine").replaceChildren(`You put in $1,000 and got ${money(value)} back. `, link("Look it up", explorer("tx", hash)));
+  $("movein").hidden = !record.pools.old;
   $("join").hidden = false;
   $("leave").hidden = true;
   await look();
@@ -245,12 +319,13 @@ function showStory() {
   $("ids").replaceChildren("The safe lives at ", link(record.opensafe.id, explorer("contract", record.opensafe.id)));
 }
 
-$("join").hidden = !record.faucet;
+$("movein").hidden = !record.pools.old;
 showPlaces();
 blank();
 showStory();
-button("join", join, (text) => ($("mine").textContent = text));
-button("leave", leave, (text) => ($("mine").textContent = text));
+button("movein", moveIn, tell);
+button("join", join, tell);
+button("leave", leave, tell);
 button("ask", ask, refused);
 const moved = () => `The safe moved what may go to ${chosenName()}, and counted it.`;
 const noted = () => `Read the meter of ${chosenName()}.`;
@@ -261,7 +336,7 @@ const rang = (ours) =>
 button("carry", act("carry", (to, helper) => ({ to, helper }), moved), refused);
 button("note", act("note", (place) => ({ place }), noted), refused);
 button("ring", act("ring", (place, who) => ({ who, place, hint: undefined }), rang), refused);
-setInterval(tick, 100);
+setInterval(show, 100);
 const refresh = () => look().catch((error) => ($("read").textContent = explain(error)));
 await refresh();
 setInterval(refresh, REFRESH);
