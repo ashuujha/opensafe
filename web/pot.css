@@ -1,0 +1,264 @@
+/* The page of the pots: the same paper as the show, with a jar on it. */
+.pot [hidden] {
+  display: none !important;
+}
+#jar {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--deep);
+}
+#jar text {
+  font-family: var(--cut);
+  font-weight: 900;
+  text-anchor: middle;
+  fill: var(--ink);
+}
+#jar .who,
+#jar .sum {
+  fill: var(--paper);
+}
+#jar .me .who {
+  fill: var(--ink);
+}
+.pot .slip {
+  min-height: 3.4em;
+}
+.pot .panel {
+  background: var(--paper);
+}
+.pot .panel h2 {
+  font-size: 2.2rem;
+}
+.pot h3 {
+  margin: 1.1rem 0 0.4rem;
+  font: 900 1.5rem/1.1 var(--cut);
+}
+.pot form label {
+  display: block;
+  margin-top: 0.7rem;
+  font-weight: 600;
+}
+.pot :is(input:not([type="radio"]), select) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 3rem;
+  margin-top: 0.25rem;
+  padding: 0.5rem 0.7rem;
+  font: 400 1.05rem/1.2 "Work Sans", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  border: 4px solid var(--ink);
+  border-radius: 0;
+}
+.chips {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin: 0.8rem 0 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.chips legend {
+  padding: 0 0 0.3rem;
+  font-weight: 600;
+}
+.pot .chips label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 3rem;
+  margin: 0;
+  border: 4px solid var(--ink);
+  font: 900 1.35rem/1 var(--cut);
+  cursor: pointer;
+}
+.chips input {
+  position: absolute;
+  opacity: 0;
+}
+.chips label:has(input:checked) {
+  background: var(--ink);
+  color: var(--paper);
+}
+.chips label:has(input:focus-visible) {
+  outline: 4px solid var(--red);
+  outline-offset: 2px;
+}
+.pot form .big,
+.break .big {
+  width: 100%;
+  min-height: 3.6rem;
+}
+.pot form .big {
+  margin-top: 1rem;
+}
+.pot .panel .small {
+  margin-top: 0.7rem;
+}
+.break {
+  display: grid;
+  gap: 0.5rem;
+}
+.break .danger {
+  background: var(--red);
+  color: var(--ink);
+}
+.break .danger:hover {
+  background: #ff7c5c;
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin-top: 0.7rem;
+}
+.pot .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0.5rem 1rem;
+  background: var(--ink);
+  color: var(--paper);
+  font: 900 1.35rem/1.1 var(--cut);
+  text-decoration: none;
+}
+.drawer {
+  margin-top: 0.7rem;
+  padding: 0.8rem;
+  background: var(--sky);
+  border: 4px solid var(--ink);
+}
+.drawer label:first-child {
+  margin-top: 0;
+}
+.qr svg {
+  display: block;
+  width: min(100%, 15rem);
+  height: auto;
+  margin: 0 auto 0.7rem;
+  background: #fff;
+}
+.ballot {
+  margin-top: 0.7rem;
+  padding: 0.8rem;
+  border: 5px solid var(--ink);
+  background: var(--sky);
+}
+.ballot.himself {
+  background: var(--red);
+}
+#b-text {
+  font: 900 1.6rem/1.12 var(--cut);
+}
+#b-yours {
+  margin-top: 0.4rem;
+  font-weight: 600;
+}
+#b-yes {
+  background: var(--ink);
+  color: var(--paper);
+}
+.pot .count {
+  font-size: clamp(2.5rem, 11.5vw, 3.4rem);
+}
+.pot .earns {
+  min-height: 1.4em;
+}
+.feed {
+  margin-top: 1.4rem;
+  padding: 1rem;
+  background: var(--paper);
+  border: 5px solid var(--ink);
+}
+.feed h2 {
+  font-size: 2.1rem;
+}
+.feed .story {
+  max-height: 22rem;
+}
+.feed .story:empty {
+  display: block;
+}
+.feed time {
+  margin-right: 0.4rem;
+  font-weight: 600;
+}
+.feed .small {
+  margin-top: 0.7rem;
+}
+.also {
+  display: grid;
+  gap: 2rem 3.5rem;
+  background: var(--sky);
+}
+.also h2 {
+  font-size: clamp(2.2rem, 5vw, 3rem);
+}
+.also p {
+  max-width: 36rem;
+  margin-top: 0.7rem;
+}
+.pot .holds {
+  background: var(--red);
+}
+/* In a pot, the pot comes first. */
+.pot:not([data-state="start"]) .pitch {
+  display: none;
+}
+.pot:not([data-state="start"]) h1 {
+  font-size: clamp(1.9rem, 6vw, 3rem);
+}
+.pot:not([data-state="start"]) .arena {
+  margin-top: 0.6rem;
+}
+@media (max-width: 60rem) {
+  .pot .show {
+    position: static;
+  }
+}
+@media (min-width: 60rem) {
+  .also {
+    grid-template-columns: 1fr 1fr;
+  }
+  .pot[data-state="start"] h1 {
+    font-size: clamp(3.4rem, 5.4vw, 5rem);
+  }
+  .pot:not([data-state="start"]) .head {
+    display: block;
+  }
+  .pot .show {
+    align-self: start;
+  }
+  .pot .arena {
+    align-items: start;
+  }
+  .pot .panel {
+    border-left: 5px solid var(--ink);
+    margin-left: -5px;
+  }
+  .pot .slip {
+    min-height: 5rem;
+    font-size: 1.45rem;
+  }
+}
+.drawer h3 {
+  margin-top: 0;
+  text-align: center;
+}
+#i-lock {
+  margin-top: 0.9rem;
+  font-weight: 600;
+}
+#t-lock {
+  width: 100%;
+  margin-top: 0.4rem;
+}
+@media (max-width: 40rem) {
+  .pot[data-state="start"] h1 {
+    font-size: clamp(2.7rem, 13vw, 3.6rem);
+  }
+}

@@ -63,13 +63,13 @@ title.replaceChildren(
 );
 
 const LINE = "No owner ✶ No master key ✶ No manager ✶ Six questions before every move ✶ Every dollar counted ✶ ";
-$("ticker").textContent = LINE.repeat(4);
+if ($("ticker")) $("ticker").textContent = LINE.repeat(4);
 
 /** A pile of notes, one for every 250 dollars. */
 const MOST = 40;
-$("pile").innerHTML = Array.from({ length: MOST }, (_, i) => {
+if ($("pile")) $("pile").innerHTML = Array.from({ length: MOST }, (_, i) => {
   const [x, y] = [40 + (i % 8) * 54, 154 - Math.floor(i / 8) * 30 + ((i * 7) % 5)];
   return `<g style="--i:${i}"><path fill="#1a1110" d="M${x - 30} ${y - 13}L${x + 29} ${y - 17} ${x + 32} ${y + 17} ${x - 28} ${y + 20}Z"/><path fill="#fff" d="M${x - 25} ${y - 9}L${x + 25} ${y - 12} ${x + 27} ${y + 12} ${x - 23} ${y + 15}Z"/><circle cx="${x}" cy="${y + 3}" r="7" fill="#1a1110"/></g>`;
 }).join("");
-const layers = [...$("pile").children];
+const layers = [...($("pile")?.children ?? [])];
 export const pile = (dollars) => layers.forEach((layer, index) => layer.classList.toggle("on", index < Math.max(1, Math.round(dollars / 250))));

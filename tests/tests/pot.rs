@@ -177,6 +177,7 @@ fn nothing_happens_without_the_signature_of_the_one_who_is_named() {
     assert!(pots.try_make(&new, &nick, &nick, &door, &USD).is_err());
     assert!(pots.try_enter(&id, &new, &nick, &USD, &p.pass(&p.key, id, &new)).is_err());
     assert!(pots.try_put(&id, &p.riya, &USD).is_err());
+    assert!(pots.try_lock(&id, &p.riya, &true).is_err());
     assert!(pots.try_take(&id, &p.riya, &1).is_err());
     assert!(pots.try_ask(&id, &p.riya, &new, &USD, &nick).is_err());
     assert!(pots.try_yes(&id, &p.riya, &1).is_err());
@@ -221,6 +222,28 @@ fn only_somebody_with_the_link_comes_in() {
     assert!(try_with(p.pass(&p.key, p.id, &eve)));
     let again = p.signed().try_enter(&p.id, &eve, &nick, &USD, &p.pass(&p.key, p.id, &eve));
     assert_eq!(why(again), No::AlreadyIn);
+}
+
+/// The link has gone round too far. The friends are all there, so one of them locks the pot.
+#[test]
+fn nobody_comes_into_a_locked_pot() {
+    let p = party();
+    let (eve, nick) = (p.w.rich(100), text(&p.w, "Eve"));
+    let pass = p.pass(&p.key, p.id, &eve);
+    assert_eq!(why(p.signed().try_lock(&p.id, &eve, &true)), No::NotInThisPot);
+    p.ask(&p.ashu, &p.hotel, 300);
+    p.signed().lock(&p.id, &p.riya, &true);
+    assert_eq!(why(p.signed().try_enter(&p.id, &eve, &nick, &USD, &pass)), No::Locked);
+    // Whoever is in it can do everything as before.
+    p.signed().yes(&p.id, &p.riya, &1);
+    assert!(p.signed().yes(&p.id, &p.sam, &1));
+    p.signed().put(&p.id, &p.sam, &USD);
+    p.all_out(&p.sam);
+    let back = p.signed().try_enter(&p.id, &p.sam, &nick, &USD, &p.pass(&p.key, p.id, &p.sam));
+    assert_eq!(why(back), No::Locked);
+    assert_eq!(why(p.signed().try_lock(&p.id, &p.sam, &false)), No::NotInThisPot);
+    p.signed().lock(&p.id, &p.ashu, &false);
+    p.signed().enter(&p.id, &eve, &nick, &USD, &pass);
 }
 
 #[test]

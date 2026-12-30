@@ -3,124 +3,184 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#a8dcf0" />
-    <title>Is your money asleep? Check your Blend savings</title>
+    <meta name="theme-color" content="#ff5a36" />
+    <title>OpenSafe: the pot nobody can run away with</title>
     <meta
       name="description"
-      content="Your Blend pool may have closed, and your savings may earn almost nothing. Check it with your Stellar address. No login, no wallet, no key."
+      content="Save together for a trip, a gift or a party. No person holds the money, so nobody can run away with it. Try it with your friends and test money, on your phones, without an app."
     />
+    <meta property="og:title" content="The pot nobody can run away with" />
+    <meta property="og:description" content="Save together. No person holds the money. Try to steal it. Test money on Stellar's test network." />
     <link rel="canonical" href="https://ashuujha.github.io/opensafe/" />
     <link rel="icon" href="logo.svg" type="image/svg+xml" />
-    <link rel="alternate" type="application/rss+xml" title="When a Blend pool changes" href="https://raw.githubusercontent.com/ashuujha/opensafe/watch/feed.xml" />
     <link rel="preload" href="vendor/londrina-900.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="style.css" />
-    <link rel="stylesheet" href="check.css" />
+    <link rel="stylesheet" href="pot.css" />
     <script src="vendor/stellar-sdk.min.js" defer></script>
     <script type="importmap">
       { "imports": { "@stellar/stellar-sdk": "./vendor/stellar-sdk.mjs" } }
     </script>
-    <script type="module" src="check.mjs"></script>
+    <script type="module" src="pot.mjs"></script>
   </head>
-  <body class="check">
+  <body class="pot" data-state="start">
+    <div id="fx" aria-hidden="true"></div>
     <header class="top">
       <a class="name" href="./">OpenSafe</a>
       <nav>
-        <a href="#pools">Pools</a>
-        <a href="#alerts">Alerts</a>
+        <a href="safe.html#show">The safe</a>
+        <a href="check.html">Check savings</a>
+        <a href="https://github.com/ashuujha/opensafe">Code</a>
       </nav>
     </header>
 
     <main>
-      <section class="ask">
-        <h1>Is your money asleep?</h1>
-        <p class="pitch">Your pool may have closed, and your savings may earn almost nothing.</p>
-        <form id="form">
-          <label for="address">Your Stellar address</label>
-          <div class="line">
-            <input id="address" name="address" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="G… or C…" />
-            <button class="big" id="look">Check</button>
+      <section class="game">
+        <div class="head">
+          <h1 id="title" aria-label="The pot nobody can run away with">The pot nobody can run away with</h1>
+          <p class="pitch">
+            Save together for a trip, a gift or a party. No person holds the money, so nobody can run off with it.
+            <b>Play money only.</b>
+          </p>
+        </div>
+
+        <div class="arena">
+          <div class="show">
+            <svg id="jar" role="img" aria-label="A glass jar with the money, and the friends who filled it."></svg>
+            <p class="slip" id="said" aria-live="polite">Make a pot, let a friend scan its code, and then try to steal it.</p>
           </div>
-          <button type="button" class="less" id="example">Show me an example with $2,000</button>
-          <p class="small">For savings in Blend on Stellar. We only look. No login, no wallet, no key.</p>
-        </form>
-        <div id="answer" aria-live="polite"></div>
-        <p id="helped" class="helped" hidden>
-          <b>Did this help you?</b>
-          <a
-            href="https://github.com/ashuujha/opensafe/issues/new?title=Did%20the%20check%20help%3F&amp;body=THIS%20IS%20PUBLIC.%20Do%20not%20post%20your%20address%20or%20any%20key.%0A%0A1.%20What%20did%20you%20want%20to%20know%3F%0A%0A2.%20Did%20the%20page%20tell%20you%3F%0A%0A3.%20What%20was%20wrong%20or%20missing%3F%0A"
-            target="_blank"
-            rel="noopener"
-            >Tell us on GitHub</a
-          >. It is public. Do not post your address or any key.
-        </p>
+
+          <div class="panel">
+            <form id="start">
+              <h2>Make a pot</h2>
+              <label>What is it for? <input id="m-name" maxlength="24" value="Goa trip" required /></label>
+              <label>Your name <input id="m-nick" maxlength="12" autocomplete="off" placeholder="Everybody in the pot sees it" required /></label>
+              <fieldset class="chips" id="m-amount"><legend>You put in</legend></fieldset>
+              <button class="big">Make the pot</button>
+              <p class="small">No app and no login. This page gives you $1,000 of play money.</p>
+              <p class="small" id="mine" hidden>Your pots: </p>
+            </form>
+
+            <form id="door" hidden>
+              <h2 id="e-title">You are invited</h2>
+              <p id="e-who"></p>
+              <label>Your name <input id="e-nick" maxlength="12" autocomplete="off" placeholder="Everybody in the pot sees it" required /></label>
+              <fieldset class="chips" id="e-amount"><legend>You put in</legend></fieldset>
+              <button class="big" id="e-go">Come in</button>
+              <p class="small">No app and no login. This page gives you $1,000 of play money.</p>
+            </form>
+
+            <div id="in" hidden>
+              <p class="mood" id="p-name"></p>
+              <p class="count" id="p-worth">$ …</p>
+              <p class="earns" id="p-earns"></p>
+
+              <div class="ballot" id="bill" hidden>
+                <p id="b-text"></p>
+                <p id="b-yours"></p>
+                <p class="small" id="b-votes"></p>
+                <div class="pair">
+                  <button id="b-yes">Yes, pay it</button>
+                  <button id="b-no">No</button>
+                </div>
+              </div>
+
+              <div class="drawer" id="invite" hidden>
+                <div id="i-open">
+                  <h3>Friends scan this</h3>
+                  <div class="qr" id="qr"></div>
+                  <p>Point a phone's camera at it. Whoever has the code can come in. It lets nobody take anything out.</p>
+                  <div class="pair">
+                    <a class="button" id="i-whatsapp" target="_blank" rel="noopener">WhatsApp</a>
+                    <button type="button" id="i-copy">Copy the link</button>
+                  </div>
+                </div>
+                <p id="i-lock"></p>
+                <button type="button" id="t-lock">Lock the pot</button>
+              </div>
+
+              <div class="pair" id="tools">
+                <button id="t-invite" aria-expanded="false" aria-controls="invite">Invite friends</button>
+                <button id="t-bill" aria-expanded="false" aria-controls="ask">Pay a bill</button>
+                <button id="t-put">Put in $100 more</button>
+                <button id="t-take">Take my part back</button>
+              </div>
+
+              <form class="drawer" id="ask" hidden>
+                <label>What for? <input id="a-what" maxlength="24" value="Hotel" required /></label>
+                <label>How much, in dollars? <input id="a-amount" type="number" inputmode="decimal" min="1" step="0.01" required /></label>
+                <label>
+                  Who gets it?
+                  <select id="a-to">
+                    <option value="hotel">Our test hotel</option>
+                    <option value="me">Me</option>
+                    <option value="other">Another testnet address</option>
+                  </select>
+                </label>
+                <label id="a-other" hidden>Address <input id="a-address" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="G… or C…" /></label>
+                <button class="big">Ask everybody</button>
+                <p class="small">It is paid when everybody in the pot has said yes. Everybody gives the same part of what he has.</p>
+              </form>
+
+              <h3>Go on, break it</h3>
+              <div class="break">
+                <button class="big danger" id="t-run">Run away with all the money</button>
+                <button id="t-close">Close the pool that holds it</button>
+              </div>
+              <p class="small"><a href="#" id="another">Make another pot</a></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="feed" id="feed" hidden>
+          <h2>What happened</h2>
+          <ol class="story" id="news"></ol>
+          <p class="small">Every line is on Stellar's test network. Also the failed tries.</p>
+        </div>
       </section>
 
-      <section class="wow">
-        <h2>What if nobody had to watch?</h2>
-        <p>
-          We are testing a safe that brings money home by itself when its pool closes. Try it with test money: you close the
-          pool, and see what happens.
-        </p>
-        <p><a class="button" href="safe.html#show">Watch money save itself</a></p>
-      </section>
-
-      <section class="pools" id="pools">
-        <h2 id="count">Blend's own pools</h2>
-        <p id="read" class="small">Reading Stellar's ledger…</p>
-        <div id="list" class="list"></div>
-        <details class="never" id="never" hidden>
-          <summary id="nevercount">Pools that never opened</summary>
-          <div id="neverlist" class="list"></div>
-        </details>
-        <p class="small">
-          We ask every pool the same six safety questions, and compare it with Fixed V2, Blend's main pool until this
-          autumn. A no does not prove that a pool is bad. It shows you what to look at.
-        </p>
-      </section>
-
-      <section class="alarm" id="alerts">
-        <h2>Get alerts</h2>
-        <p>
-          About once an hour, a program reads all of Blend's own pools. It tells you when a pool closes or opens, when
-          somebody else controls the pool, when it uses another price source or accepts a new coin, when a change is
-          planned, and when savers lose money.
-        </p>
-        <p class="links" id="telegram" hidden>
-          <a class="button" target="_blank" rel="noopener">Get alerts on Telegram</a>
-        </p>
-        <p class="small" id="telegramnote" hidden>
-          Anyone in the channel gets the news about all pools. It is not about your own address, and we never ask for it there.
-        </p>
-        <p class="small">
-          For technical people:
-          <a href="https://raw.githubusercontent.com/ashuujha/opensafe/watch/feed.xml">RSS feed</a>,
-          <a href="https://raw.githubusercontent.com/ashuujha/opensafe/watch/latest.json">newest reading as JSON</a>.
-        </p>
-        <h3>What changed</h3>
-        <ol id="news" class="news"></ol>
-      </section>
-
-      <section class="limits">
-        <h2>What this page cannot tell you</h2>
-        <ul class="plain">
-          <li>If a pool is safe. We only show which of the six questions it fails.</li>
-          <li>What a pool will pay tomorrow. We show the rate at this moment, without extra BLND rewards.</li>
-          <li>Savings that a vault or an app holds for you, such as DeFindex. They are not under your address.</li>
-          <li>Savings in copies of Blend, such as BLNT or Precept, in Blend's first version, or in its insurance.</li>
-          <li>An old pool that is missing from our list. New ones are added by the alerts program.</li>
-          <li>What you should do. We are students, and this is no financial advice.</li>
+      <section class="holds" id="how">
+        <h2>Why nobody can run away with it</h2>
+        <ul class="cards">
+          <li><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="24" cy="18" r="12" /><path d="M4 54c0-18 8-24 20-24s20 6 20 24z" /><path class="c" d="M8 58L56 8" /></svg><b>No person holds it.</b> A contract on Stellar does, and it checks the signature of your own wallet every time. Not even the friend who made the pot has a key to it.</li>
+          <li><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 14l36-3v44l-36 3z" /><path class="b" d="M34 26h16V16l12 15-12 15V36H34z" /></svg><b>Your part stays yours.</b> Take it back whenever you like. You need nobody's permission.</li>
+          <li><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 6h40l4 52H8z" /><path class="b" d="M18 34l9 9 19-22 6 6-25 30-16-16z" /></svg><b>A bill needs everybody.</b> The hotel is paid when all of you have said yes to exactly that bill.</li>
+          <li><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M4 32L32 8l28 24v4H52v22H12V36H4z" /><path class="b" d="M26 40h13v18H26z" /></svg><b>It earns, and it comes home.</b> The money waits in our safe, which lends most of it out. If that pool closes, anybody can ring a bell, and the safe fetches the money back.</li>
+          <li><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M24 28h38v9h-5v10h-8V37h-5v7h-8v-7H24z" /><circle cx="17" cy="32" r="14" /><circle class="d" cx="15" cy="32" r="5" /></svg><b>The code opens the door, and nothing else.</b> With it, a friend comes in. When all of you are there, lock the pot. Then nobody else gets in.</li>
+          <li><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 28h48v30H8z" /><path class="c" d="M8 58L56 8" /><circle class="d" cx="32" cy="43" r="6" /></svg><b>We cannot either.</b> No owner, no upgrade and no pause button.</li>
         </ul>
-        <p class="small">
-          Your address goes to a public Stellar server, as in any wallet, and nowhere else. We keep nothing. The first
-          list of pools came from <a href="https://github.com/Dakshhhhh-ops/firebreak">Firebreak's census</a> of 27
-          December 2026. All numbers come from Stellar's ledger.
-        </p>
+      </section>
+
+      <section class="also">
+        <div>
+          <h2>What if the pool closes?</h2>
+          <p>Somebody closes the pool where the money works. Watch the safe bring it home by itself, while three robots try to trick it.</p>
+          <p><a class="button" href="safe.html#show">Watch money save itself</a></p>
+        </div>
+        <div>
+          <h2>Real savings in Blend?</h2>
+          <p>Some of Blend's pools have closed, and savings in them may earn almost nothing. Look yours up. We only look, and never ask for a key.</p>
+          <p><a class="button" href="check.html">Is my money asleep?</a></p>
+        </div>
+      </section>
+
+      <section class="limits" id="limits">
+        <h2>What it cannot stop</h2>
+        <ul class="plain">
+          <li>A friend who never says yes. Then no bill is paid, and each of you can take his own part back.</li>
+          <li>A lost phone. The key to your part is only in this browser. If it is gone, your part stays in the pot.</li>
+          <li>A stranger with your code. He can come in until you lock the pot. He cannot take your money, but he can refuse to say yes.</li>
+          <li>A false name. A wallet shows that it is the same person as before, and not who that is.</li>
+          <li>A bill for something that does not exist. Look at who gets the money before you say yes.</li>
+          <li>Curious people. Names and amounts are public on Stellar. Use a nickname.</li>
+          <li>Trouble in the safe behind the pots. If its pool has lent out too much, you wait. We also know two weak points: it can end up with too much in one small pool, and a hidden coin with a wrong price could cost the savers money. <a href="safe.html#limits">Both are explained here.</a></li>
+          <li>Our own mistakes. Nobody outside the team has checked this code. We are students, and this is an experiment with test money. Never send real money.</li>
+        </ul>
       </section>
     </main>
 
     <footer>
-      <p><a href="safe.html">The experiment (test money only)</a></p>
-      <p>Made for Stellar Hacks: Full Orbit. We are not part of Blend. <a href="https://github.com/ashuujha/opensafe">Source</a></p>
+      <p id="ids"></p>
+      <p>Made for Stellar Hacks: Full Orbit. <a href="https://github.com/ashuujha/opensafe">Source, tests and how to run it</a></p>
     </footer>
   </body>
 </html>

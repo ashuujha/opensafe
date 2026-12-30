@@ -42,6 +42,8 @@ pub struct Pot {
     pub name: String,
     /// Whoever has the key that belongs to this may come in. The key is in the link.
     pub door: BytesN<32>,
+    /// A locked pot lets nobody in, with or without the key.
+    pub locked: bool,
     pub members: Vec<Member>,
     /// The bill that is open now, or nothing. Never more than one.
     pub bill: Vec<Bill>,
@@ -74,6 +76,7 @@ pub enum No {
     NoSuchBill = 109,
     /// The bill is more than what is in the pot.
     NotEnough = 110,
+    Locked = 111,
 }
 
 #[contractevent]
@@ -83,6 +86,16 @@ pub struct Put {
     #[topic]
     pub who: Address,
     pub amount: i128,
+}
+
+/// Somebody in the pot has locked it, or opened it again.
+#[contractevent]
+pub struct Door {
+    #[topic]
+    pub pot: u32,
+    #[topic]
+    pub who: Address,
+    pub locked: bool,
 }
 
 #[contractevent]

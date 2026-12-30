@@ -28,6 +28,10 @@ must(full.worth > usd(600) - 100n && full.members.length === 3, "the pot is not 
 const wrong = await no(pots.enter(id, new Uint8Array(32).fill(1), eve, "Eve", usd(1)));
 must(wrong !== 0, "Eve came in without the link");
 say(`Eve has no link: ${String(wrong).slice(0, 90)}`);
+await pots.lock(id, riya, true);
+const late = await no(pots.enter(id, seed, eve, "Eve", usd(1)));
+must(late === 111, `Eve and the locked pot: ${late}`);
+say("Riya locked the pot. Now Eve has the link, and it does not help her");
 const stolen = await pots.runAway(id, ashu, full.members[0].shares);
 must(stolen.code === 108, `run away: ${stolen.code}`);
 say(`Ashu, who made it, tried to take everything. No (${stolen.code}). ${stolen.hash}`);

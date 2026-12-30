@@ -20,6 +20,7 @@ export const NO = {
   108: "That is more than your own part.",
   109: "This bill has changed. Look at it again.",
   110: "There is not enough in the pot for this bill.",
+  111: "This pot is locked. Ask a friend who is in it to open it.",
   18: "The pool has lent out too much right now. Your part is not lost, but it has to wait.",
 };
 
@@ -68,6 +69,9 @@ export class Pots {
   enter(id, seed, who, nick, amount) {
     const me = who.publicKey();
     return this.contract.call(who, "enter", { id, who: me, nick, amount, pass: this.pass(id, seed, me) });
+  }
+  lock(id, who, locked) {
+    return this.contract.call(who, "lock", { id, who: who.publicKey(), locked });
   }
   put(id, who, amount) {
     return this.contract.call(who, "put", { id, who: who.publicKey(), amount });
@@ -129,12 +133,11 @@ export class Pots {
     ];
     const { events, latestLedger } = await server.getEvents({ startLedger, filters, limit: 200 });
     const news = events.map((event) => ({
+      ...scValToNative(event.value), // amount, or locked
       id: event.id,
       hash: event.txHash,
       what: scValToNative(event.topic[0]),
       who: scValToNative(event.topic[event.topic.length - 1]),
-      place: scValToNative(event.topic[1]),
-      amount: scValToNative(event.value).amount,
       at: Date.parse(event.ledgerClosedAt) / 1000,
     }));
     return { news, next: latestLedger + 1 };

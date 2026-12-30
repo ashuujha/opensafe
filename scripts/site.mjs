@@ -1,5 +1,5 @@
 // Puts the demo page together in site/: the page, the record of what happened on testnet, Stellar's SDK
-// and two fonts. There is nothing to compile.
+// a maker of QR codes, and two fonts. There is nothing to compile.
 import * as sdk from "@stellar/stellar-sdk";
 import { cpSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -8,6 +8,7 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 export const site = `${root}site`;
 
 const SDK = `${root}node_modules/@stellar/stellar-sdk/dist/stellar-sdk.min.js`;
+const QR = `${root}node_modules/qrcode-generator/dist/qrcode.mjs`;
 const FONTS = {
   "londrina-900": "londrina-solid/files/londrina-solid-latin-900-normal",
   "work-400": "work-sans/files/work-sans-latin-400-normal",
@@ -20,6 +21,7 @@ export function build() {
   cpSync(`${root}web`, site, { recursive: true });
   cpSync(`${root}deployments/testnet.json`, `${site}/testnet.json`);
   cpSync(SDK, `${site}/vendor/stellar-sdk.min.js`);
+  cpSync(QR, `${site}/vendor/qrcode.mjs`);
   for (const [name, path] of Object.entries(FONTS)) {
     cpSync(`${root}node_modules/@fontsource/${path}.woff2`, `${site}/vendor/${name}.woff2`);
   }

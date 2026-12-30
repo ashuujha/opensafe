@@ -7,6 +7,8 @@
 //! - somebody takes out his own part, whenever he likes;
 //! - the group pays a bill, once everybody who has money in the pot has said yes to exactly that bill.
 //!
+//! Only somebody with the link comes in, and once the pot is locked, nobody does.
+//!
 //! The person who made the pot can do nothing that the others cannot. This contract has no owner and no way to change
 //! its code. To OpenSafe it is one saver like any other, so that contract did not have to change either.
 mod types;
@@ -17,7 +19,7 @@ use soroban_sdk::{
     xdr::ToXdr,
     Address, BytesN, Env, IntoVal, String, Symbol, Vec,
 };
-pub use types::{Bill, Key, Member, No, Paid, Pot, Put, Setup, Took};
+pub use types::{Bill, Door, Key, Member, No, Paid, Pot, Put, Setup, Took};
 
 /// So many people fit into one pot.
 pub const MOST: u32 = 12;
@@ -67,8 +69,15 @@ impl Pots {
         setup.pots += 1;
         e.storage().instance().set(&Key::Setup, &setup);
         e.storage().instance().extend_ttl(ALL_AWAKE.0, ALL_AWAKE.1);
-        let mut pot =
-            Pot { name, door, members: vec![&e], bill: vec![&e], bills: 0, paid: vec![&e] };
+        let mut pot = Pot {
+            name,
+            door,
+            locked: false,
+            members: vec![&e],
+            bill: vec![&e],
+            bills: 0,
+            paid: vec![&e],
+        };
         add(&e, &mut pot, &who, nick);
         fill(&e, &setup, setup.pots, &mut pot, &who, amount);
         setup.pots
@@ -79,6 +88,9 @@ impl Pots {
     pub fn enter(e: Env, id: u32, who: Address, nick: String, amount: i128, pass: BytesN<64>) {
         who.require_auth();
         let mut pot = pot(&e, id);
+        if pot.locked {
+            panic_with_error!(&e, No::Locked);
+        }
         let words = (e.current_contract_address(), id, who.clone()).to_xdr(&e);
         e.crypto().ed25519_verify(&pot.door, &words, &pass);
         if seat(&pot, &who).is_some() {
@@ -86,6 +98,17 @@ impl Pots {
         }
         add(&e, &mut pot, &who, nick);
         fill(&e, &setup(&e), id, &mut pot, &who, amount);
+    }
+
+    /// Lock the pot when all your friends are in it, or open it again. Everybody in it may do that. The money does not
+    /// move, and a bill that is open stays open.
+    pub fn lock(e: Env, id: u32, who: Address, locked: bool) {
+        who.require_auth();
+        let mut pot = pot(&e, id);
+        member(&e, &pot, &who);
+        pot.locked = locked;
+        keep(&e, id, &pot);
+        Door { pot: id, who, locked }.publish(&e);
     }
 
     /// Put more in.
