@@ -3,7 +3,7 @@
 //
 // The safe is the same one that everybody uses, so somebody else may play at the same time. Every step copes with that:
 // it asks first how things are, and does only what is still to do.
-import { Asset, Claimant, Operation } from "@stellar/stellar-sdk";
+import { Asset, Claimant, Operation, scValToNative } from "@stellar/stellar-sdk";
 import { Deployed, Refused, keyOf, newAccount, sendClassic, server, sleep, trust } from "./chain.mjs";
 
 export const PORTION = 1_000n * 10_000_000n; // what the faucet gives
@@ -120,6 +120,24 @@ export class Drill {
       if (now === place) throw error;
       return {}; // another helper was faster
     }
+  }
+
+  /**
+   * How many seconds passed between the closing and the money being home, by the ledger's own events. Our own calls are
+   * no good clock: a call may be sent twice, and another helper may ring first. Undefined if the ledger does not say.
+   */
+  async seconds(name, since) {
+    const [pool, safe] = [this.id(name), this.record.opensafe.id];
+    const { events } = await server.getEvents({ startLedger: since, filters: [{ type: "contract", contractIds: [pool, safe] }], limit: 200 });
+    const all = events.map((event) => ({
+      what: scValToNative(event.topic[0]),
+      place: event.topic[1] && scValToNative(event.topic[1]),
+      value: scValToNative(event.value),
+      at: Date.parse(event.ledgerClosedAt) / 1000,
+    }));
+    const closed = all.find(({ what, value }) => what === "set_status" && value === ON_ICE);
+    const home = closed && all.find(({ what, place, at }) => what === "rang" && place === pool && at >= closed.at);
+    return home && home.at - closed.at;
   }
 
   /** The visitor takes everything out, and may send it to a wallet of his own. */

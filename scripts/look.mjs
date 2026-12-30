@@ -56,7 +56,7 @@ async function visit(name, viewport, only) {
   expect("the money grows", String((await sum()) > before), /^true$/);
   await page.click("#d-go");
   await page.waitForFunction(() => /home/.test(document.getElementById("d-mood").innerText), null, { timeout: 60_000 });
-  expect("it saved itself", await text("d-earns"), /All of it, (after \d+ seconds?|before our robot got there)/);
+  expect("it saved itself", await text("d-earns"), /All of it, after \d+ seconds/);
   await scene("working again", /Your money saved itself/, /You closed Sunny.*Careful rang the bell.*fetched everything home.*(works again|stays at home)/, /^Play it again$/);
   expect("nothing is missing", String((await sum()) >= 1000), /^true$/);
   await page.fill("#d-address", "hello");

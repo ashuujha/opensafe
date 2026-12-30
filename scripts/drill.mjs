@@ -1,7 +1,7 @@
 // Plays the whole show without a page, on the live test network, and says how long everything took. `npm run drill`
 import { readFileSync } from "node:fs";
 import { Drill, ROBOTS } from "../web/drill.mjs";
-import { newAccount } from "../web/chain.mjs";
+import { newAccount, server } from "../web/chain.mjs";
 
 const record = JSON.parse(readFileSync(new URL("../deployments/testnet.json", import.meta.url)));
 const drill = new Drill(record);
@@ -25,8 +25,9 @@ say(`the robots: ${answers.map(([robot, answer]) => `${robot} ${answer === 0 ? "
 if (answers.map(([, answer]) => answer).join() !== "2,5,0") throw new Error("the safe did not answer 2, 5 and 0");
 const carried = await drill.carry("sunny", say);
 say(`Careful carried ${carried.hash}. ${await away()}`);
+const { sequence } = await server.getLatestLedger();
 const [closed, rang] = await Promise.all([drill.close(), drill.guard("sunny")]);
-say(`closed ${closed.hash}, rang ${rang.hash}, home ${rang.at - closed.at} seconds later by the network's clock. ${await away()}`);
+say(`closed ${closed.hash}, rang ${rang.hash}, home ${await drill.seconds("sunny", sequence)} seconds later by the ledger's events (${rang.at - closed.at} by our calls). ${await away()}`);
 if ((await drill.look("books")).place === record.pools.sunny.id) throw new Error("the money is still in the closed pool");
 const again = await drill.carry("better", say);
 say(`working again ${again.hash}. ${await away()}`);

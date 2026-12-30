@@ -528,6 +528,7 @@ showStory(record, {
   reason: (code) => reason(code),
   questions: async (answer, quick) => playQuestions(answer, quick),
   has: () => mine.claim > 0,
+  ledger: () => server.getLatestLedger(),
   mine: () => money(mine.claim * grown()),
   /** What a dollar in the safe earns in a year, in percent. */
   rate: () => now.yearly * 100,

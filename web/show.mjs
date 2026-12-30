@@ -110,6 +110,7 @@ export function show(record, page) {
   async function attack() {
     say("You are closing the pool", "A real call, about five seconds…");
     // The robot is watching already. It may see the closed pool before our own call has come back.
+    const { sequence } = await page.ledger();
     let seen;
     const noticed = new Promise((done) => (seen = done));
     const guarding = drill.guard("sunny", seen);
@@ -124,8 +125,8 @@ export function show(record, page) {
     step("You closed Sunny, with the money inside.", closed.hash, true);
     const [rang] = await Promise.all([guarding, pause(2.5)]); // long enough to see what is going on
     running = 0;
-    const seconds = rang.at ? Math.max(1, rang.at - closed.at) : 0;
-    const time = seconds ? `after ${seconds} second${seconds === 1 ? "" : "s"}` : "before our robot got there: another helper was faster";
+    const seconds = await drill.seconds("sunny", sequence).catch(() => undefined);
+    const time = `${seconds ? `after ${seconds} seconds` : "in a moment"}${rang.hash ? "" : ". Another helper was faster than ours"}`;
     paint("saved");
     say("Your money is home", `All of it, ${time}. You signed nothing.`);
     await stage.saved();
