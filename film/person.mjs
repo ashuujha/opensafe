@@ -177,3 +177,4 @@ recorder.stdin.write("q");
 await new Promise((done) => recorder.on("close", done));
 writeFileSync("film/person.json", JSON.stringify({ marks, waits }, null, 1));
 await context.close();
+// 30 December, the third take
