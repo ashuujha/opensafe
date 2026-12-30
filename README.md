@@ -30,9 +30,22 @@ There is no owner, no upgrade and no pause button.
 
 > The safe is on testnet only. Nobody outside the team has checked this code. Keep real money away from it.
 
+**[Watch it save itself.](https://ashuujha.github.io/opensafe/safe.html#show)** The page takes you through it in about a
+minute and a half, with test money and no wallet. Every step is a real call on testnet:
+
+1. Your $1,000 sleeps in a pool that has closed. One signature wakes it up.
+2. Three robots want it. Two bring a bad pool and get a no from the contract. The third one brings a good pool.
+3. You close that pool yourself, while your money is inside. Its key is public, for exactly this.
+4. A robot sees it and rings the bell. The safe looks for itself, and fetches everything home: 5 seconds later in both of our
+   first runs, which is one ledger. Then it goes back to work in another good pool. You sign nothing.
+5. You can send the test money to a testnet wallet of your own.
+
+The robots are simple programs, and no AI. In the show we chose which pool each of them brings. What the safe answers is its
+own.
+
 [![The page of the experiment, "Steal this money": somebody drags the money out of the safe to a thief's stall, the contract says no, and a boxing glove sends the robot thief flying](docs/rob.gif)](https://ashuujha.github.io/opensafe/safe.html)
 
-**[Try to rob it yourself.](https://ashuujha.github.io/opensafe/safe.html)** Drag the money out of the safe and drop it on a
+**Or try to rob it.** On the same page, under "Steal it yourself": drag the money out of the safe and drop it on a
 stall. Each drop is a real call to the contract on testnet.
 
 ## Who it is for
