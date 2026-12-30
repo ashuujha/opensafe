@@ -173,6 +173,8 @@ async function look() {
   if (pass?.id !== id) return; // another pot in the meantime
   now = { ...pot, at: performance.now() };
   for (const member of now.members) names[member.who] = member.nick;
+  const kept = memory.pots[id];
+  if (kept && Object.keys(kept.names ?? {}).length !== Object.keys(names).length) remember({ pots: { ...memory.pots, [id]: { ...kept, names } } });
   draw();
 }
 
@@ -306,7 +308,8 @@ const chosen = (id) => stroops($(id).querySelector("input:checked").value);
 
 function enterPot(next) {
   pass = next;
-  [now, names, seen, feed, from, turn] = [undefined, {}, new Set(), [], undefined, 0];
+  // Who has left is no longer in the pot. This browser still knows the name.
+  [now, names, seen, feed, from, turn] = [undefined, { ...memory.pots[pass.id]?.names }, new Set(), [], undefined, 0];
   $("news").replaceChildren();
   $("p-worth").textContent = "$ …";
   if (location.hash.slice(1) !== ticket(pass.id, pass.seed)) history.replaceState(null, "", `#${ticket(pass.id, pass.seed)}`);
@@ -326,7 +329,7 @@ function begin() {
 }
 
 function keepPot(id, seed, name, nick) {
-  remember({ nick, pots: { ...memory.pots, [id]: { name, link: ticket(id, seed) } } });
+  remember({ nick, pots: { ...memory.pots, [id]: { ...memory.pots[id], name, link: ticket(id, seed) } } });
 }
 
 $("start").addEventListener("focusin", prepare, { once: true });

@@ -124,7 +124,7 @@ await riya.sees("her own part", "said", /You have your \$(25\.00|24\.99) back/);
 await ashu.sees("she is gone", "p-name", /2 friends/);
 await ashu.page.reload();
 await ashu.sees("the pot after a reload", "p-name", /Goa trip, 2 friends, locked/);
-await ashu.sees("and all the news", "news", /Riya took back \$2.*The pool closed.*Everybody said yes.*Ashu|You/);
+await ashu.sees("and all the news", "news", /Riya took back \$2.*The pool closed.*Everybody said yes.*You put in/);
 await ashu.picture("end");
 await ashu.page.screenshot({ path: "look/pot-all.png", fullPage: true });
 

@@ -3,7 +3,8 @@
 import { chromium } from "playwright";
 import { mkdirSync } from "node:fs";
 
-const home = `${process.env.PAGE ?? "http://localhost:8080/"}check.html`;
+const start = process.env.PAGE ?? "http://localhost:8080/";
+const home = `${start}check.html`;
 mkdirSync("look", { recursive: true });
 const browser = await chromium.launch({ channel: process.env.CHANNEL });
 const problems = [];
@@ -139,20 +140,20 @@ async function visit(width, height) {
     expect(`the menu goes to ${id}`, `${new URL(page.url()).hash} ${await page.locator(`#${id}`).isVisible()}`, new RegExp(`^#${id} true$`));
   }
 
-  // To the experiment and back, and the page again from the start
-  await page.click('footer a[href="safe.html"]');
-  await page.waitForSelector("h1");
-  expect("the experiment", `${new URL(page.url()).pathname} ${await text("h1")} ${await text(".pitch")}`, /safe\.html .*test money/i);
-  await fits("on the experiment's page");
+  // To the pot and back, and the page again from the start
+  await page.click('footer a[href="./"]');
+  await page.waitForSelector("[data-ready]");
+  expect("the pot", `${page.url() === start} ${await page.locator("h1").getAttribute("aria-label")} ${await text(".pitch")}`, /^true The pot nobody can run away with .*Play money only/);
+  await fits("on the page of the pot");
   await page.goBack();
   await ready();
   expect("back again", await text("h1"), /^Is your money asleep\?$/);
   await page.reload();
   await ready();
   expect("after a reload", await text("#count"), /pools have opened/);
-  await page.goto(`${home}check.html`);
-  await page.waitForURL((to) => !to.pathname.endsWith("check.html"), { timeout: 20_000 });
-  expect("the old address leads home", `${page.url() === home} ${await text("h1")}`, /^true Is your money asleep\?$/);
+  await page.goto(`${start}#alerts`); // this page used to be the home page
+  await page.waitForURL((to) => to.pathname.endsWith("check.html"), { timeout: 20_000 });
+  expect("an old link still leads here", `${new URL(page.url()).hash} ${await text("h1")}`, /^#alerts Is your money asleep\?$/);
   await page.close();
 }
 
@@ -161,5 +162,5 @@ await visit(390, 844);
 await visit(1366, 768);
 await browser.close();
 for (const problem of problems) console.log(problem);
-console.log(problems.length ? `\n${problems.length} things are not as they should be.` : "\nThe home page does what it says.");
+console.log(problems.length ? `\n${problems.length} things are not as they should be.` : "\nThe savings check does what it says.");
 process.exit(problems.length ? 1 : 0);
