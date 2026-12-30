@@ -112,8 +112,9 @@ npm install && npm start      # http://localhost:8080
 There is nothing to configure. The page makes its own throwaway testnet account when you send a call.
 
 **A helper**, the stranger from the story, as a small program. Every two minutes it reads the meters, points the safe at the
-pool that pays most, and rings the bell when an answer goes wrong. It makes its own testnet account too. One of these
-is [always running](.github/workflows/helper.yml) for the live safe, and the demo page shows when it last looked.
+pool that pays most, and rings the bell when an answer goes wrong or a coin waits at the pool's door. It makes its own
+testnet account too. One of these is [always running](.github/workflows/helper.yml) for the live safe, and the demo
+page shows when it last looked.
 
 ```sh
 npm run helper                # or: npm run helper -- 3, for three rounds
@@ -126,6 +127,7 @@ version of Rust.
 ```sh
 npm test                      # stellar contract build && cargo test
 cargo test -p attacks --features attacks/wasm      # the same, with the safe as real chain code
+node --test tests/helper.test.mjs                  # the helper: needs npm install first, and no Rust
 ```
 
 **The whole story on testnet, from nothing.** It makes its own accounts, deploys everything and plays for about
@@ -174,8 +176,11 @@ own pay. Two are open, and a test shows each of them:
   transaction. In a test, the safe became 89% of the pool.
 - A coin that waits at a pool's door, together with a wrong price for it on the shared list, can cost the savers most
   of what is lent out: $80,000 of $100,000 in a test. Naming the coin in time stops it
-  ([this test](tests/tests/bell.rs) shows how), but the helper program does not look for such coins yet. A second,
-  independent price list would stop it too, and the safe has only one.
+  ([this test](tests/tests/bell.rs) shows how), and the [helper](scripts/helper.mjs) now looks for such coins in every
+  round. That makes the weakness smaller. It does not close it: the helper reads what the pools announced, and Stellar's
+  servers forget that after about a week, while a coin can wait for months. A price oracle that lists its coins would
+  show him the older ones too, but ours on testnet is set by hand and cannot. A second, independent price list would
+  stop it too, and the safe has only one.
 
 And one that no contract can close: a helper with a second address can ring under that name, and keep half of the pay
 at risk. The other half is what it costs him.

@@ -13,6 +13,10 @@ const [POOL, OTHER, USD, XLM, FAKE] = [1, 2, 3, 4, 5].map(address);
 const [ME, SOMEBODY] = ["GMINE", "GSOMEBODY"];
 const RULES_CAN_CHANGE = 5;
 const LATEST = 60_000;
+// What Blend's own code announced on testnet on 30 December 2026, when a coin was put at a pool's door.
+const REAL_COIN = "CAB3PMTGPORHB7BKKJ34KP2KQXXCJMYPBMJLIBAIZ5KJXN3DZWJK7DWV";
+const REAL_ANNOUNCEMENT =
+  "AAAAEAAAAAEAAAACAAAAEgAAAAEDt7Jme6Jw/CpSd8U/SoXuJLMPCxK0BAjPVJu3Y82SrwAAABEAAAABAAAADQAAAA8AAAAIY19mYWN0b3IAAAADAHJw4AAAAA8AAAAIZGVjaW1hbHMAAAADAAAABwAAAA8AAAAHZW5hYmxlZAAAAAAAAAAAAQAAAA8AAAAFaW5kZXgAAAAAAAADAAAAAQAAAA8AAAAIbF9mYWN0b3IAAAADAHJw4AAAAA8AAAAIbWF4X3V0aWwAAAADAIlUQAAAAA8AAAAGcl9iYXNlAAAAAAADAAST4AAAAA8AAAAFcl9vbmUAAAAAAAADAAYagAAAAA8AAAAHcl90aHJlZQAAAAADAvrwgAAAAA8AAAAFcl90d28AAAAAAAADABJPgAAAAA8AAAAKcmVhY3Rpdml0eQAAAAAAAwAAABQAAAAPAAAACnN1cHBseV9jYXAAAAAAAAoAAAAAAAAAAA3gtrOnZAAAAAAADwAAAAR1dGlsAAAAAwB6EgA=";
 
 /** A server that remembers 25,000 ledgers and searches 10,000 in one go, as Stellar's do. */
 function network(announced, { broken = false } = {}) {
@@ -139,6 +143,16 @@ test("when he cannot look at the door, he still rings for every other wrong answ
   const closed = safeWith(POOL, {}, { [POOL]: 6 });
   await helperFor(closed, net).round();
   assert.deepEqual(rings(closed), [{ who: ME, place: POOL, hint: undefined }]);
+});
+
+test("he can read a real announcement of Blend", async () => {
+  const net = network([]);
+  net.getEvents = async () => ({
+    events: [{ value: xdr.ScVal.fromXdr(REAL_ANNOUNCEMENT, "base64") }],
+    cursor: `${BigInt(LATEST) << 32n}-0000000000`,
+    latestLedger: LATEST,
+  });
+  assert.deepEqual(await announcements(net, POOL)(), [REAL_COIN]);
 });
 
 test("the first look goes back as far as the network remembers, and later ones only read what is new", async () => {
