@@ -42,3 +42,7 @@ By its own meter, Steady paid 1.12% a year and Better 4.41%.
 Added for the demo page: Old Pool, [CCE5CBQEXEV6OPJ5ONVBY4AXNTT7AXCZBYFKGM5UYWB2V7F7RA5RDMAG](https://stellar.expert/explorer/testnet/contract/CCE5CBQEXEV6OPJ5ONVBY4AXNTT7AXCZBYFKGM5UYWB2V7F7RA5RDMAG). It is closed to new loans
 ([transaction](https://stellar.expert/explorer/testnet/tx/e5e3ab037aaa42fdac8d090dbe836c5094c960bdea3da0f2b8b2b3cd063ffd66)), nobody borrows there, and savings in it earn nothing. "Move my savings
 in" on the page takes a visitor's play money out of it and into the safe with one signature.
+
+Added for the demo page: Sunny, [CBWDXKECEWTXQI7VFEX3VKTEF5DL3XNR2OLID4DCAAPLS5GG6RMIDFJP](https://stellar.expert/explorer/testnet/contract/CBWDXKECEWTXQI7VFEX3VKTEF5DL3XNR2OLID4DCAAPLS5GG6RMIDFJP)
+([transaction](https://stellar.expert/explorer/testnet/tx/8c942e349193c42821b046d26c0f663245e44b480bd7cf13c6ce7ac77184526e)). It is honest, insured and pays the most. Its key is public on purpose: anybody may
+close it and open it again, and nothing else, because its boss is a [contract with tied hands](https://stellar.expert/explorer/testnet/contract/CBRIWY2R3KQGQUJPESDDXOZ7FDH5A6TUJMGI2NNDVAFYO7H4XFDZKGR7).

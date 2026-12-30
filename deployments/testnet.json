@@ -50,6 +50,12 @@
       "id": "CCE5CBQEXEV6OPJ5ONVBY4AXNTT7AXCZBYFKGM5UYWB2V7F7RA5RDMAG",
       "boss": "GD4C6YBI6H37V4DNO3GRL7T6Q5SWZQBPPSRVHE4O42XV46CRJQCU5VPW",
       "closed": "e5e3ab037aaa42fdac8d090dbe836c5094c960bdea3da0f2b8b2b3cd063ffd66"
+    },
+    "sunny": {
+      "id": "CBWDXKECEWTXQI7VFEX3VKTEF5DL3XNR2OLID4DCAAPLS5GG6RMIDFJP",
+      "boss": "CBRIWY2R3KQGQUJPESDDXOZ7FDH5A6TUJMGI2NNDVAFYO7H4XFDZKGR7",
+      "phrase": "OpenSafe: this key is public. Anybody may close Sunny, and anybody may open it again.",
+      "made": "8c942e349193c42821b046d26c0f663245e44b480bd7cf13c6ce7ac77184526e"
     }
   },
   "people": {
