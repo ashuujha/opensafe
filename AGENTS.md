@@ -1,7 +1,8 @@
 # For agents and for judges in a hurry
 
 Start the demo: `npm install && npm start`, then open http://localhost:8080. It needs Node 22.12 or later and nothing
-else. It talks to the contracts in `deployments/testnet.json` on Stellar's test network.
+else. The home page checks real savings on Stellar's main network. The experiment is at http://localhost:8080/safe.html, and
+talks to the contracts in `deployments/testnet.json` on the test network.
 
 Check the contracts: `npm test` builds them and runs all attacks. It needs Rust (`rust-toolchain.toml` picks the
 version) and Stellar CLI 30.0.1. The tests read the built chain code, so build before you test.
@@ -20,7 +21,8 @@ version) and Stellar CLI 30.0.1. The tests read the built chain code, so build b
 | `npm run testnet` | Deploys everything anew on testnet and plays the story, in about twelve minutes |
 
 Environment variables, all optional: `PORT` (demo page), `RPC_URL` (another RPC server), `WALKS`, `STEPS`, `FROM` and
-`POOLS` (longer tests). There are no secrets: every account is made fresh and thrown away.
+`POOLS` (longer tests). No secret is needed: every account is made fresh and thrown away. Only the alarm on
+GitHub has one, the token of the bot that posts in the Telegram channel.
 
 Look at one thing on chain without installing anything:
 

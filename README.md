@@ -18,6 +18,8 @@ somebody else controls it, when its price source or its coins change, when a cha
 only looks: no login, no key, nothing to sign, nothing kept. It does not see copies of Blend, such as BLNT or Precept, and
 no savings that a vault holds for you.
 
+[![The home page with its example: $2,000 in a pool that has closed, what it earns there, what it would earn in the open pool, and a button to Blend's own app](docs/home.jpg)](https://ashuujha.github.io/opensafe/)
+
 **2. The safe, an experiment, on testnet.** The usual answer to sleeping savings is a manager or a bot that decides for
 everybody. OpenSafe has neither. A stranger tells the safe: "that pool pays more." The safe does not believe a word of it.
 It asks the pool the same six questions itself, moves a little money, counts it, and pays the stranger a tenth of what the
@@ -51,8 +53,6 @@ and no bot ever holds a key to the money.
 minute, and should. Only one of the seven pools that Blend has opened passes the six questions, so there is one place to go. The safe is
 for the next time, when a pool closes and nobody is looking, and whether people want that we do not know: we have asked
 nobody yet. That is why the check comes first. It is useful with one pool or with fifty, and it risks nobody's money.
-
-![The saver's side of the demo: a slider shows what an amount would earn in a year, next to the live state of the safe](docs/saver.png)
 
 **Helpers who do watch.** Nobody would watch one account: even on $1,000, the helper's tenth is about $5 a year. In one
 shared safe, a visit costs the same for one saver as for a hundred, and one visit serves them all. Still, at the rates of
@@ -177,7 +177,7 @@ Optional environment variables: `PORT` for the page, `RPC_URL` for another Stell
   fail to show up, and then the page says so.
 - On the demo page you can move savings in from a closed pool, save, leave, and play the stranger. Changing the exit
   address works in the contract and in the tests, but has no button yet.
-- We have talked to no real savers yet.
+- We have talked to no real savers yet, and we know of no users.
 - The safe understands Blend pools only.
 
 **What you still have to trust**
@@ -223,9 +223,13 @@ at risk. The other half is what it costs him.
 2. An outside audit, before a single real dollar.
 3. Mainnet with the oracle of the first pool, real weeks, and helpers who are not us.
 
-## What is new
+## Who else does this
 
-Moving savings between lenders is not new. [DeFindex](https://docs.defindex.io) does it on Stellar today, audited and with
+**The check.** [Firebreak](https://github.com/Dakshhhhh-ops/firebreak) is a lock for the people who build and own Blend
+pools: it checks prices before a loan. DeFindex moves the money that people put into its vaults. As far as we found, neither
+takes your address and tells you that your own savings in Blend have stopped earning. That is all that our check does.
+
+**The safe.** Moving savings between lenders is not new. [DeFindex](https://docs.defindex.io) does it on Stellar today, audited and with
 about [$17 million](https://defillama.com/protocol/defindex) inside. Whoever wants a savings vault now should look there,
 not here. This is where the two differ:
 

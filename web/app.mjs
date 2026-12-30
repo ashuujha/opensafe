@@ -167,7 +167,7 @@ function show() {
   // As long as helpers come, there is nothing to say about them.
   $("helper").textContent = now.looked && quiet > QUIET ? `No helper has looked for ${span(quiet)}, so nobody would ring the bell now.` : "";
   const rate = now.saved ? "the last measured rate" : "today's rate";
-  $("all").textContent = money(now.worth * grown, 4);
+  $("all").textContent = money(now.worth * grown, 2);
   if (!mine.claim) {
     roll("Everybody's savings", now.worth * grown);
     earnings(rate);

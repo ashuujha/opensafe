@@ -574,6 +574,9 @@ button:disabled {
   margin-top: 0.8rem;
   min-height: 1.5em;
 }
+.helper:empty {
+  display: none;
+}
 .helper:not(:empty)::before {
   content: "";
   flex: none;
