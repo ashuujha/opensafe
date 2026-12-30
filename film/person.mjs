@@ -166,7 +166,7 @@ await wheelTo("#alerts", 20); mark("alerts"); await pause(1.2);
 await visit("telegram", "#telegram a", 1.6);
 
 // The experiment, for a few seconds.
-await wheelTo("footer", 700); await pause(0.4);
+await wheelTo("footer", 200); await pause(0.6);
 picture("footer");
 const there = () => page.waitForURL(/safe\.html/, { timeout: 6000 }).then(() => true, () => false);
 await press('footer a[href="safe.html"]');
