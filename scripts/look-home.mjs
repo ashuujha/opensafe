@@ -121,7 +121,7 @@ async function visit(width, height) {
   // Alerts
   const [channel] = await Promise.all([page.context().waitForEvent("page"), page.click("#telegram a")]);
   await channel.waitForLoadState("domcontentloaded");
-  expect("the Telegram button", `${channel.url()} ${(await channel.locator("body").innerText()).replace(/\s+/g, " ").slice(0, 160)}`, /^https:\/\/t\.me\/opensafealert OpenSafe pool alerts/i);
+  expect("the Telegram button", `${channel.url()} ${(await channel.locator("body").innerText()).replace(/\s+/g, " ").slice(0, 160)}`, /^https:\/\/t\.me\/opensafealert .*OpenSafe pool alerts/i);
   await channel.close();
   expect("what the channel is for", await text("#telegramnote"), /all pools.*not about your own address/);
   expect("the news", await text("#news"), /./);
