@@ -1,19 +1,22 @@
 # OpenSafe
 
-**Is your Blend money asleep? A live check of Blend's real pools, an alarm for when one closes, and an experiment on
-testnet: a savings safe that anyone may point, and nobody runs.**
+**Is your money asleep? A live check of your savings in Blend, alerts for when a pool closes, and an experiment on testnet:
+a savings safe that anyone may point, and nobody runs.**
 
-[Check the real pools](https://ashuujha.github.io/opensafe/check.html) · [Rob the safe](https://ashuujha.github.io/opensafe/) · [What happened on testnet](docs/TESTNET.md) · [How to run](#how-to-run) · [How it was attacked](docs/ATTACKS.md)
+[Check your savings](https://ashuujha.github.io/opensafe/) · [The experiment](https://ashuujha.github.io/opensafe/safe.html) · [What happened on testnet](docs/TESTNET.md) · [How to run](#how-to-run) · [How it was attacked](docs/ATTACKS.md)
 
 [![tests](https://github.com/ashuujha/opensafe/actions/workflows/ci.yml/badge.svg)](https://github.com/ashuujha/opensafe/actions/workflows/ci.yml)
 
 Savings in a lending pool need watching. Rates move, pools close, and most people never look again.
 
-**1. The check, for real money, today.** [One page](https://ashuujha.github.io/opensafe/check.html) reads Blend's eleven
-pools straight from Stellar's main network, asks each of them six questions, and shows what savers earn there right now.
-Give it your address, and it tells you whether your savings are asleep and what they would earn elsewhere. An
-[alarm](https://raw.githubusercontent.com/ashuujha/opensafe/watch/feed.xml) writes down when a pool closes, gets a new
-boss, new prices or a new coin, when a change waits at its door, or when it loses money. It only looks: no login, no key, nothing to sign, nothing kept.
+**1. The check, for real money, today.** [The home page](https://ashuujha.github.io/opensafe/) takes your Stellar address
+and tells you whether your savings sit in a pool that has closed, what they earn there, what they would earn elsewhere, and
+where to move them yourself. Below, it lists Blend's own eleven pools: the seven that have opened, the four that never
+did, and how each of them answers six safety questions, all read straight from Stellar's main network. About once an hour
+a program [writes down](https://raw.githubusercontent.com/ashuujha/opensafe/watch/feed.xml) when a pool closes, when
+somebody else controls it, when its price source or its coins change, when a change is planned, or when it loses money. It
+only looks: no login, no key, nothing to sign, nothing kept. It does not see copies of Blend, such as BLNT or Precept, and
+no savings that a vault holds for you.
 
 **2. The safe, an experiment, on testnet.** The usual answer to sleeping savings is a manager or a bot that decides for
 everybody. OpenSafe has neither. A stranger tells the safe: "that pool pays more." The safe does not believe a word of it.
@@ -25,9 +28,9 @@ There is no owner, no upgrade and no pause button.
 
 > The safe is on testnet only. Nobody outside the team has checked this code. Keep real money away from it.
 
-[![The demo page, "Steal this money": somebody drags the money out of the safe to a thief's stall, the contract says no, and a boxing glove sends the robot thief flying](docs/rob.gif)](https://ashuujha.github.io/opensafe/)
+[![The page of the experiment, "Steal this money": somebody drags the money out of the safe to a thief's stall, the contract says no, and a boxing glove sends the robot thief flying](docs/rob.gif)](https://ashuujha.github.io/opensafe/safe.html)
 
-**[Try to rob it yourself.](https://ashuujha.github.io/opensafe/)** Drag the money out of the safe and drop it on a
+**[Try to rob it yourself.](https://ashuujha.github.io/opensafe/safe.html)** Drag the money out of the safe and drop it on a
 stall. Each drop is a real call to the contract on testnet.
 
 ## Who it is for
@@ -45,7 +48,7 @@ stays at home, and the helper gets a tenth of the extra gain.) It takes one sign
 and no bot ever holds a key to the money.
 
 **Honestly: does anybody need the safe today?** Hardly. Somebody with $1,000 in the closed pool can move it himself in a
-minute, and should. Only one of Blend's eleven pools passes the six questions, so there is one place to go. The safe is
+minute, and should. Only one of the seven pools that Blend has opened passes the six questions, so there is one place to go. The safe is
 for the next time, when a pool closes and nobody is looking, and whether people want that we do not know: we have asked
 nobody yet. That is why the check comes first. It is useful with one pool or with fifty, and it risks nobody's money.
 
@@ -118,14 +121,15 @@ Every pool, call and refusal is in [docs/TESTNET.md](docs/TESTNET.md) with its t
 
 ## How to run
 
-**The demo page**, against the contracts that are live on testnet. You need Node 22.12 or later.
+**Both pages.** You need Node 22.12 or later.
 
 ```sh
 npm install && npm start      # http://localhost:8080
 ```
 
-There is nothing to configure. The page makes its own throwaway testnet account when you send a call. The check is at
-http://localhost:8080/check.html and reads the main network.
+There is nothing to configure. The home page is the check, and it reads the main network. The experiment is at
+http://localhost:8080/safe.html and talks to the contracts on testnet. It makes its own throwaway testnet account when you
+send a call.
 
 **A helper**, the stranger from the story, as a small program. Every two minutes it reads the meters, points the safe at the
 pool that pays most, and rings the bell when an answer goes wrong or a coin waits at the pool's door. It makes its own
@@ -163,7 +167,7 @@ Optional environment variables: `PORT` for the page, `RPC_URL` for another Stell
 | A helper that watches the live safe around the clock | It is our own. Nobody else has come for the pay yet |
 | Blend's own published chain code, not a mock-up | We deployed our own copy of it, because the story needs a thief's pool and a pool that closes |
 | Every refusal on the demo page | The price list is [set by hand](tests/price-list/src/lib.rs). On mainnet it would be the oracle of the first pool |
-| The check: every pool, rate and answer on [that page](https://ashuujha.github.io/opensafe/check.html) comes from Stellar's main network | The first eleven pools come from Firebreak's census of 27 December. The alarm adds every pool that Blend's factories make later. Older ones that the census missed are missing here too |
+| The check: every pool, rate and answer on [the home page](https://ashuujha.github.io/opensafe/) comes from Stellar's main network | The first eleven pools come from Firebreak's census of 27 December. The alarm adds every pool that Blend's factories make later. Older ones that the census missed are missing here too |
 | The six questions, asked about Blend's eleven real pools, [rebuilt in a test](tests/tests/six_questions.rs): only Fixed v2.1 passes | On testnet a week lasts one minute, and a pool may hold a quarter more after each one, not a tenth |
 
 **Not finished**
@@ -248,8 +252,9 @@ by itself and keeps asking, and pay that comes only out of the extra gain.
 | [contracts/tied-boss](contracts/tied-boss/src/lib.rs), [contracts/boss-maker](contracts/boss-maker/src/lib.rs) | A pool boss that can only open and close its pool, and the factory that makes them |
 | [tests](tests) | A small world with Blend's real code, and everything that thieves try in it |
 | [scripts/testnet.mjs](scripts/testnet.mjs) | Plays the story on testnet and writes it down |
-| [web](web) | Both pages. `blend.mjs` and `check.mjs` are the check, `app.mjs`, `chain.mjs` and `stage.mjs` the game. No framework, nothing to compile |
+| [web](web) | Both pages. `index.html`, `blend.mjs` and `check.mjs` are the check, `safe.html`, `app.mjs`, `chain.mjs` and `stage.mjs` the experiment. No framework, nothing to compile |
 | [scripts/watch.mjs](scripts/watch.mjs) | The alarm. It runs about once an hour and keeps what it read on the branch [watch](https://github.com/ashuujha/opensafe/tree/watch) |
+| [scripts/telegram.mjs](scripts/telegram.mjs) | Posts what changed in a public Telegram channel, never twice. Without a bot it stays quiet |
 | [vendor/blend](vendor) | Blend's published contracts, under their MIT licence |
 
 ## Credits

@@ -5,7 +5,8 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { FIRST, Ledger, POOLS, STATES, brief, earns, judge, nameOf, newPools, readPools, reserve } from "../web/blend.mjs";
 
-const PAGE = "https://ashuujha.github.io/opensafe/check.html";
+const PAGE = "https://ashuujha.github.io/opensafe/";
+export const BEGAN = "The watch began."; // the first line of the news, which is no news
 const LOSS = 0.001; // a share that lost more than a tenth of a percent since the last reading
 
 /** One reading, small enough to keep. */
@@ -37,26 +38,26 @@ export function changes(before, after) {
   for (const pool of after.pools) {
     const old = before.pools.find(({ id }) => id === pool.id);
     if (!old) {
-      news.push(`${pool.name} is new here. It is ${pool.state}.`);
+      news.push(`New pool: ${pool.name}. It is ${pool.state}.`);
       continue;
     }
     if (old.state !== pool.state) news.push(`${pool.name} was ${old.state}. Now it is ${pool.state}.`);
-    if (old.boss !== pool.boss) news.push(`${pool.name} has a new boss: ${brief(pool.boss)}.`);
-    if (pool.nextBoss && old.nextBoss !== pool.nextBoss) news.push(`${pool.name} is about to get a new boss: ${brief(pool.nextBoss)}.`);
+    if (old.boss !== pool.boss) news.push(`${pool.name}: somebody else controls the pool now (${brief(pool.boss)}).`);
+    if (pool.nextBoss && old.nextBoss !== pool.nextBoss) news.push(`${pool.name}: it is planned that somebody else will control the pool (${brief(pool.nextBoss)}).`);
     for (const { coin } of pool.waiting ?? []) {
-      if (!old.waiting?.some((one) => one.coin === coin)) news.push(`${pool.name}: a change for ${nameOf(coin)} waits at the door.`);
+      if (!old.waiting?.some((one) => one.coin === coin)) news.push(`${pool.name}: a change is planned for ${nameOf(coin)}.`);
     }
-    if (old.prices !== pool.prices) news.push(`${pool.name} uses another price list: ${brief(pool.prices)}.`);
+    if (old.prices !== pool.prices) news.push(`${pool.name} uses another price source now (${brief(pool.prices)}).`);
     for (const { coin, name, worth } of pool.coins) {
       const was = old.coins.find((one) => one.coin === coin);
-      if (!was) news.push(`${pool.name} takes a new coin: ${name}.`);
+      if (!was) news.push(`${pool.name} accepts a new coin: ${name}.`);
       else if (worth < was.worth * (1 - LOSS)) {
-        news.push(`${pool.name} lost money: savings in ${name} are worth ${((1 - worth / was.worth) * 100).toFixed(1)}% less than an hour ago.`);
+        news.push(`${pool.name} lost money. Savings in ${name} are worth ${((1 - worth / was.worth) * 100).toFixed(1)}% less than at the last check.`);
       }
     }
     const [had, has] = [old, pool].map(({ answers }) => answers.filter(Boolean).length);
-    if (had === 6 && has < 6) news.push(`${pool.name} no longer passes all six questions.`);
-    if (had < 6 && has === 6) news.push(`${pool.name} passes all six questions now.`);
+    if (had === 6 && has < 6) news.push(`${pool.name} no longer passes all six safety questions.`);
+    if (had < 6 && has === 6) news.push(`${pool.name} passes all six safety questions now.`);
   }
   return news;
 }
@@ -64,9 +65,9 @@ export function changes(before, after) {
 const safe = (text) => text.replace(/[&<>"]/g, (sign) => `&#${sign.charCodeAt(0)};`);
 export const feed = (news) => `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
-<title>Blend's real pools: what changed</title>
+<title>Blend's own pools: what changed</title>
 <link>${PAGE}</link>
-<description>Read from Stellar's main network about once an hour, by OpenSafe's alarm.</description>
+<description>Read from Stellar's ledger about once an hour. We are not part of Blend, and this is no financial advice.</description>
 ${news
   .map(({ time, text }, i) => `<item><title>${safe(text)}</title><link>${PAGE}</link><guid isPermaLink="false">${time}-${news.length - i}</guid><pubDate>${new Date(time).toUTCString()}</pubDate></item>`)
   .join("\n")}
@@ -87,7 +88,7 @@ async function main(folder) {
   const time = new Date().toISOString();
   const now = { ...reading(pools, titles, ledger.number, time), searched: until, more };
   const good = now.pools.filter(({ answers }) => answers.every(Boolean)).length;
-  const texts = before ? changes(before, now) : [`The watch began. ${good} of ${now.pools.length} pools pass all six questions.`];
+  const texts = before ? changes(before, now) : [`${BEGAN} ${good} of ${now.pools.length} pools pass all six safety questions.`];
   const news = [...texts.map((text) => ({ time, text })), ...kept("news.json", [])].slice(0, 200);
   const history = existsSync(at("history.csv")) ? readFileSync(at("history.csv"), "utf8") : "time,ledger,pool,state,coin,inside,used,earns\n";
   const rows = now.pools.flatMap(({ name, state, coins }) =>

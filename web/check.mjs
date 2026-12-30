@@ -5,6 +5,7 @@ import {
   DOLLAR,
   FIRST,
   Ledger,
+  NEVER,
   POOLS,
   STATES,
   brief,
@@ -15,16 +16,19 @@ import {
   readPools,
   readSavings,
   reserve,
+  seen,
 } from "./blend.mjs";
 
 const QUESTIONS = [
-  "Who made it?",
-  "Whose prices does it use?",
-  "Which coins does it lend against?",
-  "Are its rules strict?",
-  "Can anybody change its rules?",
+  "Who made the pool?",
+  "Which price source does it use?",
+  "Which coins does it accept?",
+  "Are its lending rules strict?",
+  "Can somebody change its rules?",
   "Is it open and insured?",
 ];
+const BLEND = "https://mainnet.blend.capital"; // from Blend's own FAQ: docs.blend.capital/users/general-faq
+const TELEGRAM = ""; // the channel's link. It stays empty until a real test message has arrived there
 const ALARM = "https://raw.githubusercontent.com/ashuujha/opensafe/watch/";
 
 // What the ledger of a pool cannot tell.
@@ -48,11 +52,19 @@ const number = (amount, digits) =>
   amount.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
 const money = (amount) => `$${number(amount, amount > 0 && amount < 1000 ? 2 : 0)}`;
 const large = (amount) => (amount >= 1e6 ? `$${number(amount / 1e6, 1)} million` : money(amount));
-const percent = (part) => {
-  if (part >= 0.0005) return `${number(part * 100, 1)}%`;
-  return part > 0 ? `${(part * 100).toFixed(5).replace(/0+$/, "")}%` : "nothing";
-};
-const amountOf = (amount, coin) => `${number(amount, amount < 1000 ? 2 : 0)} ${nameOf(coin)}`;
+const TINY = 0.0001; // the smallest rate that two decimals can show: 0.01%
+/** Two decimals, so that everybody can check the dollars: the rate times the amount. */
+const percent = (rate) => (rate > 0 && seen(rate) < TINY ? "less than 0.01%" : `${number(seen(rate) * 100, 2)}%`);
+const cents = (amount) => Math.round(amount * 100) / 100;
+const amountOf = (amount, coin) => `${amount < 0.01 ? "less than 0.01" : number(amount, 2)} ${nameOf(coin)}`;
+/** What an amount earns in a year at the rate that is shown. */
+function yearly(rate, amount, coin) {
+  const small = rate > 0 && seen(rate) < TINY;
+  const earned = cents(amount) * (small ? TINY : seen(rate));
+  const less = rate > 0 && (small || earned < 0.005);
+  const sum = number(less ? Math.max(earned, 0.01) : earned, 2);
+  return `${less ? "less than " : ""}${coin === DOLLAR ? `$${sum}` : `${sum} ${nameOf(coin)}`}`;
+}
 
 const ledger = new Ledger();
 let world; // { pools: [{ id, title, answers, ... }], first }
@@ -80,15 +92,16 @@ async function readAll() {
 
 const passes = (pool) => pool.answers.every(([ok]) => ok);
 const dollarsIn = (pool) => pool.coins.find(({ coin }) => coin === DOLLAR);
+const opened = (pool) => pool.config.status !== NEVER;
 const losses = (pool) => pool.coins.map(reserve).filter(({ worth, inside, coin }) => worth < 0.999 && (inside > 1 || worth === 0) && COINS[coin]);
 
 function card(pool, open = false) {
   const dollars = dollarsIn(pool);
   const { status } = pool.config;
-  const facts = !dollars
-    ? "no USDC"
-    : status === 6
-      ? "empty"
+  const facts = !opened(pool)
+    ? "" // its badge says it
+    : !dollars
+      ? "No USDC"
       : `${large(reserve(dollars).inside)} in USDC, earning ${percent(earns(dollars, pool))} a year`;
   const lost = losses(pool);
   const lamps = make("span", { className: "lamps" });
@@ -112,7 +125,7 @@ function card(pool, open = false) {
   const more = make("div", { className: "more" }, list);
   for (const { coin, worth } of lost) {
     const name = nameOf(coin);
-    const left = worth ? `A share that began as 1.00 ${name} is worth ${worth.toFixed(2)} ${name} now.` : `Shares of ${name} are worth nothing now.`;
+    const left = worth ? `1.00 ${name} from the first day is worth ${worth.toFixed(2)} ${name} now.` : `Savings in ${name} are worth nothing here now.`;
     more.append(make("p", { className: "loss", text: left }));
   }
   if (AFTERWARDS[pool.id]) more.append(make("p", { className: "small" }, ...AFTERWARDS[pool.id]()));
@@ -126,11 +139,18 @@ function card(pool, open = false) {
 function showPools() {
   const order = (pool) => [passes(pool) ? 0 : 1, Math.floor(pool.config.status / 2), -(dollarsIn(pool) ? reserve(dollarsIn(pool)).inside : 0)];
   const compare = (a, b) => order(a).reduce((sum, value, i) => sum || value - order(b)[i], 0);
-  $("list").replaceChildren(...[...world.pools].sort(compare).map((pool) => card(pool)));
-  const good = world.pools.filter(passes).length;
+  const sorted = [...world.pools].sort(compare);
+  const [open, never] = [sorted.filter(opened), sorted.filter((pool) => !opened(pool))];
+  $("list").replaceChildren(...open.map((pool) => card(pool)));
+  $("neverlist").replaceChildren(...never.map((pool) => card(pool)));
+  const good = open.filter(passes).length;
+  const pools = (count) => `${count} pool${count === 1 ? "" : "s"}`;
+  $("count").textContent = `${pools(open.length)} ha${open.length === 1 ? "s" : "ve"} opened, ${good} pass${good === 1 ? "es" : ""} today`;
+  $("nevercount").textContent = `${pools(never.length)} never opened`;
+  $("never").hidden = !never.length;
   $("read").textContent =
-    `${good} of ${world.pools.length} pass all six questions. Read from ledger ${number(ledger.number, 0)} ` +
-    `at ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}. Tap a pool to see why.`;
+    `Blend's own pools on Stellar. "Passes" means that all six answers are good. Read at ` +
+    `${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} from ledger ${number(ledger.number, 0)}. Tap a pool to see why.`;
 }
 
 // ------------------------------------------------------------------------------------- your own money
@@ -145,42 +165,62 @@ function betterFor(coin) {
 
 function slip(title, sum, lines, bad) {
   const paragraphs = lines.filter(Boolean).map((text) => make("p", { text }));
-  return make("div", { className: `slipcard${bad ? " bad" : ""}` }, make("h3", { text: title }), make("p", { className: "sum", text: sum }), ...paragraphs);
+  return make("div", { className: `slipcard${bad ? " bad" : ""}` }, make("h3", { text: title }), sum && make("p", { className: "sum", text: sum }), ...paragraphs);
+}
+
+/** The way to Blend's own app, and what to look out for there. */
+function nextStep(best) {
+  const button = make("a", { className: "button", href: BLEND, target: "_blank", rel: "noopener noreferrer", text: "Open Blend's app" });
+  return [
+    make("p", {}, `To move them, withdraw here and supply in ${best.pool.title}. You do that yourself, in Blend's own app.`),
+    make("p", { className: "go" }, button),
+    make("p", { className: "small", text: `Check the address bar before you connect a wallet. It must say ${new URL(BLEND).host}. OpenSafe never asks for a wallet or a key.` }),
+  ];
 }
 
 function aboutSavings({ pool, entry, amount, borrows }) {
   const { coin } = entry;
   const rate = earns(entry, pool);
   const best = betterFor(coin);
+  const other = best && best.pool !== pool;
+  const better = other && seen(best.rate) - seen(rate) >= 0.005; // half a percent a year is worth a thought
   const closed = pool.config.status > 1;
-  const dollars = coin === DOLLAR;
-  const say = (value) => (dollars ? `$${number(value, 2)}` : amountOf(value, coin));
-  const more = best && best.pool !== pool ? (best.rate - rate) * amount : 0;
-  const asleep = closed && more > 0.005 * amount;
+  const asleep = closed && better;
   const { worth } = reserve(entry);
-  const title = asleep ? "Your money is asleep" : closed ? "This pool is not open" : "Your money is awake";
-  const here = amountOf(amount, coin);
-  return slip(
-    title,
-    `${here} in ${pool.title}`,
-    [
-      `The pool is ${STATES[pool.config.status]}. At today's rate this earns ${rate * amount < 0.005 ? "less than a cent" : say(rate * amount)} a year (${percent(rate)}).`,
-      worth < 0.999 && `This pool lost money once: a share that began as 1.00 ${nameOf(coin)} is worth ${worth.toFixed(2)} now.`,
-      more > 0.005 * amount && `In ${best.pool.title}, which passes all six questions, the same coins earn ${percent(best.rate)} today. That is ${say(more)} more in a year, if the rate stays.`,
-      asleep && !borrows && "To move them, you withdraw here and supply there, in Blend's own app. We take no part in that and earn nothing from it.",
-      borrows && "You have also borrowed in this pool. That comes first: without savings behind it, a loan can be sold off.",
-    ],
-    asleep,
-  );
+  const title = asleep
+    ? "Your money is asleep"
+    : closed
+      ? `This pool is ${STATES[pool.config.status]}`
+      : seen(rate) >= 0.005
+        ? "Your money is awake"
+        : "This pool is open, but pays almost nothing";
+  const lines = [
+    `This pool is ${STATES[pool.config.status]}. Your savings earn ${percent(rate)} a year today. That is ${yearly(rate, amount, coin)} in a year.`,
+    worth < 0.999 && `This pool lost money once. 1.00 ${nameOf(coin)} from the first day is worth ${worth.toFixed(2)} now.`,
+    better && `In ${best.pool.title} the same coins earn ${percent(best.rate)} today. That is ${yearly(best.rate, amount, coin)} in a year, if the rate stays. ${best.pool.title} passes all six safety questions.`,
+    closed && !better && `We found no pool that passes our questions and pays clearly more for ${nameOf(coin)} today.`,
+    borrows && "You also borrowed in this pool. Look at that first. If you take out the savings behind a loan, the loan can be sold off.",
+  ];
+  const box = slip(title, `${amountOf(amount, coin)} in ${pool.title}`, lines, asleep);
+  if (asleep) box.append(...nextStep(best));
+  return box;
 }
 
-const say = (...cards) => $("answer").replaceChildren(...cards);
-const note = (title, text, bad) => say(slip(title, text, [], bad));
+/** Shows a result, and asks whether it helped. */
+function say(...cards) {
+  $("answer").replaceChildren(...cards);
+  $("helped").hidden = false;
+}
+/** Shows a word that is no result. */
+function note(title, lines, bad) {
+  $("answer").replaceChildren(slip(title, "", [lines].flat(), bad));
+  $("helped").hidden = true;
+}
 
 async function lookAt(text) {
   if (/^S[A-Z2-7]{55}$/.test(text)) {
     $("address").value = "";
-    return note("Stop: that is a secret key", "Whoever has it has your money. We did not send it anywhere. Never paste it into a web page.", true);
+    return note("Stop: that is a secret key", "Whoever has it can take your money. We did not send it anywhere, and we removed it from the box. Never paste it into a web page.", true);
   }
   const person = StrKey.isValidEd25519PublicKey(text);
   if (!person && !StrKey.isValidContract(text)) {
@@ -191,7 +231,8 @@ async function lookAt(text) {
   const known = world.pools.find(({ id }) => id === text);
   if (known) return showPool(known);
   const savings = await readSavings(ledger, text, world.pools);
-  if (savings.length) return say(...savings.sort((a, b) => b.amount - a.amount).map(aboutSavings));
+  const worthy = savings.filter(({ amount }) => amount >= 0.01); // leave out the crumbs, if there is more
+  if (savings.length) return say(...(worthy.length ? worthy : savings).sort((a, b) => b.amount - a.amount).map(aboutSavings));
   if (!person) {
     const [pool] = await readPools(ledger, [text]);
     if (!pool.unreadable && (await madeByBlend(ledger, text))) {
@@ -199,14 +240,19 @@ async function lookAt(text) {
       return showPool(pool);
     }
   }
-  note("Nothing in Blend here", `${brief(text)} has no savings in these ${world.pools.length} pools.`);
+  say(
+    slip("No savings found", `${brief(text)} has nothing in Blend's own pools`, [
+      `We looked at Blend's own pools only, all ${world.pools.length} that we know.`,
+      "Savings in copies of Blend, such as BLNT or Precept, do not show here. Savings that a vault or an app holds for you, such as DeFindex, do not show either.",
+    ]),
+  );
 }
 
 function showPool(pool) {
   const good = pool.answers.filter(([ok]) => ok).length;
   const list = make("div", { id: "one" }, card(pool, true));
   list.className = "slipcard";
-  say(slip(passes(pool) ? "It passes" : "It does not pass", `${pool.title}: ${good} of 6`, []), list);
+  say(slip(passes(pool) ? "This pool passes" : "This pool does not pass", `${pool.title}: ${good} of 6 answers are good`, []), list);
 }
 
 async function during(button, job) {
@@ -230,14 +276,14 @@ $("example").addEventListener("click", () =>
     world ??= await readAll();
     const entry = dollarsIn(world.first);
     const shown = aboutSavings({ pool: world.first, entry, amount: 2000, borrows: false });
-    shown.prepend(make("p", { className: "small", text: "An example with today's real rates. This money is made up." }));
+    shown.prepend(make("p", { className: "small", text: "This is an example. The $2,000 are made up. The pools and the rates are real." }));
     say(shown);
   }),
 );
-$("copy").addEventListener("click", async () => {
-  await navigator.clipboard.writeText(document.querySelector("link[rel=alternate]").href);
-  $("copy").textContent = "Copied";
-});
+if (TELEGRAM) {
+  $("telegram").querySelector("a").href = TELEGRAM;
+  $("telegram").hidden = $("telegramnote").hidden = false;
+}
 
 // -------------------------------------------------------------------------------------------- the start
 
@@ -254,10 +300,12 @@ readAll()
 fetch(`${ALARM}news.json`)
   .then((answer) => (answer.ok ? answer.json() : []))
   .then((news) => {
-    const lines = news.slice(0, 6).map(({ time, text }) => {
-      const when = new Date(time).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
-      return make("li", {}, make("time", { dateTime: time, text: when }), text);
-    });
+    const date = (time, how) => new Date(time).toLocaleString([], how);
+    const changes = news.filter(({ text }) => !text.startsWith("The watch began."));
+    const lines = changes.slice(0, 6).map(({ time, text }) =>
+      make("li", {}, make("time", { dateTime: time, text: date(time, { dateStyle: "medium", timeStyle: "short" }) }), text),
+    );
+    if (!lines.length && news.length) lines.push(make("li", { text: `Nothing since ${date(news.at(-1).time, { dateStyle: "long" })}, when we began to look.` }));
     $("news").replaceChildren(...lines);
   })
   .catch(() => {});

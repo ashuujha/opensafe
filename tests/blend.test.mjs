@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { Contract, nativeToScVal, xdr } from "@stellar/stellar-sdk";
-import { DOLLAR, FIRST, Ledger, MAKERS, POOLS, STATES, earns, judge, newPools, readPools, readSavings, reserve } from "../web/blend.mjs";
+import { DOLLAR, FIRST, Ledger, MAKERS, NEVER, POOLS, STATES, earns, judge, newPools, readPools, readSavings, reserve, seen } from "../web/blend.mjs";
 import { changes, feed, reading } from "../scripts/watch.mjs";
 
 const kept = JSON.parse(readFileSync(new URL("real_ledger.json", import.meta.url)));
@@ -41,6 +41,24 @@ test("of the eleven real pools only Fixed v2.1 passes all six questions", async 
   assert.deepEqual(passed, ["Fixed v2.1"]);
 });
 
+test("seven pools have opened, and four never did", async () => {
+  const { pools } = await world();
+  const never = pools.filter(({ config }) => config.status === NEVER).map(({ id }) => POOLS[id]);
+  assert.deepEqual(never.sort(), ["Etherfuse (CADR…TQVY)", "Etherfuse (CALR…JRVI)", "Orbit (CB4O…O2ED)", "YieldBlox (CBNR…MDK3)"]);
+});
+
+test("a rate is shown with two decimals", () => {
+  assert.equal(seen(0.047572), 0.0476);
+  assert.equal(seen(0.0000066), 0);
+});
+
+test("the news and the answers use plain words", async () => {
+  const { pools, first } = await world();
+  const texts = pools.flatMap((pool) => [...judge(pool, true, first), ...judge(pool, false, first)].map(([, text]) => text));
+  const all = [...texts, ...(await twice((pool) => Object.assign(pool, { boss: SOMEBODY, nextBoss: DOLLAR, waiting: [{ coin: DOLLAR, from: 1 }] })))];
+  assert.doesNotMatch(all.join(" "), /boss|price list|door|wake/i);
+});
+
 test("the closed pool fails for one reason only: it is closed", async () => {
   const { pool, first } = await world();
   assert.equal(goodOf(pool(CLOSED), first), "yyyyyn");
@@ -57,11 +75,11 @@ test("a pool that no factory of Blend knows is called a copy", async () => {
 test("a boss with a key, a strange price list and looser rules are all noticed", async () => {
   const { pools, first } = await world();
   const said = Object.fromEntries(pools.map((pool) => [POOLS[pool.id], judge(pool, true, first)]));
-  assert.match(said.Etherfuse[4][1], /One single key/);
-  assert.match(said.Orbit[4][1], /3 keys can, when 2 of them sign/);
-  assert.match(said.YieldBlox[1][1], /price list of its own/);
+  assert.match(said.Etherfuse[4][1], /One single key controls the pool/);
+  assert.match(said.Orbit[4][1], /3 keys control the pool, and 2 of them must sign/);
+  assert.match(said.YieldBlox[1][1], /Its own price source/);
   assert.match(said.YieldBlox[2][1], /AQUA/);
-  assert.match(said.Orbit[3][1], /Looser for/);
+  assert.match(said.Orbit[3][1], /Less strict for/);
 });
 
 test("the rate is the one that shares really earned", async () => {
@@ -141,7 +159,7 @@ test("a change that waits at the door is seen, and one that ran out is not", asy
   const { pool, first } = await world({ extra: atTheDoor(OPEN, AQUA, kept.ledger + 1) });
   const [ok, why] = judge(pool(OPEN), true, first)[4];
   assert.equal(ok, false);
-  assert.match(why, /A change waits at the door: AQUA, from 3 January/);
+  assert.match(why, /A change is planned: AQUA, from 3 January/);
   const old = await world({ extra: atTheDoor(OPEN, AQUA, kept.ledger - 1) });
   assert.equal(goodOf(old.pool(OPEN), old.first), "yyyyyy");
 });
@@ -149,7 +167,7 @@ test("a change that waits at the door is seen, and one that ran out is not", asy
 test("a new boss at the door is seen", async () => {
   const extra = entry(OPEN, xdr.ScVal.scvSymbol("PropAdmin"), nativeToScVal(SOMEBODY, { type: "address" }), { how: "temporary" });
   const { pool, first } = await world({ extra });
-  assert.match(judge(pool(OPEN), true, first)[4][1], /A new boss waits at the door \(CA7Q…UWDA\)/);
+  assert.match(judge(pool(OPEN), true, first)[4][1], /planned that somebody else will control the pool \(CA7Q…UWDA\)/);
   // Fixed v2.1 has its own boss standing there, since the day he came in.
   const same = entry(OPEN, xdr.ScVal.scvSymbol("PropAdmin"), nativeToScVal(pool(OPEN).boss, { type: "address" }), { how: "temporary" });
   const calm = await world({ extra: same });
@@ -203,18 +221,18 @@ test("the alarm stays quiet when nothing happens, and when savings only grow", a
 
 test("the alarm rings when a pool closes", async () => {
   const news = await twice((pool) => (pool.config.status = 3));
-  assert.deepEqual(news, ["Fixed v2.1 was open. Now it is closed to new loans.", "Fixed v2.1 no longer passes all six questions."]);
+  assert.deepEqual(news, ["Fixed v2.1 was open. Now it is closed to new loans.", "Fixed v2.1 no longer passes all six safety questions."]);
 });
 
 test("the alarm rings for a new boss, new prices, a new coin and a loss", async () => {
   const boss = await twice((pool) => Object.assign(pool, { boss: SOMEBODY, bossCode: "00" }));
-  assert.match(boss.join(" "), /has a new boss: CA7Q…UWDA/);
-  assert.match((await twice((pool) => (pool.config.oracle = SOMEBODY))).join(" "), /uses another price list/);
-  assert.match((await twice((pool) => (pool.nextBoss = SOMEBODY))).join(" "), /is about to get a new boss: CA7Q…UWDA/);
-  assert.match((await twice((pool) => pool.waiting.push({ coin: DOLLAR, from: 1 }))).join(" "), /a change for USDC waits at the door/);
-  assert.match((await twice((pool) => pool.coins.push({ ...pool.coins[0], coin: SOMEBODY }))).join(" "), /takes a new coin: CA7Q…UWDA/);
+  assert.match(boss.join(" "), /somebody else controls the pool now \(CA7Q…UWDA\)/);
+  assert.match((await twice((pool) => (pool.config.oracle = SOMEBODY))).join(" "), /uses another price source now/);
+  assert.match((await twice((pool) => (pool.nextBoss = SOMEBODY))).join(" "), /planned that somebody else will control the pool \(CA7Q…UWDA\)/);
+  assert.match((await twice((pool) => pool.waiting.push({ coin: DOLLAR, from: 1 }))).join(" "), /a change is planned for USDC/);
+  assert.match((await twice((pool) => pool.coins.push({ ...pool.coins[0], coin: SOMEBODY }))).join(" "), /accepts a new coin: CA7Q…UWDA/);
   const loss = await twice((pool) => (dollars(pool).data.b_rate = (dollars(pool).data.b_rate * 9n) / 10n));
-  assert.deepEqual(loss, ["Fixed v2.1 lost money: savings in USDC are worth 10.0% less than an hour ago."]);
+  assert.deepEqual(loss, ["Fixed v2.1 lost money. Savings in USDC are worth 10.0% less than at the last check."]);
 });
 
 test("the feed is well formed, whatever a pool calls itself", () => {

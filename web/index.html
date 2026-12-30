@@ -3,321 +3,115 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#ff5a36" />
-    <title>OpenSafe: steal this money</title>
+    <meta name="theme-color" content="#a8dcf0" />
+    <title>Is your money asleep? Check your Blend savings</title>
     <meta
       name="description"
-      content="One savings safe for many people on Stellar. Anyone can point it at a better rate, and only the safe touches the money."
+      content="Your Blend pool may have closed, and your savings may earn almost nothing. Check it with your Stellar address. No login, no wallet, no key."
     />
+    <link rel="canonical" href="https://ashuujha.github.io/opensafe/" />
     <link rel="icon" href="logo.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title="When a Blend pool changes" href="https://raw.githubusercontent.com/ashuujha/opensafe/watch/feed.xml" />
     <link rel="preload" href="vendor/londrina-900.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="check.css" />
     <script src="vendor/stellar-sdk.min.js" defer></script>
     <script type="importmap">
       { "imports": { "@stellar/stellar-sdk": "./vendor/stellar-sdk.mjs" } }
     </script>
-    <script type="module" src="app.mjs"></script>
+    <script type="module" src="check.mjs"></script>
   </head>
-  <body>
-    <div id="fx" aria-hidden="true"></div>
+  <body class="check">
     <header class="top">
-      <a class="name" href="#top">OpenSafe</a>
+      <a class="name" href="./">OpenSafe</a>
       <nav>
-        <a href="check.html">Real pools</a>
-        <a href="#saver">Save</a>
-        <a href="#how">How it works</a>
-        <a href="https://github.com/ashuujha/opensafe">Code</a>
+        <a href="#pools">Pools</a>
+        <a href="#alerts">Alerts</a>
       </nav>
     </header>
 
-    <main id="top">
-      <section class="game" id="stranger">
-        <div class="head">
-        <h1 id="title" aria-label="Steal this money">Steal this money</h1>
-        <p class="pitch">
-          This safe holds everybody's savings on Stellar. No owner, no key. Pick a stall and try to get the money
-          there: the real contract answers, and only the safe ever touches the money.
+    <main>
+      <section class="ask">
+        <h1>Is your money asleep?</h1>
+        <p class="pitch">Your pool may have closed, and your savings may earn almost nothing.</p>
+        <form id="form">
+          <label for="address">Your Stellar address</label>
+          <div class="line">
+            <input id="address" name="address" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="G… or C…" />
+            <button class="big" id="look">Check</button>
+          </div>
+          <button type="button" class="less" id="example">Show me an example with $2,000</button>
+          <p class="small">For savings in Blend on Stellar. We only look. No login, no wallet, no key.</p>
+        </form>
+        <div id="answer" aria-live="polite"></div>
+        <p id="helped" class="helped" hidden>
+          <b>Did this help you?</b>
+          <a
+            href="https://github.com/ashuujha/opensafe/issues/new?title=Did%20the%20check%20help%3F&amp;body=THIS%20IS%20PUBLIC.%20Do%20not%20post%20your%20address%20or%20any%20key.%0A%0A1.%20What%20did%20you%20want%20to%20know%3F%0A%0A2.%20Did%20the%20page%20tell%20you%3F%0A%0A3.%20What%20was%20wrong%20or%20missing%3F%0A"
+            target="_blank"
+            rel="noopener"
+            >Tell us on GitHub</a
+          >. It is public. Do not post your address or any key.
         </p>
-        </div>
-
-        <div class="arena">
-          <div class="show">
-            <svg
-              id="stage"
-              viewBox="0 -62 760 482"
-              role="img"
-              aria-label="An open safe in the middle, the chosen pool as a stall on the left, and a masked robot on the right. They act out what the contract answers."
-            >
-              <defs>
-                <g id="bill">
-                  <path fill="#1a1110" d="M-38 -20L36 -24 40 20 -35 24Z" />
-                  <path fill="#a8dcf0" d="M-33 -15L31 -19 34 15 -30 19Z" />
-                  <circle r="10" fill="#1a1110" />
-                </g>
-              </defs>
-              <g id="s-all">
-                <path fill="#ea4522" d="M-40 -100H800V318L-40 338Z" />
-                <path id="s-beam" fill="#ff7c5c" d="M394 122L640 40 700 322 396 312Z" />
-                <path fill="#1a1110" d="M-40 338L800 316V460H-40Z" />
-
-                <circle cx="462" cy="24" r="35" fill="#1a1110" />
-                <circle cx="462" cy="24" r="27" fill="#fff" />
-                <g stroke="#1a1110" stroke-width="5" stroke-linecap="round">
-                  <path id="s-long" d="M462 24V4" />
-                  <path id="s-short" d="M462 24L474 30" />
-                </g>
-
-                <g id="s-stall">
-                  <path fill="#1a1110" d="M14 150L152 142 156 340 16 344Z" />
-                  <path id="s-window" fill="#a8dcf0" d="M30 176L138 171 140 272 32 276Z" />
-                  <g id="s-ware"></g>
-                  <use id="s-stock" href="#bill" transform="translate(86 256) scale(.7)" />
-                  <path fill="#fff" d="M22 276L148 271 149 286 23 291Z" />
-                  <path fill="#fff" d="M-2 116L168 106 172 150 0 158Z" />
-                  <text id="s-name" x="85" y="142" class="cut" font-size="32" transform="rotate(-3.5 85 142)"></text>
-                  <g id="s-bell">
-                    <path fill="#fff" d="M74 100c0-20 6-30 14-30s14 10 14 30l6 7H68z" />
-                    <circle cx="88" cy="106" r="5" fill="#fff" />
-                  </g>
-                </g>
-
-                <g id="s-door"><path fill="#3a2623" d="M214 108L172 84 168 372 212 346Z" /><ellipse cx="190" cy="222" rx="9" ry="27" fill="#fff" /><path stroke="#1a1110" stroke-width="4" d="M190 198V246M183 222H197" /></g>
-                <path fill="#1a1110" d="M212 100L416 88 422 342 210 348ZM228 346H262V362H226ZM372 342H406L408 358H374Z" />
-                <path fill="#fff" d="M236 134L394 126 398 312 234 318Z" />
-                <path fill="#a8dcf0" d="M236 134L394 126 395 172 236 178Z" />
-                <path fill="#1a1110" d="M235 244L397 238 397 246 235 252Z" />
-                <g id="s-pile">
-                  <use href="#bill" transform="translate(280 292) scale(.8)" />
-                  <use href="#bill" transform="translate(282 278) scale(.8) rotate(3)" />
-                  <use href="#bill" transform="translate(350 288) scale(.8) rotate(-2)" />
-                </g>
-                <g id="s-sign">
-                  <path stroke="#1a1110" stroke-width="3" d="M292 84L300 98M352 80L346 94" />
-                  <path fill="#fff" d="M262 34L372 26 376 74 264 81Z" />
-                  <text id="s-signtext" x="319" y="66" class="cut" font-size="38" transform="rotate(-4 319 66)">OPEN</text>
-                </g>
-                <g id="s-lamps"></g>
-
-                <g id="s-robot">
-                  <path id="s-leg1" fill="#1a1110" d="M536 268H564L560 350H530ZM518 346L562 344V360H512Z" />
-                  <path id="s-leg2" fill="#1a1110" d="M592 266H620L632 346H602ZM598 342L642 340 648 356H598Z" />
-                  <g id="s-arm">
-                    <path fill="none" stroke="#1a1110" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" d="M526 192L488 224 456 208" />
-                    <circle cx="452" cy="206" r="13" fill="#a8dcf0" />
-                  </g>
-                  <path fill="#fff" d="M520 170L634 164 640 278 514 282Z" />
-                  <path fill="#1a1110" d="M519 188L635 182 636 200 518 206ZM517 224L637 218 638 236 516 242ZM515 260L639 254 640 270 514 276Z" />
-                  <g id="s-head">
-                    <g id="s-antenna"><path stroke="#1a1110" stroke-width="6" d="M572 88L568 60" /><circle cx="567" cy="54" r="9" fill="#1a1110" /></g>
-                    <path fill="#a8dcf0" d="M524 92L622 85 628 160 520 164Z" />
-                    <path fill="#1a1110" d="M512 106L634 98 636 132 514 138Z" />
-                    <g id="s-eyes">
-                      <circle cx="550" cy="119" r="12" fill="#fff" />
-                      <circle cx="598" cy="116" r="12" fill="#fff" />
-                      <g id="s-pupils" fill="#1a1110"><circle cx="550" cy="119" r="5.5" /><circle cx="598" cy="116" r="5.5" /></g>
-                    </g>
-                    <path id="s-mouth" fill="none" stroke="#1a1110" stroke-width="5" stroke-linecap="round" d="M556 149Q576 156 594 146" />
-                    <g id="s-stars" opacity="0"><path fill="#fff" d="M0 -16L5 -5 16 0 5 5 0 16-5 5-16 0-5-5Z" /><path fill="#fff" d="M0 -16L5 -5 16 0 5 5 0 16-5 5-16 0-5-5Z" /><path fill="#fff" d="M0 -16L5 -5 16 0 5 5 0 16-5 5-16 0-5-5Z" /></g>
-                  </g>
-                  <path fill="none" stroke="#1a1110" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" d="M632 190L668 214 678 232" />
-                  <path id="s-sack" fill="#fff" d="M654 246C632 276 624 334 664 346 716 354 750 340 744 298 741 272 722 254 708 244Z" />
-                  <path fill="#1a1110" d="M650 236L712 232 716 250 652 254Z" />
-                  <circle cx="680" cy="238" r="12" fill="#a8dcf0" />
-                  <text x="688" y="318" class="cut" font-size="46">$</text>
-                </g>
-
-                <g id="s-glove">
-                  <path id="s-spring" fill="none" stroke="#1a1110" stroke-width="7" stroke-linejoin="round" />
-                  <g id="s-fist">
-                    <path fill="#fff" stroke="#1a1110" stroke-width="6" d="M0 -26L18 -30 20 28 0 26Z" />
-                    <path fill="#a8dcf0" stroke="#1a1110" stroke-width="6" d="M18 -32C52 -46 84 -30 82 0 84 32 50 44 18 32Z" />
-                    <path fill="#a8dcf0" stroke="#1a1110" stroke-width="6" d="M26 -30C34 -54 66 -50 60 -28" />
-                  </g>
-                </g>
-
-                <path id="s-band" fill="none" stroke="#1a1110" stroke-width="5" stroke-dasharray="2 9" stroke-linecap="round" />
-                <g id="s-money">
-                  <circle r="58" fill="transparent" />
-                  <use href="#bill" transform="translate(6 -12)" />
-                  <use href="#bill" />
-                </g>
-                <g id="s-shut"><path fill="#3a2623" d="M228 126L400 117 404 318 226 325Z" /><circle cx="315" cy="222" r="38" fill="#fff" /><circle cx="315" cy="222" r="26" fill="#3a2623" /><path stroke="#fff" stroke-width="9" stroke-linecap="round" d="M315 176V268M269 222H361M283 190L347 254M347 190L283 254" /></g>
-                <g id="s-fly"></g>
-              </g>
-              <g id="s-bubble" opacity="0">
-                <path id="s-shape" fill="#fff" />
-                <text id="s-says" class="cut" font-size="31" x="0" y="0"></text>
-              </g>
-            </svg>
-            <p class="slip" id="verdict" aria-live="polite"></p>
-          </div>
-
-          <div class="panel">
-            <fieldset class="window" id="places">
-              <legend>Where should the money go?</legend>
-            </fieldset>
-            <div class="buttons">
-              <button id="carry" class="big">Send the savings there</button>
-              <button id="ask">Ask the six questions</button>
-              <button id="note" class="less">Read its meter</button>
-              <button id="ring" class="less">Ring the bell</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="figures">
-          <div><b>In the safe</b><span id="all">$ …</span><small id="allnote">everybody's savings</small></div>
-          <div><b>Lent out</b><span id="lent">$ …</span><small id="lentnote">by an honest pool</small></div>
-          <div><b>Your tries</b><span id="tries">0</span><small>real calls to the contract</small></div>
-          <div><b>Stolen</b><span id="stolen">$0.00</span><small id="tricks">go on, then</small></div>
-        </div>
-
-        <div class="record">
-          <div>
-            <h2 id="chosen">Six questions</h2>
-            <ol class="questions" id="questions"></ol>
-          </div>
-          <div>
-            <h2>Your calls</h2>
-            <ul class="log" id="log" aria-live="polite"></ul>
-            <p class="small" id="visitor">
-              To send a call, this page makes a throwaway account in your browser and fills it with free test XLM.
-              It has no rights over the safe. Neither has anybody else.
-            </p>
-          </div>
-        </div>
       </section>
 
-      <div class="ticker" aria-hidden="true"><p id="ticker"></p></div>
-
-      <section class="save" id="saver">
-        <div class="slide">
-          <h2>Now be the saver</h2>
-          <p class="earn" id="earn">Asking Stellar's test network…</p>
-          <label class="range">
-            <span>Drag: how much would you save?</span>
-            <input type="range" id="amount" min="100" max="10000" step="100" value="1000" />
-          </label>
-          <svg id="pile" viewBox="0 0 460 180" aria-hidden="true"></svg>
-        </div>
-        <div class="account">
-          <p class="whose" id="whose">Everybody's savings</p>
-          <p class="amount"><span id="worth">$ …</span></p>
-          <div class="split" id="split">
-            <div class="home"><b id="home">at home</b><span>at least a fifth stays</span></div>
-            <div class="out"><b id="out">away</b><span id="where">lent out by a pool</span></div>
-          </div>
-          <p class="helper" id="helper"></p>
-          <p class="oldpool" id="oldpool" hidden><b>Old Pool</b> <span id="oldhas">closed to new loans, pays 0.00%</span></p>
-          <div class="yours">
-            <button id="movein" class="big">Move my savings in</button>
-            <button id="join">Put in fresh play money</button>
-            <button id="leave" class="big" hidden>Take everything out</button>
-          </div>
-          <p class="mine" id="mine" aria-live="polite">
-            Say $1,000 of yours sits in a pool that closed and pays nothing. One tap moves it in.
-          </p>
-          <p class="small" id="read">Play money on Stellar's test network.</p>
-        </div>
-      </section>
-
-      <section class="how" id="how">
-        <h2>How it works</h2>
-        <svg id="reel" viewBox="0 0 1000 400" role="img" aria-label="A stranger points at a pool. The safe asks the pool six questions, moves a little money there, and brings it home when a bell rings.">
-          <g id="r-stranger">
-            <circle cx="120" cy="150" r="40" />
-            <path d="M40 300c0-58 36-94 80-94s80 36 80 94z" />
-            <path class="mask" d="M76 136L164 131 165 153 77 158Z" />
-            <circle class="eye" cx="104" cy="146" r="7" /><circle class="eye" cx="138" cy="144" r="7" />
-            <text x="120" y="350">Any stranger</text>
-          </g>
-          <g id="r-say">
-            <path d="M170 12h366v80H222l-26 26v-26h-26z" />
-            <text x="353" y="66">That one pays more</text>
-          </g>
-          <g id="r-safe">
-            <path class="shell" d="M396 112L602 104 606 312 394 318Z" />
-            <rect class="dark" x="424" y="134" width="152" height="152" />
-            <rect class="gold" id="r-fill" x="424" y="134" width="152" height="152" />
-            <text x="500" y="358">OpenSafe</text>
-          </g>
-          <g id="r-pips"></g>
-          <g id="r-pool">
-            <rect class="tank" id="r-tank" x="790" y="110" width="160" height="200" />
-            <rect class="gold" id="r-pfill" x="796" y="304" width="148" height="0" />
-            <text x="870" y="358">A pool</text>
-          </g>
-          <g id="r-coins"></g>
-          <g id="r-bell">
-            <path d="M836 62c0-36 16-56 34-56s34 20 34 56l14 20h-96z" />
-            <circle cx="870" cy="94" r="9" />
-          </g>
-        </svg>
-        <p class="caption" id="reelcap" aria-live="off"></p>
-        <div class="steps" id="reelsteps">
-          <button data-at="0">1. Point</button>
-          <button data-at="3.6">2. Ask</button>
-          <button data-at="7.6">3. Move</button>
-          <button data-at="12">4. Bell</button>
-        </div>
-      </section>
-
-      <section class="holds">
-        <h2>Why it holds</h2>
-        <ul class="cards">
-          <li><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M2 21l34-2v11L2 31z" /><path d="M28 17l22-2v34l-20 1c-6 0-8-6-7-12z" /><path class="b" d="M52 12l10-1v41l-10 1z" /></svg><b>A stranger can only point.</b> They sign nothing for the safe and hold nothing.</li>
-          <li><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 10l52-3v38H30L16 58V46H6z" /><text x="33" y="38">?</text></svg><b>The safe asks for itself.</b> Six questions, before every move.</li>
-          <li><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 46h14v12H6zM25 32h14v26H25zM44 14h14v44H44z" /></svg><b>A little at a time.</b> A new pool waits a week, then gets a tenth more each week.</li>
-          <li><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M4 32L32 8l28 24v4H52v22H12V36H4z" /><path class="b" d="M26 40h13v18H26z" /></svg><b>At least a fifth stays home</b> each time the safe moves money.</li>
-          <li><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 44c0-24 6-34 18-34s18 10 18 34l6 6H8z" /><circle cx="32" cy="55" r="5" /></svg><b>The questions never stop.</b> When an answer goes wrong, anyone can ring the bell, and the money comes home.</li>
-          <li><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M24 28h38v9h-5v10h-8V37h-5v7h-8v-7H24z" /><circle cx="17" cy="32" r="14" /><circle class="d" cx="15" cy="32" r="5" /><path class="c" d="M8 58L56 8" /></svg><b>Nobody has a master key.</b> No owner, no upgrade and no pause button.</li>
-        </ul>
-      </section>
-
-      <section class="past" id="passbook">
-        <h2>What happened so far</h2>
-        <p class="lead" id="played">
-          The first ten minutes of this safe. Every line is a transaction that you can look up.
+      <section class="pools" id="pools">
+        <h2 id="count">Blend's own pools</h2>
+        <p id="read" class="small">Reading Stellar's ledger…</p>
+        <div id="list" class="list"></div>
+        <details class="never" id="never" hidden>
+          <summary id="nevercount">Pools that never opened</summary>
+          <div id="neverlist" class="list"></div>
+        </details>
+        <p class="small">
+          We ask every pool the same six safety questions, and compare it with Fixed V2, Blend's main pool until this
+          autumn. A no does not prove that a pool is bad. It shows you what to look at.
         </p>
-        <div class="scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>Who</th>
-                <th>What</th>
-                <th>What came of it</th>
-                <th>Look it up</th>
-              </tr>
-            </thead>
-            <tbody id="story"></tbody>
-          </table>
-        </div>
+      </section>
+
+      <section class="alarm" id="alerts">
+        <h2>Get alerts</h2>
+        <p>
+          About once an hour, a program reads all of Blend's own pools. It tells you when a pool closes or opens, when
+          somebody else controls the pool, when it uses another price source or accepts a new coin, when a change is
+          planned, and when savers lose money.
+        </p>
+        <p class="links" id="telegram" hidden>
+          <a class="button" target="_blank" rel="noopener">Get alerts on Telegram</a>
+        </p>
+        <p class="small" id="telegramnote" hidden>
+          Anyone in the channel gets the news about all pools. It is not about your own address, and we never ask for it there.
+        </p>
+        <p class="small">
+          For technical people:
+          <a href="https://raw.githubusercontent.com/ashuujha/opensafe/watch/feed.xml">RSS feed</a>,
+          <a href="https://raw.githubusercontent.com/ashuujha/opensafe/watch/latest.json">newest reading as JSON</a>.
+        </p>
+        <h3>What changed</h3>
+        <ol id="news" class="news"></ol>
       </section>
 
       <section class="limits">
-        <h2>What it cannot stop</h2>
+        <h2>What this page cannot tell you</h2>
         <ul class="plain">
-          <li>A price list that lies. The safe takes the same one as the pool that it started from.</li>
-          <li>A fault in Blend itself, or loans in a pool that turn bad faster than its insurance.</li>
-          <li>The issuer of a dollar coin, who can freeze it.</li>
-          <li>A pool with no cash left. Savers then wait until borrowers pay back.</li>
-          <li>
-            Two weaknesses in its own rules, which a stress test found. One of them: a single transaction can make the
-            safe bigger than a quarter of a pool.
-            <a href="https://github.com/ashuujha/opensafe#what-is-real-here-and-what-is-not">The README lists each one.</a>
-          </li>
-          <li>Nobody outside the team has checked this code. Keep real money away from it.</li>
-          <li>A mistake in the code. Nobody holds a key that could change it, and that includes us.</li>
+          <li>If a pool is safe. We only show which of the six questions it fails.</li>
+          <li>What a pool will pay tomorrow. We show the rate at this moment, without extra BLND rewards.</li>
+          <li>Savings that a vault or an app holds for you, such as DeFindex. They are not under your address.</li>
+          <li>Savings in copies of Blend, such as BLNT or Precept, in Blend's first version, or in its insurance.</li>
+          <li>An old pool that is missing from our list. New ones are added by the alerts program.</li>
+          <li>What you should do. We are students, and this is no financial advice.</li>
         </ul>
+        <p class="small">
+          Your address goes to a public Stellar server, as in any wallet, and nowhere else. We keep nothing. The first
+          list of pools came from <a href="https://github.com/Dakshhhhh-ops/firebreak">Firebreak's census</a> of 27
+          December 2026. All numbers come from Stellar's ledger.
+        </p>
       </section>
     </main>
 
     <footer>
-      <p id="ids"></p>
-      <p>
-        Made for Stellar Hacks: Full Orbit.
-        <a href="https://github.com/ashuujha/opensafe">Source, tests and how to run it</a>
-      </p>
+      <p><a href="safe.html">The experiment (test money only)</a></p>
+      <p>Made for Stellar Hacks: Full Orbit. We are not part of Blend. <a href="https://github.com/ashuujha/opensafe">Source</a></p>
     </footer>
   </body>
 </html>

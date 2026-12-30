@@ -2,6 +2,9 @@
 .check {
   background: var(--sky);
 }
+.check [hidden] {
+  display: none; /* also for what has a display of its own */
+}
 .check h1 {
   font-size: clamp(3.1rem, 9.4vw, 6.6rem);
   margin-bottom: 1.2rem;
@@ -38,6 +41,9 @@
 #example {
   margin-top: 0.5rem;
 }
+.ask form .small {
+  margin-top: 0.7rem;
+}
 #answer:empty {
   display: none;
 }
@@ -65,6 +71,20 @@
 .slipcard > .small:first-child {
   margin: 0 0 0.5rem;
 }
+.slipcard .go {
+  margin-top: 0.8rem;
+}
+.helped {
+  max-width: 47rem;
+  margin-top: 1rem;
+}
+.alarm h3 {
+  margin: 1.6rem 0 0;
+  font: 900 1.6rem/1.1 var(--cut);
+}
+.alarm .news {
+  margin-top: 0.6rem;
+}
 .slipcard .sum {
   font: 900 clamp(1.5rem, 5vw, 2.1rem) / 1.1 var(--cut);
 }
@@ -72,22 +92,33 @@
 .pools {
   background: var(--paper);
 }
+.never {
+  margin-top: 1rem;
+}
+.never > summary {
+  padding: 0.6rem 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+.never .list {
+  margin-top: 0.3rem;
+}
 .pools > .small,
 .alarm > p {
   max-width: 47rem;
   margin-top: 0.8rem;
 }
-#list {
+.list {
   margin-top: 1.2rem;
   border: 5px solid var(--ink);
 }
-#list:empty {
+.list:empty {
   display: none;
 }
-#list details + details {
+.list details + details {
   border-top: 3px solid var(--ink);
 }
-#list summary {
+.list summary {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 0.15rem 0.9rem;
@@ -96,14 +127,14 @@
   cursor: pointer;
   list-style: none;
 }
-#list summary::-webkit-details-marker {
+.list summary::-webkit-details-marker {
   display: none;
 }
-#list summary:hover,
-#list details[open] > summary {
+.list summary:hover,
+.list details[open] > summary {
   background: var(--sky);
 }
-#list .who {
+.list .who {
   font: 900 1.5rem/1.1 var(--cut);
 }
 .state {
@@ -120,7 +151,7 @@
 .state.bad {
   background: var(--red);
 }
-#list .facts {
+.list .facts {
   font-size: 0.98rem;
 }
 .lamps {
@@ -205,4 +236,19 @@
 .limits .small {
   max-width: 47rem;
   margin-top: 1rem;
+}
+
+/* On a phone, what is in a pool gets a line of its own. */
+@media (max-width: 40rem) {
+  .list summary {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .list .facts {
+    grid-column: 1 / -1;
+  }
+  .lamps {
+    grid-column: 1 / -1;
+    justify-self: start;
+    margin-top: 0.25rem;
+  }
 }

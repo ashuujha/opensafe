@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["contracts/**", "tests/**", "vendor/**", "Cargo.*", "rust-toolchain.toml", "scripts/helper.mjs", "scripts/watch.mjs", "web/*.mjs", "package.json", ".github/workflows/ci.yml"]
+    paths: ["contracts/**", "tests/**", "vendor/**", "Cargo.*", "rust-toolchain.toml", "scripts/helper.mjs", "scripts/watch.mjs", "scripts/telegram.mjs", "web/*.mjs", "package.json", ".github/workflows/ci.yml"]
 jobs:
   scripts:
     runs-on: ubuntu-latest

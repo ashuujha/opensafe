@@ -47,7 +47,7 @@ jobs:
           node scripts/site.mjs
           for try in $(seq 1 60); do
             same=yes
-            for file in app.mjs chain.mjs index.html testnet.json blend.mjs check.mjs check.html check.css; do
+            for file in app.mjs chain.mjs index.html safe.html style.css testnet.json blend.mjs check.mjs check.html check.css; do
               curl -fsS "$PAGE$file" | cmp -s - "site/$file" || same=no
             done
             [ "$same" = yes ] && exit 0

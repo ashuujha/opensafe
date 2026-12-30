@@ -2,106 +2,15 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#a8dcf0" />
-    <title>Is your money asleep? Blend's real pools, live</title>
-    <meta
-      name="description"
-      content="See where your Blend savings sit, what they earn today, and which of Blend's real pools pass six safety questions. It only looks: no login and no key."
-    />
-    <link rel="icon" href="logo.svg" type="image/svg+xml" />
-    <link rel="alternate" type="application/rss+xml" title="When a Blend pool changes" href="https://raw.githubusercontent.com/ashuujha/opensafe/watch/feed.xml" />
-    <link rel="preload" href="vendor/londrina-900.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="style.css" />
-    <link rel="stylesheet" href="check.css" />
-    <script src="vendor/stellar-sdk.min.js" defer></script>
-    <script type="importmap">
-      { "imports": { "@stellar/stellar-sdk": "./vendor/stellar-sdk.mjs" } }
+    <title>Is your money asleep?</title>
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href="https://ashuujha.github.io/opensafe/" />
+    <script>
+      location.replace("./" + location.hash);
     </script>
-    <script type="module" src="check.mjs"></script>
+    <meta http-equiv="refresh" content="0; url=./" />
   </head>
-  <body class="check">
-    <header class="top">
-      <a class="name" href="./">OpenSafe</a>
-      <nav>
-        <a href="#pools">Pools</a>
-        <a href="#alarm">Alarm</a>
-        <a href="./">The experiment</a>
-      </nav>
-    </header>
-
-    <main>
-      <section class="ask">
-        <h1>Is your money asleep?</h1>
-        <p class="pitch">
-          A Blend pool can close, and your savings there stop earning without a word. This page looks at Blend's real pools
-          right now. It only looks: no login, no key, nothing to sign.
-        </p>
-        <form id="form">
-          <label for="address">Your Stellar address</label>
-          <div class="line">
-            <input id="address" name="address" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="G… or C…" />
-            <button class="big" id="look">Look</button>
-          </div>
-          <button type="button" class="less" id="example">I have none. Show me with $2,000</button>
-        </form>
-        <div id="answer" aria-live="polite"></div>
-      </section>
-
-      <section class="pools" id="pools">
-        <h2>Blend's real pools, right now</h2>
-        <p id="read" class="small">Reading the ledger…</p>
-        <div id="list"></div>
-        <p class="small">
-          The six questions are the ones that the <a href="./">OpenSafe contract</a> asks before it moves money. They
-          compare every pool with Fixed V2, Blend's main pool until this autumn. A no is not proof that a pool is bad. It tells you what to look at.
-        </p>
-      </section>
-
-      <section class="alarm" id="alarm">
-        <h2>Let it wake you up</h2>
-        <p>
-          About once an hour a small program reads all of these pools. When one closes, opens, gets a new boss, a new price list
-          or a new coin, or when its savers lose money, it writes that down here.
-        </p>
-        <p class="links">
-          <a class="button" href="https://raw.githubusercontent.com/ashuujha/opensafe/watch/feed.xml">The alarm, as a feed (RSS)</a>
-          <button type="button" class="less" id="copy">Copy its address</button>
-        </p>
-        <p class="small">
-          Paste that address into any feed reader, and it tells your phone. For programs there is
-          <a href="https://raw.githubusercontent.com/ashuujha/opensafe/watch/latest.json">the newest reading as JSON</a>.
-          We never learn who listens.
-        </p>
-        <ol id="news" class="news"></ol>
-      </section>
-
-      <section class="limits">
-        <h2>What this page cannot tell you</h2>
-        <ul class="plain">
-          <li>Whether a pool is safe. It can only tell you which of the six questions it fails.</li>
-          <li>What a rate will be tomorrow. It shows what savers earn at this moment, without any BLND on top.</li>
-          <li>Whether a coin that no pool has ever taken waits at a pool's door. It looks for every coin that it knows.</li>
-          <li>Whether there are old pools that the census missed. New ones are found by the alarm.</li>
-          <li>What you should do. This is no financial advice, and we are students, not advisers.</li>
-        </ul>
-        <p class="small">
-          Your address goes to a public Stellar server, like in any wallet, and nowhere else. We keep nothing. The list of
-          pools comes from <a href="https://github.com/Dakshhhhh-ops/firebreak">Firebreak's census</a> of 27 December 2026.
-          Everything else on this page comes from Stellar's ledger.
-        </p>
-      </section>
-    </main>
-
-    <footer>
-      <p>
-        <a href="./">OpenSafe</a> is our experiment on the test network: a savings safe that moves by itself. Keep real money
-        away from it. <a href="https://github.com/ashuujha/opensafe">All the code</a>.
-      </p>
-      <p>
-        Did this help you? Is something wrong or missing?
-        <a href="https://github.com/ashuujha/opensafe/issues/new?title=The%20check%3A%20">Tell us in one line</a>. Never post a secret key.
-      </p>
-    </footer>
+  <body>
+    <p>This page has moved. <a href="./">Is your money asleep?</a></p>
   </body>
 </html>

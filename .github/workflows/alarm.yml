@@ -1,16 +1,40 @@
-# The alarm for Blend's real pools: reads them about once an hour, and writes down what changed. It keeps its
-# readings on the branch "watch", in one commit that is replaced every time. It needs no key and no secret. The
-# workflow "helper" starts it every hour. The clock below is only for the case that the helper stops.
+# The alerts for Blend's own pools: reads them about once an hour, and writes down what changed. It keeps its
+# readings on the branch "watch", in one commit that is replaced every time. The workflow "helper" starts it every
+# hour. The clock below is only for the case that the helper stops.
+#
+# News also goes to a public Telegram channel. That needs the secret TELEGRAM_BOT_TOKEN and the variable
+# TELEGRAM_CHANNEL, for example @name. Without them, everything else still works. To try it: run this workflow with
+# "test" switched on. That sends one test message, and nothing else.
 name: alarm
 on:
   workflow_dispatch:
+    inputs:
+      test:
+        description: "Only send one test message to the Telegram channel"
+        type: boolean
+        default: false
   schedule:
     - cron: "41 * * * *"
 permissions:
   contents: write
 concurrency: alarm
 jobs:
+  test:
+    if: inputs.test
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: node scripts/telegram.mjs --test
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHANNEL: ${{ vars.TELEGRAM_CHANNEL }}
   read:
+    if: ${{ !inputs.test }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -25,12 +49,13 @@ jobs:
           if git fetch -q --depth 1 origin watch; then git archive FETCH_HEAD | tar -x -C watch; fi
       - run: node scripts/watch.mjs watch
       - name: Keep the new one
-        working-directory: watch
         run: |
-          git init -q -b watch
-          git config user.name Ashutosh
-          git config user.email 186135145+ashuujha@users.noreply.github.com
-          printf '%s\n' "What scripts/watch.mjs last read from Blend's real pools. A program replaces this about once an hour." > README.md
-          git add -A
-          git commit -q -m "The newest reading, by the alarm"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" watch
+          printf '%s\n' "What scripts/watch.mjs last read from Blend's own pools. A program replaces this about once an hour." > watch/README.md
+          bash scripts/keep-watch.sh
+      # The reading is safe now, whatever Telegram says.
+      - name: Tell the Telegram channel
+        continue-on-error: true
+        run: node scripts/telegram.mjs watch "bash scripts/keep-watch.sh"
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHANNEL: ${{ vars.TELEGRAM_CHANNEL }}

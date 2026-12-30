@@ -25,10 +25,10 @@ export const POOLS = {
   CDMAVJPFXPADND3YRL4BSM3AKZWCTFMX27GLLXCML3PD62HEQS5FPVAI: "Etherfuse",
   CBYOBT7ZCCLQCBUYYIABZLSEGDPEUWXCUXQTZYOG3YBDR7U357D5ZIRF: "Forex",
   CDZVHCO7LDUJZSME3PJPJXAKT7F6W5IXSOXTJ2QEK3Y2X2CDUREBUMUY: "Spectra PTs",
-  CBNR7PYFY775UG7W37B4OJG2OBBUKLFW6VIBHFDKKLR2HECPRMRZMDK3: "YieldBlox, never opened",
-  CB4OFHAY2TAEYUVPOJS36S657C6NYMSIFUNCCA5AHYT46Y5XUID3O2ED: "Orbit, never opened",
-  CALRF5I2OCJCU577R6MZBCY5IIXNMAAG6PNMN7GUKEYIXBJCJN2FJRVI: "Etherfuse, never opened (1)",
-  CADR6Q2UOCDJAGXMAB2E6SRT35STLZ2IGLZUCXJQG7TC2LNKCU5RTQVY: "Etherfuse, never opened (2)",
+  CBNR7PYFY775UG7W37B4OJG2OBBUKLFW6VIBHFDKKLR2HECPRMRZMDK3: "YieldBlox (CBNR…MDK3)",
+  CB4OFHAY2TAEYUVPOJS36S657C6NYMSIFUNCCA5AHYT46Y5XUID3O2ED: "Orbit (CB4O…O2ED)",
+  CALRF5I2OCJCU577R6MZBCY5IIXNMAAG6PNMN7GUKEYIXBJCJN2FJRVI: "Etherfuse (CALR…JRVI)",
+  CADR6Q2UOCDJAGXMAB2E6SRT35STLZ2IGLZUCXJQG7TC2LNKCU5RTQVY: "Etherfuse (CADR…TQVY)",
 };
 export const FIRST = "CAJJZSGMMM3PD7N33TAPHGBUGTB43OC73HVIK2L2G6BNGGGYOSSYBXBD"; // Fixed V2, where most savers began
 
@@ -190,6 +190,9 @@ export function reserve({ coin, config, data }) {
   return { coin, inside, lent, worth, used: inside > 0 ? lent / inside : 0 };
 }
 
+/** A rate as people see it, with two decimals of a percent: 0.0476 is 4.76%. Dollars are worked out from this one. */
+export const seen = (rate) => Math.round(rate * 1e4) / 1e4;
+
 /** What savers of a coin earn in a year at this moment, by Blend's own interest rules. 0.05 is 5%. */
 export function earns(entry, pool) {
   const { config, data } = entry;
@@ -206,6 +209,7 @@ export function earns(entry, pool) {
 }
 
 export const STATES = ["open", "open", "closed to new loans", "closed to new loans", "frozen", "frozen", "never opened"];
+export const NEVER = 6; // a pool that is still being set up. Once it has left that state, it cannot go back
 
 // The code of the contract that runs Fixed v2.1. Its functions open and close the pool, and hand that right on.
 // None of them can change the pool's rules.
@@ -223,21 +227,21 @@ export function keysOf(account) {
 }
 
 function boss({ account, bossCode, boss: who, waiting = [], nextBoss }) {
-  if (nextBoss) return [false, `Yes. A new boss waits at the door (${brief(nextBoss)}).`];
+  if (nextBoss) return [false, `Yes. It is planned that somebody else will control the pool (${brief(nextBoss)}).`];
   if (waiting.length) {
     const day = (from) => new Date(from * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
-    return [false, `Yes. A change waits at the door: ${waiting.map(({ coin, from }) => `${nameOf(coin)}, from ${day(from)}`).join("; ")}.`];
+    return [false, `Yes. A change is planned: ${waiting.map(({ coin, from }) => `${nameOf(coin)}, from ${day(from)}`).join("; ")}.`];
   }
   if (account) {
     const { keys, needed } = keysOf(account);
-    if (!needed) return [true, "No. The key of the account that ran it was thrown away."];
-    if (keys === 1) return [false, "Yes. One single key can."];
-    return [false, `Yes. An account with ${keys} keys can, when ${needed === 1 ? "one" : needed} of them sign${needed === 1 ? "s" : ""}.`];
+    if (!needed) return [true, "No. Nobody has a working key to it any more."];
+    if (keys === 1) return [false, "Yes. One single key controls the pool."];
+    return [false, `Yes. ${keys} keys control the pool, and ${needed} of them must sign.`];
   }
   if (bossCode?.startsWith(DOORMAN)) {
-    return [true, "No. Its boss is a contract that can open and close the pool, but not change its rules."];
+    return [true, "No. A contract controls the pool. It can open and close it, but not change its rules."];
   }
-  return [false, `Perhaps. Its boss is a contract that we do not know (${brief(who)}).`];
+  return [false, `Maybe. A contract that we do not know controls the pool (${brief(who)}).`];
 }
 
 /**
@@ -256,16 +260,16 @@ export function judge(pool, made, first) {
   const cut = config.bstop_rate > LIMITS.cut;
   const state = STATES[config.status];
   return [
-    made ? [true, "Blend's own factory made it."] : [false, "None of Blend's factories knows it. It may be a copy."],
+    made ? [true, "Blend's own factory."] : [false, "None of Blend's factories. It may be a copy."],
     config.oracle === first.config.oracle
-      ? [true, "The same price list as Fixed V2."]
-      : [false, `A price list of its own (${brief(config.oracle)}).`],
-    strange.length ? [false, `Also ${strange.join(", ")}. Fixed V2 does not.`] : [true, "Only coins that Fixed V2 takes too."],
+      ? [true, "The same price source as Fixed V2."]
+      : [false, `Its own price source (${brief(config.oracle)}), not the one of Fixed V2.`],
+    strange.length ? [false, `It also accepts ${strange.join(", ")}. Fixed V2 does not.`] : [true, "Only coins that Fixed V2 accepts too."],
     loose.length || cut
-      ? [false, `Looser${loose.length ? ` for ${loose.map(({ coin }) => nameOf(coin)).join(", ")}` : ": its insurers keep more of the interest"}.`]
+      ? [false, loose.length ? `Less strict for ${loose.map(({ coin }) => nameOf(coin)).join(", ")}.` : "Less strict. Its insurers keep more of the interest."]
       : [true, "At least as strict as Fixed V2."],
     boss(pool),
-    config.status <= 1 ? [true, "Yes, open and insured."] : [false, config.status === 6 ? "No. It was never opened." : `No. It is ${state}.`],
+    config.status <= 1 ? [true, "Yes, open and insured."] : [false, config.status === NEVER ? "No. It never opened." : `No. It is ${state}.`],
   ];
 }
 
