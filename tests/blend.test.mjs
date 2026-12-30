@@ -47,6 +47,13 @@ test("seven pools have opened, and four never did", async () => {
   assert.deepEqual(never.sort(), ["Etherfuse (CADR…TQVY)", "Etherfuse (CALR…JRVI)", "Orbit (CB4O…O2ED)", "YieldBlox (CBNR…MDK3)"]);
 });
 
+test("the news says it well when a pool that never opened opens, or a new one appears", async () => {
+  const pool = (state) => ({ id: "x", name: "Morning", state, answers: [true], coins: [] });
+  assert.deepEqual(changes({ pools: [pool("never opened")] }, { pools: [pool("open")] }), ["Morning has left its set-up. It is open."]);
+  assert.deepEqual(changes({ pools: [] }, { pools: [pool("never opened")] }), ["New pool: Morning. It has not opened yet."]);
+  assert.deepEqual(changes({ pools: [] }, { pools: [pool("open")] }), ["New pool: Morning. It is open."]);
+});
+
 test("a rate is shown with two decimals", () => {
   assert.equal(seen(0.047572), 0.0476);
   assert.equal(seen(0.0000066), 0);

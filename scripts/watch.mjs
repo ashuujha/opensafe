@@ -3,10 +3,11 @@
 // workflow "alarm" runs this about once an hour and keeps the folder on the branch "watch".
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { FIRST, Ledger, POOLS, STATES, brief, earns, judge, nameOf, newPools, readPools, reserve } from "../web/blend.mjs";
+import { FIRST, Ledger, NEVER, POOLS, STATES, brief, earns, judge, nameOf, newPools, readPools, reserve } from "../web/blend.mjs";
 
 const PAGE = "https://ashuujha.github.io/opensafe/";
 export const BEGAN = "The watch began."; // the first line of the news, which is no news
+const UNOPENED = STATES[NEVER];
 const LOSS = 0.001; // a share that lost more than a tenth of a percent since the last reading
 
 /** One reading, small enough to keep. */
@@ -38,10 +39,11 @@ export function changes(before, after) {
   for (const pool of after.pools) {
     const old = before.pools.find(({ id }) => id === pool.id);
     if (!old) {
-      news.push(`New pool: ${pool.name}. It is ${pool.state}.`);
+      news.push(`New pool: ${pool.name}. ${pool.state === UNOPENED ? "It has not opened yet" : `It is ${pool.state}`}.`);
       continue;
     }
-    if (old.state !== pool.state) news.push(`${pool.name} was ${old.state}. Now it is ${pool.state}.`);
+    if (old.state === UNOPENED && pool.state !== UNOPENED) news.push(`${pool.name} has left its set-up. It is ${pool.state}.`);
+    else if (old.state !== pool.state) news.push(`${pool.name} was ${old.state}. Now it is ${pool.state}.`);
     if (old.boss !== pool.boss) news.push(`${pool.name}: somebody else controls the pool now (${brief(pool.boss)}).`);
     if (pool.nextBoss && old.nextBoss !== pool.nextBoss) news.push(`${pool.name}: it is planned that somebody else will control the pool (${brief(pool.nextBoss)}).`);
     for (const { coin } of pool.waiting ?? []) {

@@ -71,6 +71,10 @@
 .slipcard > .small:first-child {
   margin: 0 0 0.5rem;
 }
+.whose {
+  margin-bottom: -0.4rem;
+  font-weight: 600;
+}
 .slipcard .go {
   margin-top: 0.8rem;
 }

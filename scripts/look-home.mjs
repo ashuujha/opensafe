@@ -14,6 +14,9 @@ const AWAKE = "CCSPXH3TNN72F5V6N44XT3BMGH6ZO7REUEJOFLFH6AGES2HGCGESW7YF";
 const NOTHING = "GCRUSZD7TXMBJSNOLKOMDCWXYSS46BNUH2OXGZXKTVWYNWBB2XI7XXTT"; // nobody's: a fresh one, and its key was never kept
 const ORBIT = "CAE7QVOMBLZ53CDRGK3UNRRHG5EZ5NQA7HHTFASEMYBWHG6MDFZTYHXC";
 
+const NEVER_OPENED = "CBNR7PYFY775UG7W37B4OJG2OBBUKLFW6VIBHFDKKLR2HECPRMRZMDK3";
+const brief = (id) => `${id.slice(0, 4)}…${id.slice(-4)}`;
+
 const amount = (text) => Number(text.replaceAll(",", ""));
 
 /** Rate times amount has to be the dollars that stand next to it. */
@@ -43,6 +46,7 @@ async function visit(width, height) {
     await page.fill("#address", what);
     await page.press("#address", "Enter");
     await settled();
+    if (await page.inputValue("#address")) problems.push(`${name}: the box is not empty after a look at ${brief(what)}`);
     return text("#answer");
   };
   const ready = () => page.waitForSelector("#list details", { timeout: 60_000 });
@@ -81,37 +85,45 @@ async function visit(width, height) {
   await blend.close();
 
   // Addresses
-  expect("a wrong address", await lookUp("hello"), /not a Stellar address/);
+  expect("a wrong address", await lookUp("hello"), /not a Stellar address You wrote “hello”/);
   expect("no question after it", await helped(), /^false$/);
+  expect("an empty box", await lookUp(""), /not a Stellar address An address begins with G or C/);
   expect("one letter wrong", await lookUp(`${NOTHING.slice(0, -1)}A`), /not a Stellar address/);
   expect("a secret key", await lookUp(`S${"A".repeat(55)}`), /Stop: that is a secret key/);
-  expect("and it is gone from the box", `"${await page.inputValue("#address")}"`, /^""$/);
+  expect("a secret key with a letter missing", await lookUp(`S${"A".repeat(54)}`), /Stop: that is a secret key/);
   expect("an address with nothing", await lookUp(NOTHING), /No savings found .*Blend's own pools only.*BLNT or Precept, do not show.*DeFindex/);
   const asleep = await lookUp(ASLEEP);
-  expect("real savings in a closed pool", asleep, /Your money is asleep [\d,]+\.\d\d USDC in Fixed V2 |No savings found/);
+  expect("real savings in a closed pool", asleep, /^Address CDB2…ZSAP Your money is asleep [\d,]+\.\d\d USDC in Fixed V2 |No savings found/);
   if (/asleep/.test(asleep)) expect("their sums", sums(asleep), /^right$/);
   await fits("with a big sum");
   const awake = await lookUp(AWAKE);
-  expect("real savings in the open pool", awake, /Your money is awake [\d,]+\.\d\d USDC in Fixed v2\.1 |No savings found/);
+  expect("real savings in the open pool", awake, /^Address CCSP…W7YF Your money is awake [\d,]+\.\d\d USDC in Fixed v2\.1 |No savings found/);
   if (/awake/.test(awake)) expect("their sums", sums(awake), /^right$/);
   expect("a pool's address", await lookUp(ORBIT), /This pool does not pass Orbit: \d of 6 answers are good/);
+  expect("a pool that never opened", await lookUp(NEVER_OPENED), /^This pool never opened YieldBlox \(CBNR…MDK3\) .*it has no score\.$/);
 
   // Every pool
   await page.click("#nevercount");
   for (const pool of await page.locator(".pools .list details").all()) {
     await pool.locator("summary").click();
     const [head, more] = [await pool.locator(".who").innerText(), (await pool.locator(".more").innerText()).replace(/\s+/g, " ")];
-    const lamps = (await pool.locator("summary .lamps").getAttribute("aria-label")) ?? "";
+    if (await pool.locator(".state", { hasText: "never opened" }).count()) {
+      expect(`${head} opens, and has no score`, `${await pool.locator(".lamps, .questions").count()} ${more}`, /^0 Somebody made this pool, but it never opened\./);
+      continue;
+    }
+    const lamps = await pool.locator("summary .lamps").getAttribute("aria-label");
     const goods = await pool.locator(".questions em", { hasText: "good" }).count();
     expect(`${head} opens, and its answers match its dots`, `${lamps.startsWith(`${goods} of 6`)} ${more.slice(0, 90)}`, /^true Who made the pool\?/);
   }
   await fits("with every pool open");
   await page.screenshot({ path: `look/home-${name}-pools.png`, fullPage: true });
 
-  // Alerts: no button to a channel that has not been tried
-  const telegram = page.locator("#telegram a");
-  const link = (await telegram.isVisible()) ? await telegram.getAttribute("href") : "not shown";
-  expect("the Telegram button", link, /^(not shown|https:\/\/t\.me\/\w+)$/);
+  // Alerts
+  const [channel] = await Promise.all([page.context().waitForEvent("page"), page.click("#telegram a")]);
+  await channel.waitForLoadState("domcontentloaded");
+  expect("the Telegram button", `${channel.url()} ${(await channel.locator("body").innerText()).replace(/\s+/g, " ").slice(0, 160)}`, /^https:\/\/t\.me\/opensafealert OpenSafe pool alerts/i);
+  await channel.close();
+  expect("what the channel is for", await text("#telegramnote"), /all pools.*not about your own address/);
   expect("the news", await text("#news"), /./);
 
   // Every link leads somewhere

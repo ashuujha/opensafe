@@ -762,37 +762,16 @@ button:disabled {
 .past {
   background: var(--paper);
 }
-.lead {
-  margin-top: 0.7rem;
-  max-width: 44rem;
+.lines {
+  margin: 1.2rem 0 1rem;
+  padding: 0;
+  list-style: none;
+  max-width: 54rem;
+  border-top: 3px solid var(--ink);
 }
-.scroll {
-  margin-top: 1.2rem;
-  overflow-x: auto;
-}
-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-th,
-td {
-  text-align: left;
-  vertical-align: top;
-  padding: 0.6rem 0.8rem;
+.lines li {
+  padding: 0.7rem 0;
   border-bottom: 3px solid var(--ink);
-}
-th {
-  font: 900 1.4rem/1.1 var(--cut);
-}
-td:first-child {
-  white-space: nowrap;
-  font-weight: 600;
-}
-td:last-child {
-  white-space: nowrap;
-}
-tr.thief {
-  background: var(--red);
 }
 
 .limits {
@@ -896,29 +875,7 @@ footer {
   }
 }
 
-/* On a phone the passbook becomes a list, so that nothing hides at the right edge. */
 @media (max-width: 40rem) {
-  thead {
-    position: absolute;
-    clip-path: inset(50%);
-  }
-  tr {
-    display: block;
-    padding: 0.7rem 0.75rem;
-    border-bottom: 3px solid var(--ink);
-  }
-  td {
-    display: inline;
-    padding: 0;
-    border: 0;
-  }
-  td:first-child {
-    white-space: normal;
-  }
-  td:nth-child(3),
-  td:last-child {
-    display: block;
-  }
   #reel text {
     font-size: 46px;
   }

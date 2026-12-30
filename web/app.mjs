@@ -115,7 +115,7 @@ async function look() {
   $("split").style.setProperty("--home", `${Math.round((1 - part) * 100)}fr`);
   $("split").style.setProperty("--out", `${Math.round(part * 100)}fr`);
   const all = mine.claim ? `Everybody's savings together: ${money(worth, 2)}. ` : "";
-  $("read").textContent = `${all}Read from ledger ${ledger.sequence.toLocaleString("en-US")} of Stellar's test network, where a week lasts one minute.`;
+  $("read").textContent = `${all}Read from ledger ${ledger.sequence.toLocaleString("en-US")} of Stellar's test network.`;
   show();
 }
 
@@ -164,11 +164,8 @@ function show() {
   const passed = (performance.now() - now.at) / 1000;
   const grown = 1 + (now.yearly * passed) / YEAR; // between two looks, the interest runs on
   const quiet = now.clock - now.looked + passed;
-  $("helper").textContent = !now.looked
-    ? ""
-    : quiet < QUIET
-      ? `A helper last looked ${span(quiet)} ago.`
-      : `No helper has looked for ${span(quiet)}. Anyone can be one: npm run helper.`;
+  // As long as helpers come, there is nothing to say about them.
+  $("helper").textContent = now.looked && quiet > QUIET ? `No helper has looked for ${span(quiet)}, so nobody would ring the bell now.` : "";
   const rate = now.saved ? "the last measured rate" : "today's rate";
   $("all").textContent = money(now.worth * grown, 4);
   if (!mine.claim) {
@@ -448,20 +445,22 @@ const explain = (error) =>
     ? "That is not the address of a contract on the test network."
     : `The test network did not answer. Try again in a moment. (${String(error.message).slice(0, 90)})`;
 
-// ------------------------------------------------------------------------------------ the passbook
+// ------------------------------------------------------------------------------------ what happened
 
+/** The story in three lines. Each one leads to the transaction that it is about. The whole list is in docs/TESTNET.md. */
+const STORY = [
+  [/tries to send the savings there/, "A thief tried to move the savings to a bad pool. The safe said no, and nothing moved."],
+  [/up to the limit/, "A helper moved the savings to a pool that paid more, a little at a time."],
+  [/rings the bell/, "That pool closed. A stranger rang the bell, and all of the savings came home."],
+];
 function showStory() {
-  const rows = record.story.map((step) => {
-    const row = element("tr");
-    const cell = element("td");
-    cell.append(link(`${step.transaction.slice(0, 8)}…`, explorer("tx", step.transaction)));
-    row.className = step.who === "The thief" ? "thief" : "";
-    row.append(element("td", `${step.who} `), element("td", step.what), element("td", step.result || "done"), cell);
-    return row;
+  const lines = STORY.map(([what, text]) => {
+    const { transaction } = record.story.find((step) => what.test(step.what));
+    const line = element("li", `${text} `);
+    line.append(link("Look it up", explorer("tx", transaction)));
+    return line;
   });
-  $("story").replaceChildren(...rows);
-  const day = new Date(record.played).toLocaleString("en-GB", { dateStyle: "long", timeStyle: "short", timeZone: "UTC" });
-  $("played").textContent = `The first ten minutes of this safe, on ${day} UTC. Every line is a transaction that you can look up.`;
+  $("story").replaceChildren(...lines);
   $("ids").replaceChildren("The safe lives at ", link(record.opensafe.id, explorer("contract", record.opensafe.id)));
 }
 

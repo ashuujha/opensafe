@@ -34,7 +34,8 @@ async function visit(name, viewport) {
 
   await ready();
   expect("the safe", `${await text("worth")} ${await text("split")}. ${await text("earn")}`.replace(/\s+/g, " "), /\$\d.*would earn about \$\d+ a year at today's rate/);
-  expect("the helper", await text("helper"), /A helper last looked \d+ (second|minute)/);
+  expect("the helper is on watch, so nothing is said about it", `"${await text("helper")}"`, /^""$/);
+  expect("what happened so far", String(await page.locator("#story li a").count()), /^3$/);
   await picture();
   for (const [key, wanted] of [["steady", /Six good/], ["better", /Six good/], ["worthless", /question 2/], ["freeHands", /question 5/]]) {
     await choose(key);

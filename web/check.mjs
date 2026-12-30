@@ -28,7 +28,7 @@ const QUESTIONS = [
   "Is it open and insured?",
 ];
 const BLEND = "https://mainnet.blend.capital"; // from Blend's own FAQ: docs.blend.capital/users/general-faq
-const TELEGRAM = ""; // the channel's link. It stays empty until a real test message has arrived there
+const TELEGRAM = "https://t.me/opensafealert"; // tried with a real message on 30 December 2026
 const ALARM = "https://raw.githubusercontent.com/ashuujha/opensafe/watch/";
 
 // What the ledger of a pool cannot tell.
@@ -45,7 +45,7 @@ const make = (tag, attributes = {}, ...inside) => {
   const { text, ...rest } = attributes;
   const element = Object.assign(document.createElement(tag), rest);
   if (text !== undefined) element.textContent = text;
-  element.append(...inside);
+  element.append(...inside.filter(Boolean));
   return element;
 };
 const number = (amount, digits) =>
@@ -92,6 +92,7 @@ const missedNow = () => world.missed && `We could not read ${world.missed} of th
 
 // ------------------------------------------------------------------------------------------ the pools
 
+const UNOPENED = "Somebody made this pool, but it never opened. Nobody can save in it, so it has no score.";
 const passes = (pool) => pool.answers.every(([ok]) => ok);
 const dollarsIn = (pool) => pool.coins.find(({ coin }) => coin === DOLLAR);
 const opened = (pool) => pool.config.status !== NEVER;
@@ -106,16 +107,18 @@ function card(pool, open = false) {
       ? "No USDC"
       : `${large(reserve(dollars).inside)} in USDC, earning ${percent(earns(dollars, pool))} a year`;
   const lost = losses(pool);
-  const lamps = make("span", { className: "lamps" });
-  lamps.setAttribute("role", "img");
-  lamps.setAttribute("aria-label", `${pool.answers.filter(([ok]) => ok).length} of 6 answers are good`);
-  lamps.append(...pool.answers.map(([ok]) => make("i", { className: ok ? "yes" : "" })));
+  const lamps = opened(pool) && make("span", { className: "lamps" });
+  if (lamps) {
+    lamps.setAttribute("role", "img");
+    lamps.setAttribute("aria-label", `${pool.answers.filter(([ok]) => ok).length} of 6 answers are good`);
+    lamps.append(...pool.answers.map(([ok]) => make("i", { className: ok ? "yes" : "" })));
+  }
   const head = make(
     "summary",
     {},
     make("span", { className: "who", text: pool.title }),
     make("span", { className: `state ${status <= 1 ? "good" : "bad"}`, text: STATES[status] }),
-    make("span", { className: "facts", text: lost.length ? `${facts}. It lost savers' money once` : facts }),
+    facts && make("span", { className: "facts", text: lost.length ? `${facts}. It lost savers' money once` : facts }),
     lamps,
   );
   const list = make("ol", { className: "questions" });
@@ -124,7 +127,7 @@ function card(pool, open = false) {
     line.append(make("span", { text }));
     list.append(line);
   });
-  const more = make("div", { className: "more" }, list);
+  const more = make("div", { className: "more" }, opened(pool) ? list : make("p", { text: UNOPENED }));
   for (const { coin, worth } of lost) {
     const name = nameOf(coin);
     const left = worth ? `1.00 ${name} from the first day is worth ${worth.toFixed(2)} ${name} now.` : `Savings in ${name} are worth nothing here now.`;
@@ -219,14 +222,16 @@ function note(title, lines, bad) {
   $("helped").hidden = true;
 }
 
+/** The box is empty after a look, so the answer says which address it is about. */
+const whose = (text) => make("p", { className: "whose", text: `Address ${brief(text)}` });
+
 async function lookAt(text) {
-  if (/^S[A-Z2-7]{55}$/.test(text)) {
-    $("address").value = "";
-    return note("Stop: that is a secret key", "Whoever has it can take your money. We did not send it anywhere, and we removed it from the box. Never paste it into a web page.", true);
+  if (/^S[A-Z0-9]{40,}$/i.test(text)) {
+    return note("Stop: that is a secret key", "Whoever has it can take your money. We did not send it anywhere. Never paste it into a web page.", true);
   }
   const person = StrKey.isValidEd25519PublicKey(text);
   if (!person && !StrKey.isValidContract(text)) {
-    return note("That is not a Stellar address", "It begins with G or C and has 56 letters and numbers.", true);
+    return note("That is not a Stellar address", [text && `You wrote “${text.length > 12 ? brief(text) : text}”.`, "An address begins with G or C and has 56 letters and numbers."], true);
   }
   note("Looking…", brief(text));
   world ??= await readAll();
@@ -234,7 +239,7 @@ async function lookAt(text) {
   if (known) return showPool(known);
   const savings = await readSavings(ledger, text, world.pools);
   const worthy = savings.filter(({ amount }) => amount >= 0.01); // leave out the crumbs, if there is more
-  if (savings.length) return say(...(worthy.length ? worthy : savings).sort((a, b) => b.amount - a.amount).map(aboutSavings));
+  if (savings.length) return say(whose(text), ...(worthy.length ? worthy : savings).sort((a, b) => b.amount - a.amount).map(aboutSavings));
   if (!person) {
     const [pool] = await readPools(ledger, [text]);
     if (!pool.unreadable && (await madeByBlend(ledger, text))) {
@@ -252,6 +257,7 @@ async function lookAt(text) {
 }
 
 function showPool(pool) {
+  if (!opened(pool)) return say(slip("This pool never opened", pool.title, [UNOPENED]));
   const good = pool.answers.filter(([ok]) => ok).length;
   const list = make("div", { id: "one" }, card(pool, true));
   list.className = "slipcard";
@@ -272,7 +278,10 @@ async function during(button, job) {
 
 $("form").addEventListener("submit", (event) => {
   event.preventDefault();
-  during($("look"), () => lookAt($("address").value.trim()));
+  during($("look"), async () => {
+    await lookAt($("address").value.trim()); // if no server answers, the address stays for another try
+    $("address").value = "";
+  });
 });
 $("example").addEventListener("click", () =>
   during($("example"), async () => {
