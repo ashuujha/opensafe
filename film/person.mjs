@@ -11,6 +11,7 @@ const context = await chromium.launchPersistentContext("/tmp/person-profile", {
   ignoreDefaultArgs: ["--enable-automation"],
 });
 const page = context.pages()[0] ?? (await context.newPage());
+process.on("uncaughtException", (error) => { console.log("FAILED", error.message.slice(0, 300)); process.exit(1); });
 const pause = (s) => new Promise((done) => setTimeout(done, s * 1000));
 const rand = (a, b) => a + Math.random() * (b - a);
 const x = (...args) => execFileSync("xdotool", args.map(String));
@@ -71,7 +72,12 @@ async function over(selector, nth = 0, fx = rand(0.35, 0.65), fy = rand(0.4, 0.6
   const box = await boxOf(selector, nth);
   await hand(...screen(box.x + box.width * fx, box.y + box.height * fy));
 }
+/** Waits until the page has stopped rolling. */
+async function still() {
+  for (let last = NaN, i = 0; i < 40; i++) { const y = await page.evaluate(() => scrollY); if (y === last) return; last = y; await pause(0.12); }
+}
 async function press(selector, nth, fx, fy) {
+  await still();
   await over(selector, nth, fx, fy);
   await pause(rand(0.18, 0.4));
   x("mousedown", 1); await pause(rand(0.07, 0.12)); x("mouseup", 1);
@@ -162,7 +168,14 @@ await visit("telegram", "#telegram a", 1.6);
 // The experiment, for a few seconds.
 await wheelTo("footer", 700); await pause(0.4);
 picture("footer");
+const there = () => page.waitForURL(/safe\.html/, { timeout: 6000 }).then(() => true, () => false);
 await press('footer a[href="safe.html"]');
+if (!(await there())) {
+  picture("missed");
+  console.log("missed the link", JSON.stringify(await boxOf('footer a[href="safe.html"]')), at, await page.evaluate(() => [scrollY, innerWidth, innerHeight]));
+  await press('footer a[href="safe.html"]', 0, 0.3, 0.5);
+  if (!(await there())) { console.log("missed it again"); await page.goto(`https://${LIVE}/safe.html`); }
+}
 await wait(async () => { await page.waitForSelector("#stage"); await ready(); }); mark("experiment"); await pause(1.0);
 await over(".pitch", 0, 0.4, 0.3); await pause(0.8);
 await wheelTo("#stage", 40);
