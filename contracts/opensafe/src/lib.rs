@@ -54,6 +54,9 @@ impl OpenSafe {
         if !questions::known_maker(&e, &rules, &first) {
             panic_with_error!(&e, Refusal::UnknownMaker);
         }
+        if questions::listed(&e, &rules.feed).is_none() {
+            panic_with_error!(&e, Refusal::OtherPriceList);
+        }
         creator.require_auth();
         token::Client::new(&e, &rules.cash).transfer(&creator, e.current_contract_address(), &SEED);
         e.storage().instance().set(&Key::Rules, &rules);

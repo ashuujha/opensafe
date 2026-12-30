@@ -99,8 +99,9 @@ fn a_coin_hidden_before_the_hands_were_tied_is_found_in_the_window() {
     w.days(6);
     w.safe.ring(&anna, &p.address, &Some(fake.clone())); // out of the window
     w.days(2);
+    // The coin has a price on the shared list, so the safe finds it at the door by itself.
     let answer = w.safe.try_carry(&p.address, &w.thief);
-    assert_eq!(refusal(answer), Refusal::NotAWeekInTheWindow);
+    assert_eq!(refusal(answer), Refusal::RulesCanChange);
     w.safe.note(&p.address);
     w.days(6);
     w.safe.ring(&anna, &p.address, &Some(fake)); // the coin's week is over, so this shows it for good

@@ -1,10 +1,10 @@
 #![no_std]
 //! A price list that its owner sets by hand. It speaks the language that Blend's pools read (SEP-40).
 //! It stands in for a real price oracle in the tests and on testnet. Never use it with real money.
-use soroban_sdk::{contract, contractimpl, contracttype, Address, Env, Symbol};
+use soroban_sdk::{contract, contractimpl, contracttype, Address, Env, Symbol, Vec};
 
 #[contracttype]
-#[derive(Clone)]
+#[derive(Clone, Debug, PartialEq)]
 pub enum Asset {
     Stellar(Address),
     Other(Symbol),
@@ -20,6 +20,7 @@ pub struct PriceData {
 #[contracttype]
 enum Key {
     Owner,
+    Assets,
     Price(Address),
 }
 
@@ -36,7 +37,18 @@ impl PriceList {
     pub fn set(e: Env, asset: Address, price: i128) {
         let owner: Address = e.storage().instance().get(&Key::Owner).unwrap();
         owner.require_auth();
+        let mut assets = Self::assets(e.clone());
+        let named = Asset::Stellar(asset.clone());
+        if !assets.contains(&named) {
+            assets.push_back(named);
+            e.storage().instance().set(&Key::Assets, &assets);
+        }
         e.storage().persistent().set(&Key::Price(asset), &price);
+    }
+
+    /// Everything that has a price here.
+    pub fn assets(e: Env) -> Vec<Asset> {
+        e.storage().instance().get(&Key::Assets).unwrap_or(Vec::new(&e))
     }
 
     pub fn decimals(_e: Env) -> u32 {

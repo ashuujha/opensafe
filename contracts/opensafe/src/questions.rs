@@ -1,6 +1,6 @@
 //! The six questions. The safe asks them itself, at the door and on every day after.
 use crate::types::{Refusal, Rules};
-use soroban_sdk::{contractclient, Address, Env};
+use soroban_sdk::{contractclient, contracttype, Address, Env, Symbol, Vec};
 
 // Blend's own interfaces, read from its published chain code.
 #[allow(clippy::too_many_arguments)]
@@ -17,6 +17,23 @@ pub mod factory {
 trait BossMaker {
     fn is_boss(e: Env, who: Address) -> bool;
 }
+
+/// What a price list calls the things on it, as in Stellar's standard for them (SEP-40).
+#[contracttype]
+#[derive(Clone, Debug, PartialEq)]
+pub enum Listed {
+    Stellar(Address),
+    Other(Symbol),
+}
+
+#[allow(dead_code)] // only its client is used
+#[contractclient(name = "FeedClient")]
+trait Feed {
+    fn assets(e: Env) -> Vec<Listed>;
+}
+
+/// A longer price list than this could not be checked in one call.
+const MANY: u32 = 40;
 
 /// Blend's own answer when a change of rules is waiting and its week is not over yet.
 const NOT_YET: u32 = 1203;
@@ -55,8 +72,12 @@ pub fn ask(e: &Env, rules: &Rules, place: &Address, hint: Option<Address>) -> Op
     }
     // A change may still be waiting from before the boss's hands were tied. Blend makes every change
     // wait a week, but shows it to no contract. So the safe tries to finish the change itself, and the
-    // answer "not yet" means that one is waiting.
-    for asset in coins.iter().chain(hint) {
+    // answer "not yet" means that one is waiting. It tries every coin on the price list: a coin without
+    // a price there cannot be borrowed against.
+    let Some(listed) = listed(e, &rules.feed) else {
+        return Some(Refusal::OtherPriceList);
+    };
+    for asset in coins.iter().chain(listed.iter()).chain(hint) {
         match pool.try_set_reserve(&asset) {
             Ok(_) => return Some(Refusal::RulesCanChange),
             Err(Ok(error)) if error.get_code() == NOT_YET => return Some(Refusal::RulesCanChange),
@@ -68,6 +89,23 @@ pub fn ask(e: &Env, rules: &Rules, place: &Address, hint: Option<Address>) -> Op
         Ok(Ok(status)) if status <= OPEN => None,
         _ => Some(Refusal::ClosedOrUninsured),
     }
+}
+
+/// The coins on the price list. `None` if it cannot say, or if there are too many to check.
+pub fn listed(e: &Env, feed: &Address) -> Option<Vec<Address>> {
+    let Ok(Ok(all)) = FeedClient::new(e, feed).try_assets() else {
+        return None;
+    };
+    if all.len() > MANY {
+        return None;
+    }
+    let mut coins = Vec::new(e);
+    for asset in all.iter() {
+        if let Listed::Stellar(coin) = asset {
+            coins.push_back(coin);
+        }
+    }
+    Some(coins)
 }
 
 pub fn known_maker(e: &Env, rules: &Rules, place: &Address) -> bool {

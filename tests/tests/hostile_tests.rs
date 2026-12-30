@@ -5,6 +5,16 @@ use attacks::thieves::*;
 use attacks::*;
 use soroban_sdk::{contract, contractimpl, vec};
 
+/// A price list that knows prices, but cannot say for which coins.
+#[contract]
+struct DumbList;
+#[contractimpl]
+impl DumbList {
+    pub fn decimals(_e: soroban_sdk::Env) -> u32 {
+        7
+    }
+}
+
 /// How much of the savings is lent out, in percent.
 fn away(w: &World) -> f64 {
     let all = w.safe.worth();
@@ -251,25 +261,92 @@ fn open_one_transaction_makes_us_bigger_than_a_quarter_of_a_pool() {
     assert!(part > 0.8);
 }
 
-/// OPEN. A coin that waits at the pool's door is found only if somebody names it. If the shared price list has a
-/// wrong price for it as well, the savings away are gone.
-#[test]
-fn open_a_hidden_coin_with_a_wrong_price_costs_what_is_away() {
-    let w = world();
-    w.saver(100_000);
-    let fake = overpriced_coin(&w);
+// ------------------------------------------------------------------------ closed: the hidden coin
+
+/// The thief's pool, with tied hands, eight weeks in the window, and `coin` waiting at its door.
+fn pool_that_hides<'a>(w: &World<'a>, coin: &Address) -> pool::Client<'a> {
     let p = w.busy_pool(&w.thief, REAL, 800_000);
-    p.mock_all_auths().queue_set_reserve(&fake, &rules_for(2));
+    p.mock_all_auths().queue_set_reserve(coin, &rules_for(2));
     w.tie(&p, &w.thief);
     for _ in 0..8 {
         w.safe.note(&p.address);
-        assert_eq!(w.safe.ask(&p.address, &None), 0); // nobody names the coin
         w.days(7);
     }
     w.safe.note(&p.address);
+    p
+}
+
+/// A coin that waits at a pool's door used to be found only if somebody named it. With a wrong price on the
+/// shared list it cost the savers $80,000 of $100,000. Now the safe asks about every coin on that list.
+#[test]
+fn a_hidden_coin_with_a_price_is_found_without_anybody_naming_it() {
+    let w = world();
+    w.saver(100_000);
+    let p = pool_that_hides(&w, &overpriced_coin(&w));
+    assert_eq!(refusal(w.safe.try_carry(&p.address, &w.thief)), Refusal::RulesCanChange);
+    assert_eq!(w.safe.books().loose, w.safe.worth()); // nothing ever left home
+                                                      // Asking for real finishes the change, and then everybody can see the coin.
+    assert_eq!(w.safe.ask(&p.address, &None), Refusal::RulesCanChange as u32);
+    assert_eq!(w.safe.ask(&p.address, &None), Refusal::StrangeCoin as u32);
+}
+
+/// A coin without a price can hide, and do no harm. When it gets a price, the bell rings without its name.
+#[test]
+fn a_hidden_coin_that_gets_a_price_later_rings_the_bell() {
+    let w = world();
+    w.saver(100_000);
+    let coin = w.new_coin(&w.thief);
+    w.mint(&coin, &w.thief, 1_000_000 * USD);
+    let p = pool_that_hides(&w, &coin);
+    assert_eq!(w.safe.ask(&p.address, &None), 0);
     w.safe.carry(&p.address, &w.thief);
-    p.set_reserve(&fake);
-    w.grab(&p, &w.thief, &fake, 1_000 * USD);
+    assert_eq!(away(&w).round(), 80.0);
+    w.prices.set(&coin, &(1_000_000 * USD));
+    w.safe.ring(&w.bank, &p.address, &None);
+    assert!(w.safe.books().loose > 99_999 * USD);
+    assert_eq!(w.safe.books().place, None);
+}
+
+/// Naming such a coin works before it has a price, too.
+#[test]
+fn a_hidden_coin_without_a_price_can_be_named() {
+    let w = world();
+    w.saver(100_000);
+    let coin = w.new_coin(&w.thief);
+    let p = pool_that_hides(&w, &coin);
+    w.safe.carry(&p.address, &w.thief);
+    w.safe.ring(&w.bank, &p.address, &Some(coin));
+    assert!(w.safe.books().loose > 99_999 * USD);
+}
+
+/// A price list that cannot say what is on it cannot be checked, so no safe begins with one.
+#[test]
+fn a_price_list_that_cannot_name_its_coins_is_refused() {
+    let w = world();
+    let dumb = w.e.register(DumbList, ());
+    let p = w.pool(&w.team, &dumb, &w.coins(), REAL, 2_000_000, true);
+    w.mint(&w.cash.address, &w.team, USD);
+    w.e.mock_all_auths_allowing_non_root_auth();
+    let trusted = w.safe.rules().trusted;
+    let args = (w.team.clone(), p.address.clone(), w.cash.address.clone(), trusted, limits());
+    let made =
+        std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| w.e.register(OpenSafe, args)));
+    assert!(made.is_err());
+}
+
+/// OPEN. The one race that is left: the list gets the coin and its wrong price, and the thief is there before
+/// anybody rings. Only a second, independent price list would stop that.
+#[test]
+fn open_a_wrong_price_that_comes_later_is_a_race() {
+    let w = world();
+    w.saver(100_000);
+    let coin = w.new_coin(&w.thief);
+    w.mint(&coin, &w.thief, 1_000_000 * USD);
+    let p = pool_that_hides(&w, &coin);
+    w.safe.carry(&p.address, &w.thief);
+    w.prices.set(&coin, &(1_000_000 * USD));
+    p.set_reserve(&coin);
+    w.grab(&p, &w.thief, &coin, 1_000 * USD);
     w.others_run_first(&p);
     w.safe.ring(&w.bank, &p.address, &None);
     println!("open: ${} of $100,000 came home", w.safe.books().loose / USD);
