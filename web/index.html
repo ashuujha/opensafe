@@ -101,9 +101,14 @@
               <div class="pair" id="tools">
                 <button id="t-invite" aria-expanded="false" aria-controls="invite">Invite friends</button>
                 <button id="t-bill" aria-expanded="false" aria-controls="ask">Pay a bill</button>
-                <button id="t-put">Put in $100 more</button>
+                <button id="t-put" aria-expanded="false" aria-controls="more">Put in more</button>
                 <button id="t-take">Take my part back</button>
               </div>
+
+              <form class="drawer" id="more" hidden>
+                <fieldset class="chips" id="p-amount"><legend>How much more?</legend></fieldset>
+                <button class="big">Put it in</button>
+              </form>
 
               <form class="drawer" id="ask" hidden>
                 <label>What for? <input id="a-what" maxlength="24" value="Hotel" required /></label>

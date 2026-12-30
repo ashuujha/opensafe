@@ -1,12 +1,12 @@
-// Would the tests notice if a guard were missing? This switches off every guard of the safe, one at a time, in a
-// copy of the project, and runs all tests each time. At least one of them has to fail. It takes about twenty minutes.
-// `npm run guards -- 14 25` tries only these two.
+// Would the tests notice if a guard were missing? This switches off every guard of the safe and of the pots, one at a
+// time, in a copy of the project, and runs the tests each time. At least one of them has to fail. It takes about half an
+// hour. `npm run guards -- 14 25` tries only these two, and `npm run guards -- pot` only those of the pots.
 import { spawnSync } from "node:child_process";
 import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 
-const GUARDS = {
+const SAFE = {
   "questions.rs": [
     ["if !known_maker(e, rules, place) {", "if false {"],
     ["config.oracle != rules.feed", "false"],
@@ -64,14 +64,51 @@ const GUARDS = {
   ],
 };
 
+const signed = (head) => [`${head} {\n        who.require_auth();`, `${head} {`];
+// Missing here: the signatures of `make`, `enter` and `put`, because the dollar asks for the same one, and the last look
+// at what the safe has paid out, because it always pays enough.
+const POT = {
+  "lib.rs": [
+    signed("pub fn take(e: Env, id: u32, who: Address, shares: i128) -> i128"),
+    signed("pub fn ask(e: Env, id: u32, who: Address, to: Address, amount: i128, what: String) -> bool"),
+    signed("pub fn yes(e: Env, id: u32, who: Address, number: u32) -> bool"),
+    signed("pub fn no(e: Env, id: u32, who: Address, number: u32)"),
+    signed("pub fn lock(e: Env, id: u32, who: Address, locked: bool)"),
+    ["if pot.locked {", "if false {"],
+    ["e.crypto().ed25519_verify(&pot.door, &words, &pass);", "let _ = (&words, &pass);"],
+    ["(e.current_contract_address(), id, who.clone()).to_xdr(&e)", "(e.current_contract_address(), id, pot.members.get_unchecked(1).who).to_xdr(&e)"],
+    ["if seat(&pot, &who).is_some() {", "if false {"],
+    ["if shares <= 0 || shares > me.shares {", "if shares <= 0 {"],
+    ["if shares <= 0 || shares > me.shares {", "if shares > me.shares {"],
+    ["pot.members.set(at, me);\n        changed(&e, &mut pot);", "pot.members.set(at, me);"],
+    ["if amount <= 0 {\n            panic_with_error!(&e, No::TooSmall);", "if false {\n            panic_with_error!(&e, No::TooSmall);"],
+    ["changed(&e, &mut pot);\n        pot.bills += 1;", "pot.bills += 1;"],
+    ["if pot.bill.first().map(|bill| bill.number) != Some(number) {", "if pot.bill.is_empty() {"],
+    ["None => panic_with_error!(e, No::NotInThisPot),", "None => (0, pot.members.get_unchecked(0)),"],
+    ["if text.is_empty() || text.len() > most {", "if text.is_empty() {"],
+    ["if text.is_empty() || text.len() > most {", "if text.len() > most {"],
+    ["if pot.members.iter().any(|member| member.nick == nick) {", "if false {"],
+    ["if pot.members.len() >= MOST {", "if false {"],
+    ["if amount <= 0 {\n        panic_with_error!(e, No::TooSmall);", "if false {\n        panic_with_error!(e, No::TooSmall);"],
+    [".join(&here, &amount, &here);\n    changed(e, pot);", ".join(&here, &amount, &here);"],
+    [".join(&here, &amount, &here)", ".join(&here, &amount, who)"],
+    ["pot.members.iter().all(|member| member.yes)", "pot.members.iter().any(|member| member.yes)"],
+    ["(a * b + c - 1) / c", "a * b / c"],
+    ["if bill.amount > claim {", "if false {"],
+    ["if needs > all {", "if false {"],
+    ["position(|member| member.shares == 0)", "position(|_| false)"],
+    ["if pot.paid.len() == MEMORY {", "if false {"],
+  ],
+};
+
 const root = fileURLToPath(new URL("..", import.meta.url));
 const copy = mkdtempSync(`${tmpdir()}/opensafe-guards-`);
 const skip = /\/(node_modules|site|\.git|target\/debug)$/;
 cpSync(root, copy, { recursive: true, filter: (path) => !skip.test(path) });
 
-/** Runs all tests in the copy, and returns the names of those that failed. */
-function failures() {
-  const args = ["test", "-p", "attacks", "--no-fail-fast"];
+/** Runs the tests in the copy, and returns the names of those that failed. Only pot.rs knows the pots. */
+function failures(crate) {
+  const args = ["test", "-p", "attacks", "--no-fail-fast", ...(crate === "pot" ? ["--test", "pot"] : [])];
   const env = { ...process.env, STEPS: "250" };
   const run = spawnSync("cargo", args, { cwd: copy, env, encoding: "utf8", maxBuffer: 1e9 });
   const names = [...run.stdout.matchAll(/^test (\S+) \.\.\. FAILED/gm)].map((match) => match[1]);
@@ -80,21 +117,23 @@ function failures() {
 }
 
 if (failures().length) throw new Error("the tests fail before anything is switched off");
-const only = process.argv.slice(2).map(Number);
-const all = Object.entries(GUARDS).flatMap(([file, guards]) => guards.map((guard) => [file, ...guard]));
+const [first, ...rest] = process.argv.slice(2);
+const only = first === "pot" ? rest.map(Number) : process.argv.slice(2).map(Number);
+const every = (crate, files) => Object.entries(files).flatMap(([file, guards]) => guards.map((guard) => [crate, file, ...guard]));
+const all = [...(first === "pot" ? [] : every("opensafe", SAFE)), ...every("pot", POT)];
 let missed = 0;
 let tried = 0;
-for (const [index, [file, guard, without]] of all.entries()) {
+for (const [index, [crate, file, guard, without]] of all.entries()) {
   if (only.length && !only.includes(index + 1)) continue;
-  const path = `${copy}/contracts/opensafe/src/${file}`;
+  const path = `${copy}/contracts/${crate}/src/${file}`;
   const code = readFileSync(path, "utf8");
   if (!code.includes(guard)) throw new Error(`${file} has no "${guard}" any more`);
   writeFileSync(path, code.replace(guard, without));
-  const names = failures();
+  const names = failures(crate);
   writeFileSync(path, code);
   tried++;
   if (!names.length) missed++;
-  console.log(`${String(index + 1).padStart(2)}  ${names.length ? "noticed" : "MISSED "}  ${guard}  ${names.slice(0, 2).join(", ")}`);
+  console.log(`${String(index + 1).padStart(2)}  ${names.length ? "noticed" : "MISSED "}  ${guard.replace(/\s+/g, " ")}  ${names.slice(0, 2).join(", ")}`);
 }
 console.log(`\n${tried} guards switched off one at a time, ${missed} not noticed.`);
 process.exit(missed ? 1 : 0);

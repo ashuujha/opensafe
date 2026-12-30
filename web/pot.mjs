@@ -12,6 +12,7 @@ const $ = (id) => document.getElementById(id);
 const LOOK_AGAIN = 4; // seconds
 const YEAR = 31_536_000;
 const CHIPS = [50, 100, 200, 500];
+const MOST = 1_000; // dollars in one go: what the faucet gives
 const NAMES = { steady: "Steady", better: "Better", sunny: "Sunny", worthless: "Free Money", freeHands: "Trust Me", old: "Old Pool" };
 
 const record = await (await fetch("testnet.json")).json();
@@ -298,15 +299,20 @@ async function settle() {
   await hear(false).catch(() => {});
 }
 
+/** A few round amounts to tap, and a box for any other. Whoever uses one of them leaves the other. */
 function chips(id, chosen) {
+  const own = Object.assign(document.createElement("input"), { type: "number", inputMode: "decimal", min: 1, max: MOST, step: 0.01, placeholder: `Or any amount, up to $${MOST.toLocaleString("en-US")}`, ariaLabel: "Your own amount in dollars" });
+  own.addEventListener("input", () => $(id).querySelectorAll("[type=radio]").forEach((radio) => (radio.checked = !own.value && Number(radio.value) === chosen)));
+  $(id).addEventListener("change", (event) => event.target.type === "radio" && (own.value = ""));
   for (const dollars of CHIPS) {
     const label = document.createElement("label");
     const radio = Object.assign(document.createElement("input"), { type: "radio", name: id, value: dollars, checked: dollars === chosen });
     label.append(radio, `$${dollars}`);
     $(id).append(label);
   }
+  $(id).append(own);
 }
-const chosen = (id) => stroops($(id).querySelector("input:checked").value);
+const chosen = (id) => stroops(($(id).querySelector("[type=radio]:checked") ?? $(id).querySelector("[type=number]")).value);
 
 function enterPot(next) {
   pass = next;
@@ -377,14 +383,16 @@ $("t-lock").addEventListener("click", () => {
   });
 });
 
-$("t-put").addEventListener("click", () =>
-  doing("Putting in $100 more…", async () => {
-    const amount = stroops(100);
+$("more").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const amount = chosen("p-amount");
+  doing(`Putting in ${money(amount)} more…`, async () => {
     const { hash } = await pots.put(pass.id, await afford(amount), amount);
+    open();
     await settle();
-    say("Your $100 is in the pot. ", proof(hash));
-  }),
-);
+    say(`Your ${money(amount)} is in the pot. `, proof(hash));
+  });
+});
 
 $("t-take").addEventListener("click", () =>
   doing("Taking out your part, and only yours…", async () => {
@@ -477,7 +485,7 @@ $("b-no").addEventListener("click", () => {
 
 /** Opens one of them and closes the others. */
 function open(id) {
-  for (const [button, drawer] of [["t-invite", "invite"], ["t-bill", "ask"]]) {
+  for (const [button, drawer] of [["t-invite", "invite"], ["t-bill", "ask"], ["t-put", "more"]]) {
     $(drawer).hidden = drawer !== id || !$(drawer).hidden;
     $(button).setAttribute("aria-expanded", String(!$(drawer).hidden));
   }
@@ -485,6 +493,7 @@ function open(id) {
 }
 $("t-invite").addEventListener("click", () => open("invite"));
 $("t-bill").addEventListener("click", () => open("ask"));
+$("t-put").addEventListener("click", () => open("more"));
 
 const address = () => `${location.origin}${location.pathname}#${ticket(pass.id, pass.seed)}`;
 function invitation() {
@@ -533,6 +542,7 @@ async function arrive() {
 
 chips("m-amount", 200);
 chips("e-amount", 100);
+chips("p-amount", 100);
 begin();
 addEventListener("hashchange", arrive);
 $("ids").append("The pots on Stellar's test network: ", link(record.pots.id, explorer("contract", record.pots.id)), ". The safe behind them: ", link(record.opensafe.id, explorer("contract", record.opensafe.id)), ".");

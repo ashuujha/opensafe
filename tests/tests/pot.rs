@@ -311,6 +311,8 @@ fn a_bill_that_is_too_big_changes_nothing() {
     assert_eq!(p.pots.pot(&p.id), before);
     let huge = p.signed().try_ask(&p.id, &p.ashu, &p.hotel, &i128::MAX, &text(&p.w, "All"));
     assert!(huge.is_ok()); // he may ask for anything
+    p.signed().yes(&p.id, &p.riya, &2);
+    assert_eq!(why(p.signed().try_yes(&p.id, &p.sam, &2)), No::NotEnough);
     for amount in [0, -5] {
         let bill = p.signed().try_ask(&p.id, &p.ashu, &p.hotel, &amount, &text(&p.w, "Hotel"));
         assert_eq!(why(bill), No::TooSmall);

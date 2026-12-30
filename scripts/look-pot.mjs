@@ -35,9 +35,10 @@ class Friend {
     await this.page.click(`#${id}`);
     await this.page.waitForFunction(() => !document.querySelector(".panel button:disabled"), null, { timeout: 180_000 });
   }
-  async comesIn(nick) {
+  async comesIn(nick, amount) {
     await this.page.waitForFunction(() => /^Come into/.test(document.getElementById("e-title").innerText), null, { timeout: 60_000 });
     await this.page.fill("#e-nick", nick);
+    if (amount) await this.page.fill("#e-amount [type=number]", amount);
     await this.press("e-go");
   }
   async picture(what) {
@@ -72,10 +73,14 @@ const riya = await Friend.at("phone", { width: 390, height: 844 }, code);
 const sam = await Friend.at("small", { width: 360, height: 640 }, code);
 await riya.sees("the invitation", "e-who", /In it: Ashu\. Together \$200\.00/);
 await riya.picture("door");
-await Promise.all([riya.comesIn("Riya"), sam.comesIn("Sam")]);
+await Promise.all([riya.comesIn("Riya"), sam.comesIn("Sam", "62.50")]);
 await riya.sees("in", "said", /You are in/);
+await sam.press("t-put");
+await sam.page.fill("#p-amount [type=number]", "37.5");
+await sam.page.click("#more .big");
+await sam.sees("an amount of his own, twice", "said", /Your \$37\.50 is in the pot/);
 await sam.sees("three friends", "p-name", /Goa trip, 3 friends/);
-await ashu.sees("the others arrive on the laptop too", "news", /(Riya|Sam) put in \$100\.00.*(Riya|Sam) put in \$100\.00/);
+await ashu.sees("the others arrive on the laptop too", "news", /(?=.*Riya put in \$100\.00)(?=.*Sam put in \$62\.50)(?=.*Sam put in \$37\.50)/);
 await ashu.sees("all of it", "p-worth", /^\$(400\.00|399\.99)/);
 
 // Somebody has the number of the pot, but not the key. Then the pot is locked, and the right key does not help either.

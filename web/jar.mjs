@@ -15,7 +15,11 @@ const HAIR = [
 ];
 
 const cut = (text, most) => (text.length > most ? `${text.slice(0, most - 1)}…` : text);
-const money = (stroops) => `$${Math.round(Number(stroops) / 1e7).toLocaleString("en-US")}`;
+/** Whole dollars, or with cents if there are any. */
+const money = (stroops) => {
+  const cents = Math.round(Number(stroops) / 1e5);
+  return `$${(cents / 100).toLocaleString("en-US", { minimumFractionDigits: cents % 100 ? 2 : 0 })}`;
+};
 function make(name, props = {}, ...children) {
   const node = document.createElementNS(NS, name);
   for (const [key, value] of Object.entries(props)) node.setAttribute(key, value);
