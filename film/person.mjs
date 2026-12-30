@@ -96,7 +96,10 @@ class Window {
     await hand(...this.screen(box.x + box.width * fx, box.y + box.height * fy));
   }
   async press(selector, nth, fx, fy) {
-    await this.still(); await this.over(selector, nth, fx, fy); await pause(rand(0.18, 0.4));
+    await this.still();
+    const box = await this.page.locator(selector).nth(nth ?? 0).boundingBox();
+    if (box.y < 6 || box.y + box.height > (await this.page.evaluate(() => innerHeight)) - 12) { await this.wheelTo(selector, 430); await this.still(); }
+    await this.over(selector, nth, fx, fy); await pause(rand(0.18, 0.4));
     x("mousedown", 1); await pause(rand(0.07, 0.12)); x("mouseup", 1);
   }
   async type(selector, text) {
@@ -170,9 +173,8 @@ await phone.wheelTo("#t-run", 520); await pause(0.4);
 await phone.press("#t-run"); mark("run"); await pause(3.4); mark("first no");
 await wait(() => phone.says("said", "No, twice")); mark("no"); await pause(2.6);
 await wait(() => laptop.says("news", "Riya tried to run away")); mark("told"); await pause(1.2);
-await laptop.wheelTo("#feed", 420); await laptop.over("#news li", 0, 0.4, 0.5); await pause(1.8);
+await laptop.wheelTo("#feed", 300); await laptop.over("#news li", 0, 0.4, 0.5); await pause(1.8);
 
-await laptop.wheelTo(".arena", 6);
 await laptop.press("#t-bill"); await pause(0.6); await laptop.type("#a-amount", "200"); await pause(0.3);
 await laptop.press("#ask .big"); mark("ask");
 await wait(async () => { await laptop.settled(); await phone.says("bill", "wants to pay"); }); mark("bill");
