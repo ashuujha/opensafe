@@ -85,7 +85,7 @@ flowchart LR
   safe may be no more than a quarter of the pool. If others leave and we are more than 40% of it, anyone may cut us back
   to the quarter (`trim`).
 - **The roof.** A new safe takes in only so much, and a little more every week. Nobody can repair its code, so a mistake
-  in it should not find much money there in the first months.
+  in it should not find much money there in the first months. The price: somebody rich can fill a young safe alone.
 - **The count.** After every move the safe counts everything. If more than rounding is missing, all is undone.
 - **The pay.** Helpers get shares, only from real gain: what a pool cost the savers has to be earned back first. The
   last month of the pay stays at risk. When a rule broke, half of that goes to whoever rings the bell and half back to

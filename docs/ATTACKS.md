@@ -30,14 +30,15 @@ home in time". It does not, if the thief first borrows all the cash against good
 | [moving.rs](../tests/tests/moving.rs) | A rate pumped up for a minute, old readings, a pool that we would be too big for, our own weight on the rate, an empty pool, and a pool that answers everything well and then keeps one dollar in a hundred |
 | [bell.rs](../tests/tests/bell.rs) | Strange coins at the door, insurers who leave, pools that close, pools that pay nothing, pools with no cash |
 | [pay_and_keys.rs](../tests/tests/pay_and_keys.rs) | Helpers who want pay without gain, a stolen key, blowing up the price of a share, a loss in a pool |
-| [hostile_tests.rs](../tests/tests/hostile_tests.rs) | A stress test by a second AI assistant that had not written the safe: big visits in and out, pay while the savers lose, a helper who rings his own bell. Two of its attacks still work, and their names begin with `open_` |
+| [hostile_tests.rs](../tests/tests/hostile_tests.rs) | A stress test by a second AI assistant that had not written the safe: big visits in and out, pay while the savers lose, a helper who rings his own bell, a flash loan that makes us too big for a pool, a hidden coin with a wrong price. None of the five works any more. One race is left, and the name of its test begins with `open_` |
+| [roof.rs](../tests/tests/roof.rs) | More money than a young safe may take in, by the front door and by moving in |
 | [by_chance.rs](../tests/tests/by_chance.rs) | Savers, helpers and a thief who do whatever the dice say on six pools. After every step, nobody but the one who moved may have lost anything |
 | [testnet_story.rs](../tests/tests/testnet_story.rs) | A rehearsal of the testnet story, with one-minute weeks |
 
 ## Would the tests notice?
 
 A test that always passes proves nothing. So [scripts/guards.mjs](../scripts/guards.mjs) switches off the guards of the
-safe one at a time, 47 of them, and runs all the tests each time. Every time at least one test fails. The first round
+safe one at a time, 57 of them, and runs all the tests each time. Every time at least one test fails. The first round
 found four guards that no test noticed, and four new tests came out of that. `npm run guards` does it again, in about
 twenty minutes, and [GitHub keeps the logs](https://github.com/ashuujha/opensafe/actions/workflows/guards.yml) of its
 own runs.
