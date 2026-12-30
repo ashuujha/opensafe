@@ -16,9 +16,10 @@ Give it your address, and it tells you whether your savings are asleep and what 
 boss, new prices or a new coin, or loses money. It only looks: no login, no key, nothing to sign, nothing kept.
 
 **2. The safe, an experiment, on testnet.** The usual answer to sleeping savings is a manager or a bot that decides for
-everybody. OpenSafe has neither. A stranger tells the safe: "that pool pays more." The safe does not believe a word of it. It asks the pool six
-questions itself, moves a little money, counts it, and pays the stranger a tenth of what the savers earn *above*
-the old pool. When one of the six answers goes wrong later, anyone can ring the bell, and the money comes home.
+everybody. OpenSafe has neither. A stranger tells the safe: "that pool pays more." The safe does not believe a word of it.
+It asks the pool the same six questions itself, moves a little money, counts it, and pays the stranger a tenth of what the
+savers earn *above* the old pool. When one of the six answers goes wrong later, anyone can ring the bell, and the money
+comes home.
 
 There is no owner, no upgrade and no pause button.
 
@@ -221,8 +222,8 @@ at risk. The other half is what it costs him.
 ## What is new
 
 Moving savings between lenders is not new. [DeFindex](https://docs.defindex.io) does it on Stellar today, audited and with
-about [$17 million](https://defillama.com/protocol/defindex) inside. Whoever wants a savings vault now should look there, not
-here. This is where the two differ:
+about [$17 million](https://defillama.com/protocol/defindex) inside. Whoever wants a savings vault now should look there,
+not here. This is where the two differ:
 
 | | A DeFindex vault | OpenSafe |
 | --- | --- | --- |
