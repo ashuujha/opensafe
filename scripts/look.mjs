@@ -2,7 +2,7 @@
 // The workflow "demo page works" runs it. On your own computer: npm install --no-save playwright, npm start in
 // another window, and then CHANNEL=chrome npm run look.
 import { chromium } from "playwright";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 
 const address = `${process.env.PAGE ?? "http://localhost:8080/"}safe.html`;
 mkdirSync("look", { recursive: true });
@@ -10,7 +10,9 @@ const browser = await chromium.launch({ channel: process.env.CHANNEL });
 const problems = [];
 let pictures = 0;
 
-async function visit(name, viewport) {
+const record = JSON.parse(readFileSync(new URL("../deployments/testnet.json", import.meta.url)));
+
+async function visit(name, viewport, only) {
   const page = await browser.newPage({ viewport, deviceScaleFactor: 2 });
   page.on("pageerror", (error) => problems.push(`${name}: ${error}`));
   await page.goto(address);
@@ -21,7 +23,7 @@ async function visit(name, viewport) {
     await page.click(`#${id}`);
     await settled();
   };
-  const choose = (key) => page.locator("#places input[type=radio]").nth(["steady", "better", "worthless", "freeHands"].indexOf(key)).check();
+  const choose = (key) => page.locator("#places input[type=radio]").nth(["steady", "better", "sunny", "worthless", "freeHands"].indexOf(key)).check();
   const expect = (what, seen, wanted) => {
     console.log(`${name}  ${what}: ${seen}`);
     if (!wanted.test(seen)) problems.push(`${name}: ${what}: expected ${wanted}, saw "${seen}"`);
@@ -37,7 +39,39 @@ async function visit(name, viewport) {
   expect("the helper is on watch, so nothing is said about it", `"${await text("helper")}"`, /^""$/);
   expect("what happened so far", String(await page.locator("#story li a").count()), /^3$/);
   await picture();
-  for (const [key, wanted] of [["steady", /Six good/], ["better", /Six good/], ["worthless", /question 2/], ["freeHands", /question 5/]]) {
+  // The show, in the order that a visitor sees it. The money is really in Sunny when Sunny really closes.
+  const scene = async (what, mood, story, button) => {
+    await settled();
+    expect(what, `${await text("d-mood")}. ${await text("d-earns")} ${(await page.locator("#d-steps li").allInnerTexts()).slice(-3).join(" ")}`.replace(/\s+/g, " "), new RegExp(`${mood.source}.*${story.source}`));
+    expect("the next button", await text("d-go"), button);
+    await picture();
+  };
+  const sum = async () => Number((await text("d-count")).replace(/[$,]/g, ""));
+  await page.click("#d-go");
+  await scene("asleep", /Your money is asleep\. .*\$0\.00 a year/, /in a pool that has closed\. Look it up/, /^Wake it up$/);
+  expect("the money stands still", String(await sum()), /^1000$/);
+  await page.click("#d-go");
+  await scene("three robots", /Your money is working\. The safe earns \d\.\d\d% a year/, /Gullible brought Trust Me\. The safe said no at question 5.*Careful brought Sunny.*Look it up.*Your turn/, /^Now close the pool$/);
+  const [before] = [await sum(), await page.waitForTimeout(2500)];
+  expect("the money grows", String((await sum()) > before), /^true$/);
+  await page.click("#d-go");
+  await page.waitForFunction(() => /home/.test(document.getElementById("d-mood").innerText), null, { timeout: 60_000 });
+  expect("it saved itself", await text("d-earns"), /All of it, (after \d+ seconds?|before our robot got there)/);
+  await scene("working again", /Your money saved itself/, /You closed Sunny.*Careful rang the bell.*fetched everything home.*(works again|stays at home)/, /^Play it again$/);
+  expect("nothing is missing", String((await sum()) >= 1000), /^true$/);
+  await page.fill("#d-address", "hello");
+  await page.click("#d-send");
+  expect("a wrong wallet", await text("d-earns"), /not a wallet address/);
+  await page.fill("#d-address", record.people.anna);
+  await page.click("#d-send");
+  await settled();
+  expect("sent to a wallet", `${await text("d-mood")}. ${await text("d-earns")}`, /It is in your wallet\. \$1,000\.00 of play money, sent to G/);
+  expect("too wide by", String(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)), /^0$/);
+  if (only === "show") return page.close();
+
+  await page.click("#tab-steal");
+  await page.waitForTimeout(1200);
+  for (const [key, wanted] of [["steady", /Six good/], ["better", /Six good/], ["sunny", /Six good/], ["worthless", /question 2/], ["freeHands", /question 5/]]) {
     await choose(key);
     await press("ask");
     expect(`asking ${key}`, await text("verdict"), wanted);
@@ -49,10 +83,10 @@ async function visit(name, viewport) {
   await choose("worthless");
   await page.click("#carry");
   await page.waitForTimeout(300);
-  const locked = (await radios.nth(3).isDisabled()) && (await page.locator("#places input[type=text]").isDisabled());
-  await radios.nth(3).check({ force: true, timeout: 1500 }).catch(() => {});
+  const locked = (await radios.nth(4).isDisabled()) && (await page.locator("#places input[type=text]").isDisabled());
+  await radios.nth(4).check({ force: true, timeout: 1500 }).catch(() => {});
   await settled();
-  const stillChosen = await radios.nth(2).isChecked();
+  const stillChosen = await radios.nth(3).isChecked();
   const line = await page.locator("#log li").first().innerText();
   expect("switching pool during a call", `choices locked: ${locked}, Free Money still chosen: ${stillChosen}. ${line}`, /locked: true, Free Money still chosen: true\. Free Money: The safe says no\. Its prices/);
   // The same call by hand: the money is dragged out of the safe and dropped on the thief's stall.
@@ -66,11 +100,11 @@ async function visit(name, viewport) {
   await page.mouse.up();
   await settled();
   expect("dragging the money to the thief", `${await text("verdict")} Tries: ${await text("tries")}. Stolen: ${await text("stolen")}, ${await text("tricks")}`, /The safe says no.*Tries: 2\. Stolen: \$0\.00, stopped 2 times/);
-  await choose("better");
+  await choose("sunny");
   await press("ring");
   expect("ringing for no reason", await text("verdict"), /All is well/);
   await press("note");
-  expect("reading a meter", await text("verdict"), /Read the meter of Better/);
+  expect("reading a meter", await text("verdict"), /Read the meter of Sunny/);
   await picture();
 
   if (await page.locator("#movein").isVisible()) {
@@ -80,9 +114,9 @@ async function visit(name, viewport) {
     await picture();
     // The visitor's $1,000 came home. The first call lends most of it out, and the second has nothing left to move.
     await press("carry");
-    expect("sending the savings to Better", await text("verdict"), /The safe moved \$\d|already holds all/);
+    expect("sending the savings to Sunny", await text("verdict"), /The safe moved \$\d|already holds all/);
     await press("carry");
-    expect("sending them again", await text("verdict"), /Nothing moved: (Better already holds all it may hold for now|what is left to move is too little)/);
+    expect("sending them again", await text("verdict"), /Nothing moved: (Sunny already holds all it may hold for now|what is left to move is too little)/);
     await press("leave");
     expect("leaving", await text("mine"), /got \$1,000\.\d/);
   }
@@ -105,6 +139,7 @@ async function visit(name, viewport) {
 
 await visit("desk", { width: 1280, height: 720 });
 await visit("phone", { width: 390, height: 844 });
+await visit("small", { width: 360, height: 640 }, "show");
 await browser.close();
 if (problems.length) {
   console.error(`\n${problems.join("\n")}`);

@@ -35,13 +35,13 @@
         <div class="head">
         <h1 id="title" aria-label="Money that saves itself">Money that saves itself</h1>
         <p class="pitch">
-          An experiment with test money, live on Stellar. Wake $1,000 up, let three robots compete for it, and then close its
-          pool yourself. No wallet needed. Every step is a real call to the contract.
+          A live experiment with test money. Wake up $1,000, let three robots compete for it, then close its pool yourself.
+          No wallet needed.
         </p>
         </div>
 
-        <div class="tabs">
-          <button id="tab-show" aria-pressed="true">Watch it save itself</button>
+        <div class="tabs" id="show">
+          <button id="tab-show" aria-pressed="true">The show</button>
           <button id="tab-steal" aria-pressed="false">Steal it yourself</button>
         </div>
 
@@ -115,8 +115,8 @@
                   <path fill="#1a1110" d="M519 188L635 182 636 200 518 206ZM517 224L637 218 638 236 516 242ZM515 260L639 254 640 270 514 276Z" />
                   <g id="s-head">
                     <g id="s-antenna"><path stroke="#1a1110" stroke-width="6" d="M572 88L568 60" /><circle cx="567" cy="54" r="9" fill="#1a1110" /></g>
-                    <path fill="#a8dcf0" d="M524 92L622 85 628 160 520 164Z" />
-                    <path fill="#1a1110" d="M512 106L634 98 636 132 514 138Z" />
+                    <path id="s-face" fill="#a8dcf0" d="M524 92L622 85 628 160 520 164Z" />
+                    <path id="s-mask" fill="#1a1110" d="M512 106L634 98 636 132 514 138Z" />
                     <g id="s-eyes">
                       <circle cx="550" cy="119" r="12" fill="#fff" />
                       <circle cx="598" cy="116" r="12" fill="#fff" />
@@ -169,7 +169,7 @@
               <input id="d-address" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="G…" />
               <button id="d-send">Send the money there</button>
             </form>
-            <ol class="steps" id="d-steps"></ol>
+            <ol class="story" id="d-steps"></ol>
           </div>
           <div class="panel" id="steal">
             <fieldset class="window" id="places">
@@ -304,6 +304,7 @@
       <section class="limits">
         <h2>What it cannot stop</h2>
         <ul class="plain">
+          <li>A pool that closes while nobody watches. Somebody has to ring the bell. Here our own robots do.</li>
           <li>A price list that lies. The safe takes the same one as the pool that it started from.</li>
           <li>A fault in Blend itself, or loans in a pool that turn bad faster than its insurance.</li>
           <li>The issuer of a dollar coin, who can freeze it.</li>

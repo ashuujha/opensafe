@@ -176,6 +176,17 @@ h1 {
 }
 
 /* The show: the money, what it does, and the one button that comes next. */
+.panel.drill {
+  justify-content: flex-start;
+}
+@media (min-width: 60rem) {
+  [data-mode="show"] .show {
+    align-self: start;
+  }
+  [data-mode="show"] .arena {
+    background: var(--ink); /* under the stage, when the story beside it is longer */
+  }
+}
 .drill {
   display: flex;
   flex-direction: column;
@@ -218,11 +229,14 @@ h1 {
 .drill .big {
   margin-top: 0.5rem;
 }
-.drill .danger {
+.drill .big.danger {
   background: var(--red);
   color: var(--ink);
 }
-.steps {
+.drill .big.danger:hover {
+  background: var(--paper);
+}
+.story {
   margin: 0.9rem 0 0;
   padding: 0;
   list-style: none;
@@ -230,17 +244,17 @@ h1 {
   overflow-y: auto;
   border-top: 3px solid var(--ink);
 }
-.steps:empty {
+.story:empty {
   display: none;
 }
-.steps li {
+.story li {
   padding: 0.5rem 0 0.5rem 1.7rem;
   border-bottom: 2px solid var(--ink);
   background: radial-gradient(circle at 0.65rem 1.15rem, #0b7a4b 0.38rem, transparent 0.42rem);
   font-size: 0.95rem;
   line-height: 1.35;
 }
-.steps li.bad {
+.story li.bad {
   background: radial-gradient(circle at 0.65rem 1.15rem, var(--red) 0.38rem, transparent 0.42rem);
 }
 #d-wallet {
@@ -251,6 +265,11 @@ h1 {
 }
 #d-wallet[hidden] {
   display: none;
+}
+@media (max-width: 40rem) {
+  #d-wallet {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 #d-wallet label {
   grid-column: 1 / -1;
@@ -935,7 +954,7 @@ footer {
     align-items: center;
   }
   h1 {
-    font-size: clamp(5rem, 8.4vw, 7.2rem);
+    font-size: clamp(3.6rem, 6.3vw, 5.6rem);
   }
   .pitch {
     margin-top: 0;
@@ -1001,5 +1020,15 @@ footer {
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* On a phone the experiment begins sooner. */
+@media (max-width: 40rem) {
+  .game .tabs {
+    margin-top: 0.7rem;
+  }
+  .game .arena {
+    margin-top: 0.7rem;
   }
 }

@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Address, Contract, StrKey, nativeToScVal, xdr } from "@stellar/stellar-sdk";
 import { Refused } from "../web/chain.mjs";
-import { announcements, doorOf, watcher } from "../scripts/helper.mjs";
+import { announcements, doorOf, doorman, watcher } from "../scripts/helper.mjs";
 
 const address = (n) => StrKey.encodeContract(Buffer.alloc(32, n));
 const [POOL, OTHER, USD, XLM, FAKE] = [1, 2, 3, 4, 5].map(address);
@@ -162,4 +162,23 @@ test("the first look goes back as far as the network remembers, and later ones o
   assert.equal(net.asked.length, 3);
   assert.deepEqual(await look(), [FAKE]);
   assert.equal(net.asked.length, 4);
+});
+
+test("a Sunny that stays closed for two rounds is opened again", async () => {
+  let status = 0;
+  const calls = [];
+  const find = async () => ({
+    look: async () => ({ status }),
+    call: async (key, name, args) => (calls.push([name, args.status]), (status = args.status), { hash: "abc" }),
+  });
+  const sunny = { id: POOL, boss: OTHER, phrase: "everybody may have this" };
+  const look = await doorman(sunny, ME, () => {}, find);
+  await look();
+  status = 2; // somebody plays right now: that is no reason to open it
+  await look();
+  assert.deepEqual(calls, []);
+  await look();
+  assert.deepEqual(calls, [["set_status", 0]]);
+  await look();
+  assert.equal(calls.length, 1);
 });

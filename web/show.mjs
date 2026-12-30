@@ -29,10 +29,10 @@ export function show(record, page) {
     line.append(text);
     if (hash) line.append(" ", page.link("Look it up", hash));
     $("d-steps").append(line);
-    line.scrollIntoView({ block: "nearest", behavior: "smooth" });
-    return line;
+    $("d-steps").scrollTop = $("d-steps").scrollHeight; // only the list rolls, never the page
   };
   const wait = (text) => ($("d-earns").textContent = text);
+  const dollars = (value) => `$${(Number(value) / 1e7).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   const next = (label, danger) => {
     $("d-go").textContent = label;
     $("d-go").classList.toggle("danger", Boolean(danger));
@@ -55,10 +55,10 @@ export function show(record, page) {
     paint("");
     say("Your money", "Making you a throwaway account…");
     stage.cleared();
+    stage.dress();
     stage.stall("old", "Old Pool");
     stage.stock(false);
-    const [who] = await Promise.all([page.account(), drill.prepare()]);
-    const { hash } = await drill.sleep(who, wait);
+    const [{ hash }] = await Promise.all([page.account().then((who) => drill.sleep(who, wait)), drill.prepare()]);
     stage.stock(true);
     stage.snooze(true);
     paint("asleep");
@@ -82,8 +82,10 @@ export function show(record, page) {
     mood = "live";
 
     for (const [robot, key, pool] of ROBOTS) {
+      stage.dress(robot);
       await stage.stall(key, pool);
       say(`${robot} wants it`, `“Put it into ${pool}!”`);
+      await stage.shout(`${pool}!`);
       const answer = await drill.ask(key);
       await page.questions(answer, answer !== 0);
       if (!answer) break;
@@ -94,6 +96,7 @@ export function show(record, page) {
     say("Careful is right", "Six good answers. The safe moves the money itself…");
     const carried = await drill.carry("sunny", wait);
     await stage.sent();
+    stage.dress();
     stage.stock(true);
     await page.look();
     step("Careful brought Sunny. Six good answers, and the safe moved the money there.", carried.hash);
@@ -128,6 +131,7 @@ export function show(record, page) {
 
     say("Back to work", "Careful knows another good pool…");
     stage.cleared();
+    stage.dress("Careful");
     await stage.stall("better", "Better");
     try {
       const again = await drill.carry("better", wait);
@@ -138,6 +142,7 @@ export function show(record, page) {
       if (!(error instanceof Refused)) throw error;
       step("The money stays at home for now, where nobody can touch it.");
     }
+    stage.dress();
     await page.look();
     paint("working");
     say("Your money saved itself", page.rate() ? `It works again, and the safe earns ${a(page.rate())}.` : "It is safe at home.");
@@ -166,7 +171,7 @@ export function show(record, page) {
       wait("Out of the safe, and on to your wallet. Two calls, about ten seconds…");
       const { value, hash, parcel } = await drill.leave(await page.account(), address);
       mood = "still";
-      const sum = `$${(Number(value) / 1e7).toFixed(2)}`;
+      const sum = dollars(value);
       $("d-count").textContent = "$0.00";
       say("It is in your wallet", `${sum} of play money, sent to ${address.slice(0, 4)}…${address.slice(-4)}.`);
       step(parcel ? `${sum} wait for you as a claimable balance in TUSD. Your wallet may ask you to accept it.` : `${sum} in TUSD arrived in your wallet.`, hash);
@@ -183,6 +188,10 @@ export function show(record, page) {
   }
 
   let act = page.has() ? again : begin;
-  $("d-go").addEventListener("click", () => page.locked(async () => (act = await act()), failed));
+  $("d-go").addEventListener("click", () => {
+    const label = $("d-go").textContent;
+    next("Watch…");
+    return page.locked(async () => (act = await act()), (error) => (next(label, act === attack), failed(error)));
+  });
   $("d-wallet").addEventListener("submit", send);
 }

@@ -9,7 +9,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { nativeToScVal, scValToNative } from "@stellar/stellar-sdk";
-import { Deployed, Refused, newAccount, server, sleep } from "../web/chain.mjs";
+import { Deployed, Refused, keyOf, newAccount, server, sleep } from "../web/chain.mjs";
 
 const REFUSALS = { 10: "not a week in the window yet", 11: "does not pay more", 12: "we would be too big for it" };
 const PAUSE = 120; // seconds between rounds. A reading counts for five of the safe's one-minute weeks
@@ -116,6 +116,20 @@ export function doorOf(network, id, pool, listed) {
   };
 }
 
+/** Everybody may close Sunny, because its key is public. If it stays closed for two rounds, this opens it again. */
+export async function doorman(sunny, id, say, find = (address) => Deployed.find(address)) {
+  const [pool, boss, keeper] = [await find(sunny.id), await find(sunny.boss), keyOf(sunny.phrase)];
+  let closed = 0;
+  return async () => {
+    const { status } = await pool.look(id, "get_config");
+    closed = status > 1 ? closed + 1 : 0;
+    if (closed < 2) return;
+    const { hash } = await boss.call(keeper, "set_status", { status: 0 });
+    say(`opened Sunny again  ${hash}`);
+    closed = 0;
+  };
+}
+
 async function main() {
   const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url));
   const record = JSON.parse(read("deployments/testnet.json"));
@@ -135,8 +149,10 @@ async function main() {
     return [name, pool, doorOf(server, id, new Deployed(pool, code), listed)];
   });
   const round = watcher({ me, id, safe, pools, say });
+  const open = await doorman(record.pools.sunny, id, say);
   for (let number = 1; number <= rounds; number++) {
     // The network has its moments. A round that fails is no reason to stop watching.
+    await open().catch((error) => say(`could not look after Sunny: ${String(error.message).slice(0, 200)}`));
     await round().catch((error) => say(`round ${number} did not work: ${String(error.message).slice(0, 200)}`));
     if (number < rounds) await sleep(PAUSE);
   }

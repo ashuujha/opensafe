@@ -363,6 +363,20 @@ export const home = (some) =>
     await to(at, { bell: 0 }, 500);
   });
 
+/** The three robots of the show wear their own colours. Without a name it is the thief again. */
+const CLOTHES = { Greedy: ["#ffd84d", 1], Gullible: ["#ffb3c7", 1], Careful: ["#6ee7a0", 0] };
+export const dress = (name) =>
+  act(async () => {
+    const [skin, mask] = CLOTHES[name] ?? ["#a8dcf0", 1];
+    if ($("s-face").getAttribute("fill") === skin) return;
+    await to(at.robot, { x: 260 }, 200, into);
+    $("s-face").setAttribute("fill", skin);
+    $("s-mask").setAttribute("opacity", mask ? 1 : 0.14);
+    $("s-sack").parentNode.dataset.robot = name ?? "";
+    await to(at.robot, { x: 0 }, 300, back);
+  });
+export const shout = (text) => act(() => say("robot", text));
+
 /** The money sleeps in the stall, or wakes up. */
 export const snooze = (on) =>
   act(async () => {

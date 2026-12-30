@@ -93,6 +93,13 @@
   font: 900 clamp(1.5rem, 5vw, 2.1rem) / 1.1 var(--cut);
 }
 
+.wow {
+  background: var(--red);
+}
+.wow p {
+  max-width: 47rem;
+  margin-top: 0.8rem;
+}
 .pools {
   background: var(--paper);
 }
