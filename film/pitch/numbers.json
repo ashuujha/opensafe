@@ -1,0 +1,139 @@
+{
+ "read": "2026-12-30T05:05:45.907Z",
+ "headline": "7 pools have opened, 1 passes today",
+ "never": "4 pools never opened",
+ "pools": [
+  "Fixed v2.1 open $28.3 million in USDC, earning 4.75% a year",
+  "Fixed V2 closed to new loans $7.1 million in USDC, earning less than 0.01% a year",
+  "YieldBlox closed to new loans $49,906 in USDC, earning 2.62% a year. It lost savers' money once",
+  "Spectra PTs closed to new loans No USDC",
+  "Etherfuse frozen $5,475 in USDC, earning 0.05% a year",
+  "Orbit frozen No USDC",
+  "Forex frozen No USDC. It lost savers' money once"
+ ],
+ "example": "This is an example. The $2,000 are made up. The pools and the rates are real. Your money is asleep 2,000.00 USDC in Fixed V2 This pool is closed to new loans. Your savings earn less than 0.01% a year today. That is less than $0.20 in a year. In Fixed v2.1 the same coins earn 4.75% today. That is $95.00 in a year, if the rate stays. Fixed v2.1 passes all six safety questions. To move them, withdraw here and supply in Fixed v2.1. You do that yourself, in Blend's own app. Open Blend's app Check the address bar before you connect a wallet. It must say mainnet.blend.capital. OpenSafe never asks for a wallet or a key.",
+ "boxes": {
+  "address": [
+   57.59375,
+   277.03125,
+   625.234375,
+   58.09375
+  ],
+  "look": [
+   690.828125,
+   277.03125,
+   118.765625,
+   58.09375
+  ],
+  "example": [
+   57.59375,
+   343.125,
+   309.28125,
+   49.9375
+  ],
+  "card": [
+   57.59375,
+   449.4375,
+   752,
+   456.09375
+  ],
+  "blend": [
+   80.1875,
+   781.34375,
+   168.3125,
+   48
+  ],
+  "pools": [
+   0,
+   995.03125,
+   1280,
+   1002.609375
+  ],
+  "list": [
+   57.59375,
+   1208.609375,
+   1164.8125,
+   597.953125
+  ],
+  "count": [
+   57.59375,
+   1067.03125,
+   1164.8125,
+   64
+  ],
+  "pool0": [
+   62.59375,
+   1213.609375,
+   1154.8125,
+   81.421875
+  ],
+  "pool1": [
+   62.59375,
+   1295.03125,
+   1154.8125,
+   84.421875
+  ],
+  "pool2": [
+   62.59375,
+   1379.453125,
+   1154.8125,
+   84.421875
+  ],
+  "pool3": [
+   62.59375,
+   1463.875,
+   1154.8125,
+   84.421875
+  ],
+  "pool4": [
+   62.59375,
+   1548.296875,
+   1154.8125,
+   84.421875
+  ],
+  "pool5": [
+   62.59375,
+   1632.71875,
+   1154.8125,
+   84.421875
+  ],
+  "pool6": [
+   62.59375,
+   1717.140625,
+   1154.8125,
+   84.421875
+  ],
+  "alerts": [
+   0,
+   1997.640625,
+   1280,
+   570.09375
+  ],
+  "telegram": [
+   57.59375,
+   2235.734375,
+   217.546875,
+   48
+  ],
+  "news": [
+   57.59375,
+   2441.046875,
+   752,
+   54.6875
+  ],
+  "lines": [
+   [
+    357.453125,
+    601.546875,
+    383.453125,
+    20
+   ],
+   [
+    184.25,
+    660.546875,
+    273.171875,
+    20
+   ]
+  ]
+ }
+}
