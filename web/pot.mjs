@@ -234,6 +234,8 @@ async function hear(first) {
   const others = now.members.filter((member) => member.who !== myself());
   const asked = first ? now.members : others.length ? [others[turn++ % others.length]] : [];
   const tries = await Promise.all(asked.map((member) => pots.tries(id, member.who).catch(() => [])));
+  // Somebody came in after our last look at the pot, so we do not know the name yet.
+  if (news.some((item) => item.what === "put" && !seen.has(item.id) && !names[item.who])) await look();
   if (pass?.id !== id) return;
   from = next;
   tell([...news, ...tries.flat()].sort((a, b) => a.at - b.at), first);
