@@ -1,47 +1,47 @@
 {
  "marks": {
   "start": 1.602,
-  "open": 7.789,
-  "example": 13.056,
-  "result": 16.508,
-  "blend": 24.905,
-  "blend address": 28.638,
-  "blend closed": 32.487,
-  "pools": 35.495,
-  "alerts": 58.993,
-  "telegram": 61.844,
-  "telegram address": 66.086,
-  "telegram closed": 69.386,
-  "experiment": 88.268,
-  "drop": 95.79,
-  "refused": 105.346,
-  "home": 110.504,
-  "end": 112.906
+  "open": 7.732,
+  "example": 12.962,
+  "result": 16.777,
+  "blend": 25.14,
+  "blend address": 29.102,
+  "blend closed": 33.245,
+  "pools": 35.928,
+  "alerts": 59.649,
+  "telegram": 62.421,
+  "telegram address": 66.406,
+  "telegram closed": 69.9,
+  "experiment": 76.952,
+  "drop": 84.706,
+  "refused": 92.379,
+  "home": 97.507,
+  "end": 99.909
  },
  "waits": [
   [
-   6.199,
-   7.789
+   6.299,
+   7.732
   ],
   [
-   13.056,
-   14.038
+   12.962,
+   14.404
   ],
   [
-   24.905,
-   27.388
+   25.14,
+   28.114
   ],
   [
-   61.844,
-   65.052
+   62.421,
+   65.167
   ],
   [
-   87.175,
-   88.268
+   75.648,
+   76.952
   ],
   [
-   95.791,
-   105.346
+   84.706,
+   92.379
   ]
  ]
 }
