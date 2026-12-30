@@ -6,9 +6,6 @@
   font-size: clamp(3.1rem, 9.4vw, 6.6rem);
   margin-bottom: 1.2rem;
 }
-.check .top nav a {
-  white-space: nowrap;
-}
 .ask {
   padding-block: 1.4rem 3rem;
 }
@@ -208,13 +205,4 @@
 .limits .small {
   max-width: 47rem;
   margin-top: 1rem;
-}
-@media (max-width: 26rem) {
-  .check .top {
-    flex-wrap: wrap;
-    gap: 0 1rem;
-  }
-  .check nav {
-    gap: 0.9rem;
-  }
 }

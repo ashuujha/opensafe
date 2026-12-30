@@ -115,6 +115,16 @@ nav {
 }
 nav a {
   padding-block: 0.4rem;
+  white-space: nowrap;
+}
+@media (max-width: 32rem) {
+  .top {
+    flex-wrap: wrap;
+    gap: 0 1rem;
+  }
+  nav {
+    gap: 1rem;
+  }
 }
 
 /* ------------------------------------------------------------------------------------------- the game */
