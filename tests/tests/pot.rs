@@ -410,6 +410,21 @@ fn names_and_places_have_limits() {
     p.assert_backed(2);
 }
 
+/// A pot that lives for years does not grow for ever: it remembers the last five bills.
+#[test]
+fn only_the_last_bills_are_remembered() {
+    let p = party();
+    p.all_out(&p.riya);
+    p.all_out(&p.sam);
+    for dollars in 1..=7 {
+        assert!(p.ask(&p.ashu, &p.hotel, dollars)); // alone, one yes is enough
+    }
+    let paid = p.pots.pot(&p.id).paid;
+    let amounts: std::vec::Vec<i128> = paid.iter().map(|bill| bill.amount / USD).collect();
+    assert_eq!(amounts, [3, 4, 5, 6, 7]);
+    assert_eq!(p.w.cash.balance(&p.hotel), 28 * USD);
+}
+
 /// Three pots, everybody does whatever the dice say, and the pool earns, closes and opens. After every step, what
 /// the others did has not cost anybody more than dust.
 #[test]

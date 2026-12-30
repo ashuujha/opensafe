@@ -11,10 +11,10 @@ version) and Stellar CLI 30.0.1. The tests read the built chain code, so build b
 | Command | What it does |
 | --- | --- |
 | `stellar contract build` | Builds every contract into `target/wasm32v1-none/release` |
-| `cargo test` | 73 tests with the contracts as plain Rust: 57 of the safe, 16 of the pots |
+| `cargo test` | 74 tests with the contracts as plain Rust: 57 of the safe, 17 of the pots |
 | `cargo test -p attacks --features attacks/wasm` | The same tests with both as real chain code |
 | `WALKS=20 STEPS=600 cargo test -p attacks --test by_chance -- --nocapture` | Longer walks by chance |
-| `npm run guards` | Switches off every guard of the safe, one at a time, and shows which test notices. About twenty minutes |
+| `npm run guards` | Switches off every guard of the safe and of the pots, one at a time, and shows which test notices. About an hour. `npm run guards -- pot` for the pots alone |
 | `npm run verify` | Looks up every transaction in the record again, and compares the code of the safe and of the pots with your build |
 | `npm run test:js` | 53 tests of the pot's link and its thefts, of the helper, of the check of real pools, of its alarm, of the way to Telegram and of the show |
 | `npm run trip` | Three friends, one pot, two thefts and a hotel, without a page, on the live test network |
