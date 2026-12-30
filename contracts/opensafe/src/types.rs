@@ -48,6 +48,11 @@ pub struct Limits {
     pub week: u64,
     /// How long a helper's pay stays at risk, in seconds.
     pub pay_lock: u64,
+    /// The most the safe takes in on its first day, in dollars. Nobody can repair this code, so a mistake
+    /// in it may never have been worth more than this.
+    pub roof: i128,
+    /// By how much the roof rises every week.
+    pub rise: i128,
 }
 
 impl Limits {
@@ -55,7 +60,8 @@ impl Limits {
     pub fn make_sense(&self) -> bool {
         let part = |value: i128| (0..=WHOLE).contains(&value);
         let parts = [self.step, self.room, self.margin, self.floor, self.fee];
-        part(self.most) && self.most < WHOLE && parts.into_iter().all(part) && self.week > 0
+        let roof = self.roof >= SEED && self.rise >= 0;
+        part(self.most) && self.most < WHOLE && parts.into_iter().all(part) && self.week > 0 && roof
     }
 }
 
@@ -81,6 +87,8 @@ pub struct Rules {
     pub feed: Address,
     pub coins: Vec<Coin>,
     pub limits: Limits,
+    /// When the safe was made.
+    pub born: u64,
 }
 
 /// Where the money is and who is owed what.
@@ -171,6 +179,7 @@ pub enum Refusal {
     NotEnoughShares = 17,
     NoCashThereNow = 18,
     SenselessLimits = 19,
+    TooMuchForNow = 20,
 }
 
 #[contractevent]

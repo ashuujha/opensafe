@@ -235,6 +235,8 @@ const limits = {
   cut: 3_000_000,
   week: BigInt(WEEK),
   pay_lock: BigInt(2 * WEEK), // in real use: 30 days
+  roof: 100_000n * USD, // in real use: a few thousand dollars, until somebody has audited it
+  rise: 10_000n * USD,
 };
 await pay(issuer, team, usd, 1);
 const safe = await deploy(team, CODE.opensafe, {

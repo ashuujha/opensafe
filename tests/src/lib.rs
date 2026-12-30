@@ -76,6 +76,8 @@ pub fn limits() -> Limits {
         cut: 3_000_000,
         week: WEEK,
         pay_lock: MONTH,
+        roof: 1_000_000_000 * USD,
+        rise: 0,
     }
 }
 

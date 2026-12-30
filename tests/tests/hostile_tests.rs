@@ -404,6 +404,20 @@ fn a_price_list_that_cannot_name_its_coins_is_refused() {
     assert!(made.is_err());
 }
 
+/// The list grew so long that one call could not check it any more. Then nothing moves there, and what is there
+/// comes home: better at home than unchecked.
+#[test]
+fn a_price_list_that_is_too_long_to_check_sends_us_home() {
+    let MovedIn { w, p, .. } = moved_in(true);
+    assert_eq!(w.safe.ask(&p.address, &None), 0);
+    for _ in 0..41 {
+        w.prices.set(&w.new_coin(&w.team), &USD);
+    }
+    assert_eq!(w.safe.ask(&p.address, &None), Refusal::OtherPriceList as u32);
+    w.safe.ring(&w.bank, &p.address, &None);
+    assert_eq!(w.safe.books().place, None);
+}
+
 /// OPEN. The one race that is left: the list gets the coin and its wrong price, and the thief is there before
 /// anybody rings. Only a second, independent price list would stop that.
 #[test]

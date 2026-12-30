@@ -19,7 +19,9 @@ const GUARDS = {
     ["if !tied_hands(e, rules, &pool.get_admin()) {", "if false {"],
     ["Ok(_) => return Some(Refusal::RulesCanChange),", "Ok(_) => {}"],
     ["error.get_code() == NOT_YET", "error.get_code() == 9999"],
-    ["coins.iter().chain(hint)", "coins.iter().chain(hint.filter(|_| false))"],
+    ["coins.iter().chain(listed.iter()).chain(hint)", "coins.iter().chain(listed.iter()).chain(hint.filter(|_| false))"],
+    ["coins.iter().chain(listed.iter()).chain(hint)", "coins.iter().chain(hint)"],
+    ["if all.len() > MANY {", "if false {"],
     ["Ok(Ok(status)) if status <= OPEN => None", "Ok(Ok(_)) => None"],
   ],
   "money.rs": [
@@ -34,6 +36,8 @@ const GUARDS = {
     ["make_up(&mut books, rules.limits.fee, -gain, all)", "-gain"],
     ["if shares * all / books.total < amount - amount / 1_000_000 - 1 {", "if false {"],
     ["if !e.storage().persistent().has(&key) {", "if true {"],
+    ["if all + amount > roof(e, rules) {", "if false {"],
+    ["rules.limits.roof + rules.limits.rise * weeks as i128", "rules.limits.roof + 0 * weeks as i128"],
     ["if e.ledger().timestamp() >= from =>", "if e.ledger().timestamp() >= from || true =>"],
   ],
   "lib.rs": [
@@ -61,6 +65,14 @@ const GUARDS = {
     ["e.storage().persistent().remove(&Key::Window(place.clone()));", ""],
     ["now >= books.turn + rules.limits.pay_lock", "now >= books.turn"],
     ["None => (remembered, limits.floor * goal),", "None => (remembered, 0),"],
+    ["if questions::listed(&e, &rules.feed).is_none() {", "if false {"],
+    ["if away * WHOLE <= (others + away) * (room * FAR / 10) {", "if false {"],
+    ["if away * WHOLE <= (others + away) * (room * FAR / 10) {", "if away * WHOLE <= (others + away) * room {"],
+    ["away - others * room / (WHOLE - room)", "away - 0 * others * room / (WHOLE - room)"],
+    ["if books.loose == loose {", "if false {"],
+  ],
+  "types.rs": [
+    ["self.roof >= SEED && self.rise >= 0", "true"],
   ],
 };
 

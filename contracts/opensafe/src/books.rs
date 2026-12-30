@@ -73,9 +73,16 @@ pub fn leave_place(e: &Env, rules: &Rules, books: &mut Books) {
     books.base_until = e.ledger().timestamp() + rules.limits.pay_lock;
 }
 
+/// The most the safe may be worth when somebody puts money in. It rises every week.
+pub fn roof(e: &Env, rules: &Rules) -> i128 {
+    let weeks = (e.ledger().timestamp() - rules.born) / rules.limits.week;
+    rules.limits.roof + rules.limits.rise * weeks as i128
+}
+
 /// Turns arrived dollars into shares. `all` is what the safe was worth before they came.
 pub fn let_in(
     e: &Env,
+    rules: &Rules,
     books: &mut Books,
     all: i128,
     who: &Address,
@@ -84,6 +91,9 @@ pub fn let_in(
 ) -> i128 {
     if amount <= 0 || all <= 0 {
         panic_with_error!(e, Refusal::TooSmall);
+    }
+    if all + amount > roof(e, rules) {
+        panic_with_error!(e, Refusal::TooMuchForNow);
     }
     let shares = amount * books.total / all;
     // Rounding may never cost a saver more than a millionth of what he brings.

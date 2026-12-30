@@ -17,6 +17,7 @@ struct Tally {
     alarms: u64,
     thief_refused: u64,
     thief_allowed: u64,
+    cuts: u64,
     steps_with_money_away: u64,
     dollars_earned: i128,
 }
@@ -85,7 +86,7 @@ fn walk(seed: u64, steps: u64, tally: &mut Tally) {
             }
             ok as u64
         };
-        match dice.roll(16) {
+        match dice.roll(17) {
             0 | 1 => {
                 let amount = (dice.roll(60_000) as i128 + 1) * USD + dice.roll(9_999_999) as i128;
                 if signed.try_join(&savers[who], &amount, &savers[who]).is_ok() {
@@ -106,7 +107,7 @@ fn walk(seed: u64, steps: u64, tally: &mut Tally) {
             7 => tally.alarms += helper_did(w.safe.try_ring(&helper, &place, &named).is_ok()),
             8 => drop(w.safe.collect(&helper)),
             9 => {
-                let kind = if dice.roll(2) == 0 { BORROW } else { REPAY };
+                let kind = [BORROW, REPAY, WITHDRAW, SUPPLY][dice.roll(4) as usize];
                 let amount = (dice.roll(200_000) as i128 + 1) * USD;
                 let pool = pool::Client::new(&w.e, &place);
                 request(&pool, &w.bank, &[(kind, &cash.address, amount)]);
@@ -136,14 +137,15 @@ fn walk(seed: u64, steps: u64, tally: &mut Tally) {
                 }
             }
             14 => drop(signed.try_set_exit(&savers[who], &savers[who])),
+            15 => tally.cuts += w.safe.try_trim().is_ok() as u64,
             _ => {
                 let days = dice.roll(6);
                 unseen += days * DAY;
                 if unseen >= 6 * DAY {
                     unseen = days * DAY;
-                    let named = Some(strange.clone());
-                    if hidden_coin && w.safe.ask(&mine.address, &named) != 0 {
-                        let _ = w.safe.try_ring(&helpers[0], &mine.address, &named);
+                    // Whoever watches does not have to know which coin hides there.
+                    if hidden_coin && w.safe.ask(&mine.address, &None) != 0 {
+                        let _ = w.safe.try_ring(&helpers[0], &mine.address, &None);
                     }
                 }
                 places[..4].iter().for_each(|place| drop(w.safe.try_note(place)));

@@ -53,7 +53,8 @@ impl OpenSafe {
             let config = pool.get_reserve(&asset).config;
             coins.push_back(Coin { asset, c_factor: config.c_factor, l_factor: config.l_factor });
         }
-        let rules = Rules { cash, trusted, feed: pool.get_config().oracle, coins, limits };
+        let born = e.ledger().timestamp();
+        let rules = Rules { cash, trusted, feed: pool.get_config().oracle, coins, limits, born };
         if !questions::known_maker(&e, &rules, &first) {
             panic_with_error!(&e, Refusal::UnknownMaker);
         }
@@ -92,7 +93,7 @@ impl OpenSafe {
         who.require_auth();
         let (rules, mut books) = books::open(&e);
         let all = money::worth(&e, &rules, &books);
-        let shares = books::let_in(&e, &mut books, all, &who, amount, &exit);
+        let shares = books::let_in(&e, &rules, &mut books, all, &who, amount, &exit);
         token::Client::new(&e, &rules.cash).transfer(&who, e.current_contract_address(), &amount);
         books::close(&e, &books);
         Joined { who, amount, shares }.publish(&e);
@@ -120,7 +121,7 @@ impl OpenSafe {
         let before = cash.balance(&me);
         old.submit(&who, &who, &me, &wishes);
         let amount = cash.balance(&me) - before;
-        let shares = books::let_in(&e, &mut books, all, &who, amount, &exit);
+        let shares = books::let_in(&e, &rules, &mut books, all, &who, amount, &exit);
         books::close(&e, &books);
         Joined { who, amount, shares }.publish(&e);
         shares
@@ -357,6 +358,11 @@ impl OpenSafe {
     pub fn worth(e: Env) -> i128 {
         let (rules, books) = books::open(&e);
         money::worth(&e, &rules, &books)
+    }
+
+    /// The most the safe may be worth today when somebody puts money in.
+    pub fn roof(e: Env) -> i128 {
+        books::roof(&e, &books::open(&e).0)
     }
 
     /// What a saver would get today.
