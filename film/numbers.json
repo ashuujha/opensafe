@@ -1,9 +1,9 @@
 {
- "read": "2026-12-30T06:20:23.271Z",
+ "read": "2026-12-30T07:27:45.252Z",
  "headline": "7 pools have opened, 1 passes today",
  "never": "4 pools never opened",
  "pools": [
-  "Fixed v2.1 open $28.3 million in USDC, earning 4.74% a year",
+  "Fixed v2.1 open $28.4 million in USDC, earning 4.71% a year",
   "Fixed V2 closed to new loans $7.1 million in USDC, earning less than 0.01% a year",
   "YieldBlox closed to new loans $49,906 in USDC, earning 2.62% a year. It lost savers' money once",
   "Spectra PTs closed to new loans No USDC",
@@ -11,7 +11,7 @@
   "Orbit frozen No USDC",
   "Forex frozen No USDC. It lost savers' money once"
  ],
- "example": "This is an example. The $2,000 are made up. The pools and the rates are real. Your money is asleep 2,000.00 USDC in Fixed V2 This pool is closed to new loans. Your savings earn less than 0.01% a year today. That is less than $0.20 in a year. In Fixed v2.1 the same coins earn 4.74% today. That is $94.80 in a year, if the rate stays. Fixed v2.1 passes all six safety questions. To move them, withdraw here and supply in Fixed v2.1. You do that yourself, in Blend's own app. Open Blend's app Check the address bar before you connect a wallet. It must say mainnet.blend.capital. OpenSafe never asks for a wallet or a key.",
+ "example": "This is an example. The $2,000 are made up. The pools and the rates are real. Your money is asleep 2,000.00 USDC in Fixed V2 This pool is closed to new loans. Your savings earn less than 0.01% a year today. That is less than $0.20 in a year. In Fixed v2.1 the same coins earn 4.71% today. That is $94.20 in a year, if the rate stays. Fixed v2.1 passes all six safety questions. To move them, withdraw here and supply in Fixed v2.1. You do that yourself, in Blend's own app. Open Blend's app Check the address bar before you connect a wallet. It must say mainnet.blend.capital. OpenSafe never asks for a wallet or a key.",
  "boxes": {
   "address": [
    57.59375,
@@ -131,7 +131,7 @@
    [
     184.25,
     660.546875,
-    272.53125,
+    269.90625,
     20
    ]
   ]
