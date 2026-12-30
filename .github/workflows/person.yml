@@ -36,6 +36,6 @@ jobs:
           ls -la film
           git config user.name "Ashutosh"
           git config user.email "186135145+ashuujha@users.noreply.github.com"
-          git add -f film/person.mp4 film/person.json film/numbers.json film/stills || true
+          git add -f film/person.mp4 film/person.json film/numbers.json film/stills film/debug-*.png || true
           git commit -q -m "A screen recording of the live page" || true
           git pull -q --rebase origin film && git push -q origin HEAD:film

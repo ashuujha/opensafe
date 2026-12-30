@@ -5,7 +5,8 @@ import { spawn, execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 
 const LIVE = "ashuujha.github.io/opensafe";
-process.on("uncaughtException", (error) => { console.log("FAILED", error.message.slice(0, 400)); process.exit(1); });
+const picture = (name) => execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "x11grab", "-video_size", "1920x1080", "-i", process.env.DISPLAY, "-frames:v", "1", `film/debug-${name}.png`]);
+process.on("uncaughtException", (error) => { console.log("FAILED", error.message.slice(0, 400)); picture("failed"); process.exit(1); });
 const pause = (s) => new Promise((done) => setTimeout(done, s * 1000));
 const rand = (a, b) => a + Math.random() * (b - a);
 const x = (...args) => execFileSync("xdotool", args.map(String));
@@ -104,6 +105,8 @@ class Window {
   }
   /** Rolls the wheel, with the mouse over this window, until the element is where the eye wants it. */
   async wheelTo(selector, top = 90) {
+    const [left, right] = [this.origin[0], this.origin[0] + (await this.page.evaluate(() => innerWidth)) * this.scale];
+    if (at[0] < left + 20 || at[0] > right - 30) await hand((left + right) / 2 + rand(-60, 60), rand(430, 620)); // the wheel turns the window under the mouse
     for (let i = 0; i < 60; i++) {
       const [y, end, start] = await this.page.evaluate((s) => [document.querySelector(s).getBoundingClientRect().top, scrollY + innerHeight >= document.documentElement.scrollHeight - 2, scrollY < 2], selector);
       const off = y - top;
@@ -133,7 +136,7 @@ async function wait(job) {
 
 const laptop = await Window.at("ashu", [0, 0, 1390, 1080], [[300, 500], [1000, 900]]);
 const phone = await Window.at("friend", [1392, 0, 528, 1080], [[1500, 500], [1800, 900]], ["--app=data:text/html,<title>A friend's phone</title>"]);
-execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "x11grab", "-video_size", "1920x1080", "-i", process.env.DISPLAY, "-frames:v", "1", "film/debug-windows.png"]);
+picture("windows");
 await phone.find();
 await laptop.find();
 await phone.page.goto("data:text/html,<title>A friend's phone</title><body style='margin:0;background:%231a1110'>");
@@ -158,8 +161,8 @@ await laptop.over("#qr", 0, 0.5, 0.5); await pause(1.8);
 mark("scan");
 await phone.page.goto(laptop.page.url());
 await wait(() => phone.says("e-title", "^Come into")); mark("door"); await pause(1.2);
-await phone.type("#e-nick", "Riya"); await pause(0.3);
-await phone.press("#e-go");
+await phone.wheelTo("#e-title", 40); await phone.type("#e-nick", "Riya"); await pause(0.3);
+await phone.press("#e-go"); await pause(1); picture("coming");
 await wait(() => phone.says("said", "You are in")); mark("in");
 await wait(() => laptop.says("news", "Riya put in")); mark("both"); await pause(2.6);
 
