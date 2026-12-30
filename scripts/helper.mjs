@@ -13,6 +13,7 @@ import { Deployed, Refused, newAccount, server, sleep } from "../web/chain.mjs";
 
 const REFUSALS = { 10: "not a week in the window yet", 11: "does not pay more", 12: "we would be too big for it" };
 const PAUSE = 120; // seconds between rounds. A reading counts for five of the safe's one-minute weeks
+const NOTHING_TO_CUT = [14, 15]; // "all is well" and "nothing is away"
 const FULL = 0.79; // of the savings lent out: from here on there is nothing worth moving
 const ANNOUNCED = nativeToScVal("queue_set_reserve", { type: "symbol" }).toXdr("base64");
 
@@ -45,14 +46,14 @@ export function announcements(network, pool) {
 export function watcher({ me, id, safe, pools, say }) {
   const look = (name, args) => safe.look(id, name, args);
 
-  /** Tries something, and says why if the safe refuses. */
-  async function attempt(text, name, args) {
+  /** Tries something, and says why if the safe refuses, unless that was to be expected. */
+  async function attempt(text, name, args, expected = []) {
     try {
       const { hash } = await safe.call(me, name, args);
       say(`${text}  ${hash}`);
     } catch (error) {
       if (!(error instanceof Refused)) throw error;
-      say(`${text}: no, ${REFUSALS[error.code] ?? `reason ${error.code}`}`);
+      if (!expected.includes(error.code)) say(`${text}: no, ${REFUSALS[error.code] ?? `reason ${error.code}`}`);
     }
   }
 
@@ -84,6 +85,7 @@ export function watcher({ me, id, safe, pools, say }) {
         await attempt(`${name} ${wrong}, ringing the bell`, "ring", { who: id, place, hint });
       } else if (hint) say(`${name} ${wrong}, so I do not point at it`);
     }
+    if (place) await attempt("we are too big for this pool, taking some home", "trim", {}, NOTHING_TO_CUT);
     const paid = [];
     for (const [name, pool] of good) {
       await attempt(`read the meter of ${name}`, "note", { place: pool });

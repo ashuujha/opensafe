@@ -34,6 +34,7 @@ const REASONS = {
   16: "That amount is too small.",
   17: "You do not have that many shares.",
   18: "The pool has no cash right now.",
+  20: "The safe is full for now. It takes in only so much, and a little more every week.",
   1216: "Nothing moved: what is left to move is too little for the pool to take.", // Blend's own words for it
 };
 const reason = (code) => QUESTIONS[code - 1]?.[1] ?? REASONS[code] ?? `The pool answered with its own error ${code}.`;

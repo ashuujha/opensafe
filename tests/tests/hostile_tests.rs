@@ -404,6 +404,23 @@ fn a_price_list_that_cannot_name_its_coins_is_refused() {
     assert!(made.is_err());
 }
 
+/// Forty coins are the most the safe checks. One transaction on the main network may use 400 million instructions,
+/// 40 MB and 400 entries, so there is room to spare.
+#[test]
+fn the_longest_price_list_fits_into_one_transaction() {
+    let w = world();
+    w.saver(100_000);
+    w.weeks(3);
+    for _ in 0..38 {
+        w.prices.set(&w.new_coin(&w.team), &USD);
+    }
+    w.safe.carry(&w.good.address, &w.thief);
+    let used = w.e.cost_estimate().resources();
+    let entries = used.memory_read_entries + used.disk_read_entries + used.write_entries;
+    println!("{} million instructions, {entries} entries", used.instructions / 1_000_000);
+    assert!(used.instructions < 200_000_000 && used.mem_bytes < 30_000_000 && entries < 150);
+}
+
 /// The list grew so long that one call could not check it any more. Then nothing moves there, and what is there
 /// comes home: better at home than unchecked.
 #[test]

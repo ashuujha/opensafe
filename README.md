@@ -82,8 +82,10 @@ flowchart LR
 - **The window.** A new pool waits a week. Its rate comes from two readings of its own meter, at least a week
   apart, so a rate that is pumped up for a minute does not count.
 - **A little at a time.** A pool may hold a tenth more of the savings for each week in the window, up to 80%, and the
-  safe may be no more than a quarter of the pool. Both limits are checked at the moment the safe moves money, not in
-  between.
+  safe may be no more than a quarter of the pool. If others leave and we are more than 40% of it, anyone may cut us back
+  to the quarter (`trim`).
+- **The roof.** A new safe takes in only so much, and a little more every week. Nobody can repair its code, so a mistake
+  in it should not find much money there in the first months.
 - **The count.** After every move the safe counts everything. If more than rounding is missing, all is undone.
 - **The pay.** Helpers get shares, only from real gain: what a pool cost the savers has to be earned back first. The
   last month of the pay stays at risk. When a rule broke, half of that goes to whoever rings the bell and half back to
@@ -185,8 +187,8 @@ repair.
 **What it cannot stop**
 
 - A mistake in our own code. There is no upgrade, because whoever could upgrade could also take everything. If we find one,
-  savers have to leave, and a new safe has to be deployed. We did that once already, on 29 December, and it was only easy
-  because the money was play money.
+  savers have to leave, and a new safe has to be deployed. We did that twice already, on 29 and 30 December, and it was
+  only easy because the money was play money. The roof keeps a young safe small. It does not make the code right.
 - A price list that lies. The safe trusts the same one as the pool it started with. The real one of Fixed V2 knows three
   coins today, XLM, USDC and EURC, and the pools have all three already.
 - A fault in Blend itself, or loans that turn bad faster than a pool's insurance can cover.
@@ -194,20 +196,15 @@ repair.
 - A pool with no cash left. Savers wait until borrowers pay back. Only money that came in after the safe's last move
   can leave before that.
 
-A stress test on 29 December found five weaknesses in the rules of the safe itself. Three are closed, and
-[hostile_tests.rs](tests/tests/hostile_tests.rs) holds the attacks that worked before and fail now: a big visit that
-stopped the savings from earning, a helper who was paid while the savers lost, and a helper who rang the bell for his
-own pay. Two are open, and a test shows each of them:
+A stress test on 29 December found five weaknesses in the rules of the safe itself. All five attacks are in
+[hostile_tests.rs](tests/tests/hostile_tests.rs), and none of them works any more: a big visit that stopped the savings
+from earning, a helper who was paid while the savers lost, a helper who rang the bell for his own pay, a flash loan that
+made the safe 89% of a small pool (now the next visitor cuts it back to a quarter), and a coin hidden at a pool's door,
+which cost $80,000 of $100,000 (now the safe asks about every coin on the price list by itself).
 
-- The quarter limit can be passed by lending to the pool, moving the safe in and pulling out again, all in one
-  transaction. In a test, the safe became 89% of the pool.
-- A coin that waits at a pool's door, together with a wrong price for it on the shared list, can cost the savers most
-  of what is lent out: $80,000 of $100,000 in a test. Naming the coin in time stops it
-  ([this test](tests/tests/bell.rs) shows how), and the [helper](scripts/helper.mjs) now looks for such coins in every
-  round. That makes the weakness smaller. It does not close it: the helper reads what the pools announced, and Stellar's
-  servers forget that after about a week, while a coin can wait for months. A price oracle that lists its coins would
-  show him the older ones too, but ours on testnet is set by hand and cannot. A second, independent price list would
-  stop it too, and the safe has only one.
+One race is left, and [a test](tests/tests/hostile_tests.rs) shows it: the price list gets a new coin with a wrong price
+while that coin waits at the door of our pool, and the thief is there before anybody rings. The list of Fixed V2 holds
+three coins today, and its pools have all three already. Only a second, independent price list would close it.
 
 And one that no contract can close: a helper with a second address can ring under that name, and keep half of the pay
 at risk. The other half is what it costs him.

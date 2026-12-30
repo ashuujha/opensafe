@@ -49,7 +49,7 @@ const poolThatTakes = (id, ...coins) => ({
 });
 
 /** The safe, with its money in `place`. `waiting` are the coins at each pool's door. */
-function safeWith(place, waiting = {}, answers = {}) {
+function safeWith(place, waiting = {}, answers = {}, tooBig = false) {
   const calls = [];
   const wrong = (pool, hint) => answers[pool] ?? (waiting[pool]?.includes(hint) ? RULES_CAN_CHANGE : 0);
   return {
@@ -64,6 +64,7 @@ function safeWith(place, waiting = {}, answers = {}) {
     },
     call: async (_, name, args) => {
       calls.push([name, args]);
+      if (name === "trim" && !tooBig) throw new Refused("Error(Contract, #14)");
       if (name === "ring" && !wrong(args.place, args.hint)) throw new Refused("Error(Contract, #13)");
       return { hash: "00" };
     },
@@ -88,6 +89,17 @@ test("he rings for a coin that waits at the door of the safe's pool, and names i
   await round();
   assert.deepEqual(rings(safe), [{ who: ME, place: POOL, hint: FAKE }]);
   assert.match(log.join("\n"), /Better has the coin .* waiting at its door, ringing the bell/);
+});
+
+test("he takes some home when the safe is too big for its pool, and says nothing when it is not", async () => {
+  const big = safeWith(POOL, {}, {}, true);
+  const one = helperFor(big, network(HONEST));
+  await one.round();
+  assert.equal(big.calls.filter(([name]) => name === "trim").length, 1);
+  assert.match(one.log.join("\n"), /too big for this pool, taking some home/);
+  const other = helperFor(safeWith(POOL), network(HONEST));
+  await other.round();
+  assert.doesNotMatch(other.log.join("\n"), /too big/);
 });
 
 test("he does not point the safe back at that pool", async () => {
