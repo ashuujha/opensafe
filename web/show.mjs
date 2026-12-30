@@ -109,15 +109,20 @@ export function show(record, page) {
 
   async function attack() {
     say("You are closing the pool", "A real call, about five seconds…");
-    const guarding = drill.guard("sunny"); // the robot is watching already
+    // The robot is watching already. It may see the closed pool before our own call has come back.
+    let seen;
+    const noticed = new Promise((done) => (seen = done));
+    const guarding = drill.guard("sunny", seen);
     guarding.catch(() => {});
-    const closed = await drill.close();
+    const closing = drill.close();
+    await Promise.race([closing, noticed]);
     running = performance.now();
     paint("danger");
     $("d-mood").textContent = "The pool is closed!";
-    step("You closed Sunny, with the money inside.", closed.hash, true);
     await stage.slammed();
-    const rang = await guarding;
+    const closed = await closing;
+    step("You closed Sunny, with the money inside.", closed.hash, true);
+    const [rang] = await Promise.all([guarding, pause(2.5)]); // long enough to see what is going on
     running = 0;
     const seconds = rang.at ? Math.max(1, rang.at - closed.at) : 0;
     const time = seconds ? `after ${seconds} second${seconds === 1 ? "" : "s"}` : "before our robot got there: another helper was faster";

@@ -107,11 +107,12 @@ export class Drill {
 
   /**
    * The careful robot asks the safe again and again. As soon as an answer is wrong, it rings the bell. The safe looks
-   * for itself, and fetches the money.
+   * for itself, and fetches the money. `seen` hears about the wrong answer before the bell rings.
    */
-  async guard(name) {
+  async guard(name, seen = () => {}) {
     const place = this.id(name);
     while ((await this.ask(name)) === 0) await sleep(0.7);
+    seen();
     try {
       return await this.safe.call(this.robot, "ring", { who: this.robot.publicKey(), place, hint: undefined });
     } catch (error) {

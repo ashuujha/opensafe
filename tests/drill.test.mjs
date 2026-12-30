@@ -42,6 +42,9 @@ test("the robot rings only after the pool has closed", async () => {
   const rang = await guarding;
   assert.deepEqual(calls, ["set_status 2", "ring"]);
   assert.equal(rang.at - closed.at, 5);
+  let seen = 0;
+  await stand({ status: 2 }).drill.guard("sunny", () => seen++);
+  assert.equal(seen, 1);
 });
 
 test("another helper may be faster at the bell", async () => {
