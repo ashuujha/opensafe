@@ -93,6 +93,7 @@ let seen = new Set();
 let feed = [];
 let from;
 let turn = 0;
+let shut = 0; // when this visitor closed the pool, on the clock of the ledger
 
 const myself = () => memory.secret && Keypair.fromSecret(memory.secret).publicKey();
 const me = () => now?.members.find((member) => member.who === myself());
@@ -198,7 +199,8 @@ function tell(items, quietly) {
     const same = (other) => other.what === "tried" && other.who === item.who && Math.abs(other.at - item.at) < 60;
     if (item.what === "tried" && feed.some(same)) continue;
     feed.push(item);
-    if (quietly) continue;
+    // Whoever closed the pool has seen the rescue already, also if another helper was faster than ours.
+    if (quietly || (item.what === "rang" && Math.abs(item.at - shut) < 60)) continue;
     if (item.what === "put") jar.put(item.who);
     if (item.what === "took") jar.took(item.who);
     if (item.what === "paid") jar.paid(payee(item.who));
@@ -436,6 +438,7 @@ $("t-close").addEventListener("click", () =>
     const guarding = drill.guard("sunny");
     guarding.catch(() => {});
     const closed = await drill.close();
+    shut = closed.at;
     const rang = await guarding;
     if (rang.hash) seen.add(rang.hash);
     const [seconds] = await Promise.all([drill.seconds("sunny", sequence).catch(() => undefined), jar.closed()]);
