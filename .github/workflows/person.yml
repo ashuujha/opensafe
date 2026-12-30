@@ -26,6 +26,7 @@ jobs:
           # Telegram's page tries to open the Telegram app. There is none here, so Chrome need not ask about it.
           sudo mkdir -p /etc/opt/chrome/policies/managed
           echo '{"AutoLaunchProtocolsFromOrigins":[{"protocol":"tg","allowed_origins":["https://t.me"]}]}' | sudo tee /etc/opt/chrome/policies/managed/film.json
+          sudo ln -sf /bin/true /usr/bin/xdg-open # it would open another browser on top
           sleep 1
           node film/person.mjs
       - if: always()
@@ -35,6 +36,6 @@ jobs:
           ls -la film
           git config user.name "Ashutosh"
           git config user.email "186135145+ashuujha@users.noreply.github.com"
-          git add -f film/person.mp4 film/person.json film/numbers.json film/stills film/debug-*.png || true
+          git add -f film/person.mp4 film/person.json film/numbers.json film/stills || true
           git commit -q -m "A screen recording of the live page" || true
           git pull -q --rebase origin film && git push -q origin HEAD:film

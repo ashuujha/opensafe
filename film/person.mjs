@@ -1,5 +1,5 @@
 // Opens the live page in an ordinary Chrome window and uses it with the system's own mouse and keyboard, while
-// ffmpeg records the screen. The home page first, and the experiment for a few seconds at the end.
+// ffmpeg records the screen, from the first letter to the last click. The home page first, and the experiment for a few seconds at the end.
 import { chromium } from "playwright";
 import { spawn, execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
