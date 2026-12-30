@@ -137,7 +137,17 @@ fn walk(seed: u64, steps: u64, tally: &mut Tally) {
                 }
             }
             14 => drop(signed.try_set_exit(&savers[who], &savers[who])),
-            15 => tally.cuts += w.safe.try_trim().is_ok() as u64,
+            15 => {
+                // Now and then most of the others leave the place where the safe is, or come back.
+                if let (Some(place), true) = (w.safe.books().place, dice.roll(3) == 0) {
+                    let pool = pool::Client::new(&w.e, &place);
+                    let amount = (dice.roll(500_000) as i128 + 500_000) * USD;
+                    request(&pool, &w.bank, &[(REPAY, &cash.address, 5_000_000 * USD)]);
+                    let kind = if dice.roll(2) == 0 { WITHDRAW } else { SUPPLY };
+                    request(&pool, &w.bank, &[(kind, &cash.address, amount)]);
+                }
+                tally.cuts += w.safe.try_trim().is_ok() as u64;
+            }
             _ => {
                 let days = dice.roll(6);
                 unseen += days * DAY;
