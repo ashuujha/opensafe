@@ -67,6 +67,9 @@ export async function newAccount() {
   return key;
 }
 
+/** The key that belongs to a phrase. Only for a key that everybody may have. */
+export const keyOf = (phrase) => Keypair.fromRawEd25519Seed(hash(phrase));
+
 const lines = new Map(); // one line of work per account, so that its transactions never overtake each other
 const accounts = new Map();
 
