@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { nativeToScVal, xdr } from "@stellar/stellar-sdk";
-import { DOLLAR, FIRST, Ledger, POOLS, STATES, earns, judge, readPools, readSavings, reserve } from "../web/blend.mjs";
+import { DOLLAR, FIRST, Ledger, MAKERS, POOLS, STATES, earns, judge, newPools, readPools, readSavings, reserve } from "../web/blend.mjs";
 import { changes, feed, reading } from "../scripts/watch.mjs";
 
 const kept = JSON.parse(readFileSync(new URL("real_ledger.json", import.meta.url)));
@@ -21,7 +21,7 @@ const server = ({ extra = {}, busy = false } = {}) => ({
     const entries = keys
       .map((key) => key.toXdr("base64"))
       .filter((key) => all[key])
-      .map((key) => ({ key: xdr.LedgerKey.fromXdr(key, "base64"), val: xdr.LedgerEntryData.fromXdr(all[key][0], "base64") }));
+      .map((key) => ({ key: xdr.LedgerKey.fromXdr(key, "base64"), val: xdr.LedgerEntryData.fromXdr(all[key][0], "base64"), liveUntilLedgerSeq: all[key][2] }));
     return { entries, latestLedger: kept.ledger };
   },
 });
@@ -88,16 +88,26 @@ test("the rate follows Blend's three slopes", () => {
 });
 
 const SOMEBODY = "CA7QYNF7SOWQ3GLR2BGMZEHXAVIRZA4KVWLTJJFC7MGXUA74P7UJUWDA"; // made up for these tests
+/** One made-up entry in the ledger of a pool. */
+function entry(pool, key, val, { how = "persistent", until } = {}) {
+  const contract = nativeToScVal(pool, { type: "address" }).value;
+  const durability = xdr.ContractDataDurability[how];
+  const where = xdr.LedgerKey.contractData(new xdr.LedgerKeyContractData({ contract, key, durability }));
+  const ext = xdr.ExtensionPoint.fromXdr("AAAAAA==", "base64");
+  const what = xdr.LedgerEntryData.contractData(new xdr.ContractDataEntry({ ext, contract, key, durability, val }));
+  return { [where.toXdr("base64")]: [what.toXdr("base64"), 1, until] };
+}
 function positions(pool, { supply = {}, collateral = {}, liabilities = {} }) {
   const map = (held) => xdr.ScVal.scvMap(Object.entries(held).map(([index, amount]) => new xdr.ScMapEntry({ key: nativeToScVal(Number(index), { type: "u32" }), val: nativeToScVal(amount, { type: "i128" }) })));
   const field = (name, held) => new xdr.ScMapEntry({ key: xdr.ScVal.scvSymbol(name), val: map(held) });
   const key = xdr.ScVal.scvVec([xdr.ScVal.scvSymbol("Positions"), nativeToScVal(SOMEBODY, { type: "address" })]);
-  const contract = nativeToScVal(pool, { type: "address" }).value;
-  const durability = xdr.ContractDataDurability.persistent;
-  const val = xdr.ScVal.scvMap([field("collateral", collateral), field("liabilities", liabilities), field("supply", supply)]);
-  const where = xdr.LedgerKey.contractData(new xdr.LedgerKeyContractData({ contract, key, durability }));
-  const what = xdr.LedgerEntryData.contractData(new xdr.ContractDataEntry({ ext: xdr.ExtensionPoint.v0?.() ?? xdr.ExtensionPoint["0"], contract, key, durability, val }));
-  return { [where.toXdr("base64")]: [what.toXdr("base64"), 1] };
+  return entry(pool, key, xdr.ScVal.scvMap([field("collateral", collateral), field("liabilities", liabilities), field("supply", supply)]));
+}
+/** A change of rules for a coin that waits at a pool's door since late December. */
+function atTheDoor(pool, coin, until) {
+  const key = xdr.ScVal.scvVec([xdr.ScVal.scvSymbol("ResInit"), nativeToScVal(coin, { type: "address" })]);
+  const from = new xdr.ScMapEntry({ key: xdr.ScVal.scvSymbol("unlock_time"), val: nativeToScVal(1_799_000_000n, { type: "u64" }) });
+  return entry(pool, key, xdr.ScVal.scvMap([from]), { how: "temporary", until });
 }
 
 test("it finds somebody's savings, and says what they are worth now", async () => {
@@ -126,6 +136,44 @@ test("when one public server is busy, the next one is asked", async () => {
   await assert.rejects(readPools(new Ledger([server({ busy: true })]), ids), /too many requests/);
 });
 
+test("a change that waits at the door is seen, and one that ran out is not", async () => {
+  const AQUA = "CAUIKL3IYGMERDRUN6YSCLWVAKIFG5Q4YJHUKM4S4NJZQIA3BAS6OJPK";
+  const { pool, first } = await world({ extra: atTheDoor(OPEN, AQUA, kept.ledger + 1) });
+  const [ok, why] = judge(pool(OPEN), true, first)[4];
+  assert.equal(ok, false);
+  assert.match(why, /A change waits at the door: AQUA, from 3 January/);
+  const old = await world({ extra: atTheDoor(OPEN, AQUA, kept.ledger - 1) });
+  assert.equal(goodOf(old.pool(OPEN), old.first), "yyyyyy");
+});
+
+test("a new boss at the door is seen", async () => {
+  const extra = entry(OPEN, xdr.ScVal.scvSymbol("PropAdmin"), nativeToScVal(SOMEBODY, { type: "address" }), { how: "temporary" });
+  const { pool, first } = await world({ extra });
+  assert.match(judge(pool(OPEN), true, first)[4][1], /A new boss waits at the door \(CA7Q…UWDA\)/);
+});
+
+test("new pools are found, page after page", async () => {
+  const latest = 50_000;
+  const made = { 12_000: ids[3], 47_000: SOMEBODY };
+  const asked = [];
+  const network = {
+    getHealth: async () => ({ oldestLedger: 20_000 - 10_000 }),
+    getEvents: async ({ startLedger, cursor, filters }) => {
+      assert.deepEqual(filters[0].contractIds, MAKERS);
+      const from = startLedger ?? Number(BigInt(cursor.split("-")[0]) >> 32n) + 1;
+      asked.push(from);
+      const to = Math.min(from + 9_999, latest);
+      const events = Object.entries(made).filter(([at]) => at >= from && at <= to).map(([, id]) => ({ value: nativeToScVal(id, { type: "address" }) }));
+      return { events, latestLedger: latest, cursor: `${BigInt(to) << 32n}-0000000000` };
+    },
+  };
+  assert.deepEqual(await newPools(new Ledger([network])), { ids: [ids[3], SOMEBODY], until: latest });
+  assert.ok(asked.length > 3);
+  asked.length = 0;
+  assert.deepEqual(await newPools(new Ledger([network]), 49_000), { ids: [], until: latest });
+  assert.deepEqual(asked, [49_000]);
+});
+
 // ------------------------------------------------------------------------------------------- the alarm
 
 const twice = async (change) => {
@@ -150,6 +198,8 @@ test("the alarm rings for a new boss, new prices, a new coin and a loss", async 
   const boss = await twice((pool) => Object.assign(pool, { boss: SOMEBODY, bossCode: "00" }));
   assert.match(boss.join(" "), /has a new boss: CA7Q…UWDA/);
   assert.match((await twice((pool) => (pool.config.oracle = SOMEBODY))).join(" "), /uses another price list/);
+  assert.match((await twice((pool) => (pool.nextBoss = SOMEBODY))).join(" "), /is about to get a new boss: CA7Q…UWDA/);
+  assert.match((await twice((pool) => pool.waiting.push({ coin: DOLLAR, from: 1 }))).join(" "), /a change for USDC waits at the door/);
   assert.match((await twice((pool) => pool.coins.push({ ...pool.coins[0], coin: SOMEBODY }))).join(" "), /takes a new coin: CA7Q…UWDA/);
   const loss = await twice((pool) => (dollars(pool).data.b_rate = (dollars(pool).data.b_rate * 9n) / 10n));
   assert.deepEqual(loss, ["Fixed v2.1 lost money: savings in USDC are worth 10.0% less than an hour ago."]);

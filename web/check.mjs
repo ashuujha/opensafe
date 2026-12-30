@@ -25,7 +25,7 @@ const QUESTIONS = [
   "Can anybody change its rules?",
   "Is it open and insured?",
 ];
-const NEWS = "https://raw.githubusercontent.com/ashuujha/opensafe/watch/news.json";
+const ALARM = "https://raw.githubusercontent.com/ashuujha/opensafe/watch/";
 
 // What the ledger of a pool cannot tell.
 const AFTERWARDS = {
@@ -57,11 +57,22 @@ const amountOf = (amount, coin) => `${number(amount, amount < 1000 ? 2 : 0)} ${n
 const ledger = new Ledger();
 let world; // { pools: [{ id, title, answers, ... }], first }
 
+/** The pools that the alarm has found since the census. Without the alarm, the page still knows the first eleven. */
+async function foundSince() {
+  try {
+    const { more = {} } = await (await fetch(`${ALARM}latest.json`)).json();
+    return Object.fromEntries(Object.entries(more).filter(([id]) => StrKey.isValidContract(id)));
+  } catch {
+    return {};
+  }
+}
+
 async function readAll() {
-  const pools = await readPools(ledger, Object.keys(POOLS));
+  const titles = { ...(await foundSince()), ...POOLS };
+  const pools = (await readPools(ledger, Object.keys(titles))).filter(({ unreadable }) => !unreadable);
   const first = pools.find(({ id }) => id === FIRST);
-  // Blend's factories know these eleven. A factory never forgets a pool, so that needs no asking again.
-  for (const pool of pools) Object.assign(pool, { title: POOLS[pool.id], answers: judge(pool, true, first) });
+  // Blend's factories made all of these. A factory never forgets a pool, so that needs no asking again.
+  for (const pool of pools) Object.assign(pool, { title: titles[pool.id], answers: judge(pool, true, first) });
   return { pools, first };
 }
 
@@ -188,7 +199,7 @@ async function lookAt(text) {
       return showPool(pool);
     }
   }
-  note("Nothing in Blend here", `${brief(text)} has no savings in these eleven pools.`);
+  note("Nothing in Blend here", `${brief(text)} has no savings in these ${world.pools.length} pools.`);
 }
 
 function showPool(pool) {
@@ -240,7 +251,7 @@ readAll()
     $("read").textContent = "Stellar's public servers did not answer. Load the page again in a minute.";
   });
 
-fetch(NEWS)
+fetch(`${ALARM}news.json`)
   .then((answer) => (answer.ok ? answer.json() : []))
   .then((news) => {
     const lines = news.slice(0, 6).map(({ time, text }) => {

@@ -72,7 +72,10 @@ export class Ledger {
     for (let i = 0; i < keys.length; i += 180) {
       const { entries, latestLedger } = await this.ask((server) => server.getLedgerEntries(...keys.slice(i, i + 180)));
       this.number = latestLedger;
-      for (const { key, val } of entries) found.set(key.toXdr("base64"), val.value);
+      for (const { key, val, liveUntilLedgerSeq } of entries) {
+        const over = liveUntilLedgerSeq !== undefined && liveUntilLedgerSeq < latestLedger;
+        if (!over) found.set(key.toXdr("base64"), val.value);
+      }
     }
     return keys.map((key) => found.get(key.toXdr("base64")));
   }
@@ -105,6 +108,24 @@ const own = (entry) => {
   return { code: codeOf(held), ...Object.fromEntries(pairs.map(([key, value]) => [String(key), value])) };
 };
 
+/**
+ * What waits at the doors of pools. A change of Blend's rules waits for a week, and then until somebody lets it
+ * in. A contract cannot see it wait. The ledger can, for whoever knows which coin to ask about, so this asks
+ * about every coin that any of the pools takes, and about a new boss.
+ */
+async function readDoors(ledger, ids, coins) {
+  const keys = ids.flatMap((id) => [
+    kept(id, symbol("PropAdmin"), "temporary"),
+    ...coins.map((coin) => kept(id, about("ResInit", coin), "temporary")),
+  ]);
+  const seen = await ledger.values(keys);
+  return ids.map((_, i) => {
+    const [boss, ...changes] = seen.slice(i * (coins.length + 1), (i + 1) * (coins.length + 1));
+    const waiting = changes.flatMap((change, k) => (change ? [{ coin: coins[k], from: Number(change.unlock_time) }] : []));
+    return { waiting, nextBoss: boss };
+  });
+}
+
 /** Everything that the ledger says about some pools. */
 export async function readPools(ledger, ids) {
   const holds = (await ledger.read(ids.map(instance))).map(own);
@@ -120,13 +141,14 @@ export async function readPools(ledger, ids) {
   const seen = await ledger.read([...people.map(account), ...machines.map(instance)]);
   const accounts = new Map(people.map((who, i) => [who, seen[i]]));
   const codes = new Map(machines.map((who, i) => [who, seen[people.length + i] && codeOf(seen[people.length + i].val.value)]));
+  const doors = await readDoors(ledger, ids, [...new Set([...Object.keys(COINS), ...lists.flatMap((list) => list ?? [])])]);
   let next = 0;
   return ids.map((id, i) => {
     const held = holds[i];
     if (!held?.Config) return { id, unreadable: true };
     const coins = (lists[i] ?? []).map((coin) => ({ coin, config: facts[next++], data: facts[next++] }));
     const boss = held.Admin;
-    return { id, called: held.Name, config: held.Config, boss, account: accounts.get(boss), bossCode: codes.get(boss), coins };
+    return { id, called: held.Name, config: held.Config, boss, account: accounts.get(boss), bossCode: codes.get(boss), coins, ...doors[i] };
   });
 }
 
@@ -195,7 +217,12 @@ export function keysOf(account) {
   return { keys: weights.length, needed: count };
 }
 
-function boss({ account, bossCode, boss: who }) {
+function boss({ account, bossCode, boss: who, waiting = [], nextBoss }) {
+  if (nextBoss) return [false, `Yes. A new boss waits at the door (${brief(nextBoss)}).`];
+  if (waiting.length) {
+    const day = (from) => new Date(from * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
+    return [false, `Yes. A change waits at the door: ${waiting.map(({ coin, from }) => `${nameOf(coin)}, from ${day(from)}`).join("; ")}.`];
+  }
   if (account) {
     const { keys, needed } = keysOf(account);
     if (!needed) return [true, "No. The key of the account that ran it was thrown away."];
@@ -241,6 +268,25 @@ export function judge(pool, made, first) {
 export async function madeByBlend(ledger, id) {
   const answers = await Promise.all(MAKERS.map((maker) => ledger.look(maker, "is_pool", Address.fromString(id).toScVal())));
   return answers.includes(true);
+}
+
+/**
+ * Pools that Blend's makers have made since a ledger, or for as long as the network's servers remember, which is
+ * about a week. Returns their addresses and the ledger up to which this looked.
+ */
+export async function newPools(ledger, since = 0) {
+  const topics = [[symbol("deploy").toXdr("base64"), "**"]];
+  const filters = [{ type: "contract", contractIds: MAKERS, topics }];
+  const found = new Set();
+  const { oldestLedger } = await ledger.ask((server) => server.getHealth());
+  let from = { startLedger: Math.max(since, oldestLedger + 100) };
+  for (;;) {
+    const page = await ledger.ask((server) => server.getEvents({ ...from, filters, limit: 1000 }));
+    for (const { value } of page.events) found.add([scValToNative(value)].flat()[0]);
+    const at = Number(BigInt(page.cursor.split("-")[0]) >> 32n); // the upper half of a cursor is its ledger
+    if (at >= page.latestLedger - 1) return { ids: [...found], until: page.latestLedger };
+    from = { cursor: page.cursor };
+  }
 }
 
 /** What somebody has in these pools. Loans count too, because they have to be paid back before leaving. */

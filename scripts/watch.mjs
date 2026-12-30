@@ -3,7 +3,7 @@
 // workflow "alarm" runs this about once an hour and keeps the folder on the branch "watch".
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { FIRST, Ledger, POOLS, STATES, brief, earns, judge, nameOf, readPools, reserve } from "../web/blend.mjs";
+import { FIRST, Ledger, POOLS, STATES, brief, earns, judge, nameOf, newPools, readPools, reserve } from "../web/blend.mjs";
 
 const PAGE = "https://ashuujha.github.io/opensafe/check.html";
 const LOSS = 0.001; // a share that lost more than a tenth of a percent since the last reading
@@ -20,6 +20,8 @@ export function reading(pools, titles, ledger, time) {
       state: STATES[pool.config.status],
       answers: judge(pool, true, first).map(([ok]) => ok),
       boss: pool.boss,
+      nextBoss: pool.nextBoss,
+      waiting: pool.waiting,
       prices: pool.config.oracle,
       coins: pool.coins.map((entry) => {
         const { inside, used, worth } = reserve(entry);
@@ -40,6 +42,10 @@ export function changes(before, after) {
     }
     if (old.state !== pool.state) news.push(`${pool.name} was ${old.state}. Now it is ${pool.state}.`);
     if (old.boss !== pool.boss) news.push(`${pool.name} has a new boss: ${brief(pool.boss)}.`);
+    if (pool.nextBoss && old.nextBoss !== pool.nextBoss) news.push(`${pool.name} is about to get a new boss: ${brief(pool.nextBoss)}.`);
+    for (const { coin } of pool.waiting ?? []) {
+      if (!old.waiting?.some((one) => one.coin === coin)) news.push(`${pool.name}: a change for ${nameOf(coin)} waits at the door.`);
+    }
     if (old.prices !== pool.prices) news.push(`${pool.name} uses another price list: ${brief(pool.prices)}.`);
     for (const { coin, name, worth } of pool.coins) {
       const was = old.coins.find((one) => one.coin === coin);
@@ -71,11 +77,15 @@ async function main(folder) {
   const at = (name) => `${folder}/${name}`;
   const kept = (name, empty) => (existsSync(at(name)) ? JSON.parse(readFileSync(at(name))) : empty);
   const ledger = new Ledger();
-  const pools = await readPools(ledger, Object.keys(POOLS));
-  if (pools.some(({ unreadable }) => unreadable)) throw new Error("a pool did not answer: nothing is written");
-  const time = new Date().toISOString();
-  const now = reading(pools, POOLS, ledger.number, time);
   const before = kept("latest.json");
+  const { ids, until } = await newPools(ledger, before?.searched);
+  const titles = { ...POOLS, ...before?.more };
+  const pools = await readPools(ledger, [...new Set([...Object.keys(titles), ...ids])]);
+  if (pools.some(({ unreadable }) => unreadable)) throw new Error("a pool did not answer: nothing is written");
+  for (const { id, called } of pools) titles[id] ??= `${called} (${brief(id)})`;
+  const more = Object.fromEntries(Object.entries(titles).filter(([id]) => !POOLS[id]));
+  const time = new Date().toISOString();
+  const now = { ...reading(pools, titles, ledger.number, time), searched: until, more };
   const good = now.pools.filter(({ answers }) => answers.every(Boolean)).length;
   const texts = before ? changes(before, now) : [`The watch began. ${good} of ${now.pools.length} pools pass all six questions.`];
   const news = [...texts.map((text) => ({ time, text })), ...kept("news.json", [])].slice(0, 200);
