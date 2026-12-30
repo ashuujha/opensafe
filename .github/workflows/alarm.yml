@@ -1,5 +1,6 @@
 # The alarm for Blend's real pools: reads them about once an hour, and writes down what changed. It keeps its
-# readings on the branch "watch", in one commit that is replaced every time. It needs no key and no secret.
+# readings on the branch "watch", in one commit that is replaced every time. It needs no key and no secret. The
+# workflow "helper" starts it every hour. The clock below is only for the case that the helper stops.
 name: alarm
 on:
   workflow_dispatch:
