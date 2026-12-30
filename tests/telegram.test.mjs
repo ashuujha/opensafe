@@ -11,7 +11,7 @@ const news = (...hours) => hours.map((hour) => ({ time: at(hour), text: `Pool ${
 function telegram(...answers) {
   const sent = [];
   const ask = async (address, { body }) => {
-    sent.push({ address, ...JSON.parse(body) });
+    sent.push({ address, ...JSON.parse(body ?? "{}") });
     const answer = answers.length > 1 ? answers.shift() : answers[0];
     if (answer instanceof Error) throw answer;
     return { status: answer.error_code ?? 200, json: async () => answer };

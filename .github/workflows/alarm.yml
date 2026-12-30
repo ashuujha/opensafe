@@ -2,8 +2,8 @@
 # readings on the branch "watch", in one commit that is replaced every time. The workflow "helper" starts it every
 # hour. The clock below is only for the case that the helper stops.
 #
-# News also goes to a public Telegram channel. That needs the secret TELEGRAM_BOT_TOKEN and the variable
-# TELEGRAM_CHANNEL, for example @name. Without them, everything else still works. To try it: run this workflow with
+# News also goes to the public Telegram channel t.me/opensafealert. That needs a bot that may post there, and its token
+# in the secret TELEGRAM_BOT_TOKEN. Without the token, everything else still works. To try it: run this workflow with
 # "test" switched on. That sends one test message, and nothing else.
 name: alarm
 on:
@@ -32,7 +32,7 @@ jobs:
       - run: node scripts/telegram.mjs --test
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHANNEL: ${{ vars.TELEGRAM_CHANNEL }}
+          TELEGRAM_CHANNEL: "@opensafealert"
   read:
     if: ${{ !inputs.test }}
     runs-on: ubuntu-latest
@@ -58,4 +58,4 @@ jobs:
         run: node scripts/telegram.mjs watch "bash scripts/keep-watch.sh"
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHANNEL: ${{ vars.TELEGRAM_CHANNEL }}
+          TELEGRAM_CHANNEL: "@opensafealert"
