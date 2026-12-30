@@ -27,6 +27,10 @@ check(live === record.opensafe.codeHash, `the safe runs the code in the record: 
 const built = file("target/wasm32v1-none/release/opensafe.wasm");
 if (existsSync(built)) check(hex(hash(readFileSync(built))) === live, "and that is the code built here");
 else console.log("     (build the contracts to compare the code too)");
+const pots = hex(hash(await server.getContractWasmByContractId(record.pots.id)));
+check(pots === record.pots.codeHash, `the pots run the code in the record: ${pots}`);
+const pot = file("target/wasm32v1-none/release/pot.wasm");
+if (existsSync(pot)) check(hex(hash(readFileSync(pot))) === pots, "and that is the code built here");
 
 console.log(wrong ? `\n${wrong} of these are not as written.` : "\nEverything is as written.");
 process.exit(wrong ? 1 : 0);

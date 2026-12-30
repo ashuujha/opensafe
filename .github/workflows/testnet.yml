@@ -4,10 +4,10 @@ on:
   workflow_dispatch:
     inputs:
       what:
-        description: "story: deploy everything anew and play it. old-pool, sunny-pool: add one pool to what is live"
+        description: "story: deploy everything anew and play it. old-pool, sunny-pool: add one pool to what is live. pot: add the contract for the pots"
         type: choice
         default: story
-        options: [story, old-pool, sunny-pool]
+        options: [story, old-pool, sunny-pool, pot]
 permissions:
   contents: write
 concurrency: testnet
@@ -21,12 +21,14 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
+      - if: inputs.what == 'story' || inputs.what == 'pot'
+        uses: stellar/stellar-cli@v30.0.1
+      - if: inputs.what == 'story' || inputs.what == 'pot'
+        uses: Swatinem/rust-cache@v2
+      - if: inputs.what == 'pot'
+        run: stellar contract build
       - if: inputs.what != 'story'
         run: npm run ${{ inputs.what }}
-      - if: inputs.what == 'story'
-        uses: stellar/stellar-cli@v30.0.1
-      - if: inputs.what == 'story'
-        uses: Swatinem/rust-cache@v2
       - if: inputs.what == 'story'
         run: stellar contract build && npm run testnet
       - name: Write it down, on the branch that this ran from

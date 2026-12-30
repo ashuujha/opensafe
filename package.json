@@ -15,6 +15,8 @@
     "guards": "node scripts/guards.mjs",
     "helper": "node scripts/helper.mjs",
     "look": "node scripts/look-home.mjs && node scripts/look.mjs",
+    "pot": "node scripts/pot.mjs",
+    "trip": "node scripts/trip.mjs",
     "old-pool": "node scripts/old-pool.mjs",
     "sunny-pool": "node scripts/sunny-pool.mjs",
     "drill": "node scripts/drill.mjs",
