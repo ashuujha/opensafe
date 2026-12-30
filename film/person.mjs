@@ -131,14 +131,19 @@ await press("#example"); mark("example"); await wait(settled); await pause(1.4);
 await wheelTo("#form", 24); mark("result"); await pause(0.4);
 const line = (n) => over("#answer .slipcard p", n, rand(0.4, 0.75), 0.6);
 await line(2); await pause(1.5); await line(3); await pause(1.9); await line(4); await pause(0.9);
+/** One look at the whole screen, to see later what went wrong. */
+const picture = (name) => execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "x11grab", "-video_size", "1920x1080", "-i", process.env.DISPLAY, "-frames:v", "1", `film/debug-${name}.png`]);
 /** Opens a link that goes to another tab, looks at it, and comes back. */
 async function visit(name, selector, seconds) {
   const [other] = await Promise.all([context.waitForEvent("page", { timeout: 20_000 }), press(selector)]);
   mark(name);
-  await wait(async () => { await other.waitForLoadState("load", { timeout: 30_000 }).catch(() => {}); await pause(1.5); });
+  await wait(async () => { await other.waitForLoadState(name === "blend" ? "load" : "domcontentloaded", { timeout: 12_000 }).catch(() => {}); await pause(1.6); });
+  picture(name);
   await hand(origin[0] + 330 * scale, origin[1] - 24); mark(`${name} address`); await pause(seconds);
   await hand(960 + rand(-80, 80), 520); await pause(0.8);
   x("key", "ctrl+w"); mark(`${name} closed`); await pause(0.7);
+  if (!other.isClosed()) { console.log(`${name} was still open`); await other.close(); }
+  picture(`${name}-closed`);
 }
 await visit("blend", "#answer .button", 2.2);
 
@@ -156,6 +161,7 @@ await visit("telegram", "#telegram a", 1.6);
 
 // The experiment, for a few seconds.
 await wheelTo("footer", 700); await pause(0.4);
+picture("footer");
 await press('footer a[href="safe.html"]');
 await wait(async () => { await page.waitForSelector("#stage"); await ready(); }); mark("experiment"); await pause(1.0);
 await over(".pitch", 0, 0.4, 0.3); await pause(0.8);

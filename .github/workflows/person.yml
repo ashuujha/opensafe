@@ -23,11 +23,19 @@ jobs:
           export TZ=Asia/Kolkata DISPLAY=:99 XCURSOR_THEME=DMZ-White XCURSOR_SIZE=48
           printf 'Xcursor.theme: DMZ-White\nXcursor.size: 48\n' | xrdb -merge
           openbox &
+          # Telegram's page tries to open the Telegram app. There is none here, so Chrome need not ask about it.
+          sudo mkdir -p /etc/opt/chrome/policies/managed
+          echo '{"AutoLaunchProtocolsFromOrigins":[{"protocol":"tg","allowed_origins":["https://t.me"]}]}' | sudo tee /etc/opt/chrome/policies/managed/film.json
           sleep 1
           node film/person.mjs
       - run: node film/stills.mjs
-      - if: always()
-        run: |
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: debug
+          path: film/debug-*.png
+      - run: |
+          rm -f film/debug-*.png
           ls -la film
           git config user.name "Ashutosh"
           git config user.email "186135145+ashuujha@users.noreply.github.com"
