@@ -1,22 +1,21 @@
 # When every line is spoken, and when every word of it starts. Writes timeline.json for the picture and the sound.
 import json, math, re
-V='/home/claude/voice/run2/'
+V='/home/claude/voice/run3/'
 D=json.load(open(V+'dur.json')); L={i:t for i,t,_ in json.load(open(V+'lines.json'))}
 log={}
 for l in open(V+'out.log'):
     m=re.match(r'(\w+) [\d.]+s (.*)',l)
     if m: log[m[1]]=m[2].strip()
 BEAT=0.6
-gap={'h1':.55,'h2':.75,'p1':.45,'p2':.45,'p3':.9,'p4':.7,'d1':.45,'d2':.85,'w1':1.0,
-'o1':1.7,'c1':.5,'m1':.1,'m2':.1,'m3':.55,'c2':.45,'c3':.5,'c4':1.9,'l1':.45,'l2':.8,'t1':1.7,'x1':.55,'x2':.45,'x3':1.0,'x4':.75,'e1':.35,'e2':3.6}
-t=.9; S={}
+gap={'h1':.75,'h2':.55,'h3':2.3,'o1':.25,'o2':1.0,'c1':1.0,'c2':1.9,'c3':.35,'c4':.8,'s1':1.6,'s2':1.5,'s3':1.6,'b1':2.3,'b2':1.0,'k1':1.6,'k2':1.0,'k3':.9,'x1':.7,'e1':.5,'e2':3.4}
+t=.7; S={}
 order=list(L)
 for i in order[:order.index('o1')]:
     S[i]=round(t,3); t+=D[i]+gap[i]
 drop=round(t,3)
 def snap(x): return drop+math.ceil((x-drop)/(BEAT/2)-.12)*(BEAT/2)
 for i in order[order.index('o1'):]:
-    t=snap(t); S[i]=round(t,3); t+=D[i]+gap[i]
+    t=snap(t+(.5 if i=='o1' else 0)); S[i]=round(t,3); t+=D[i]+gap[i]
 W={}
 for i in order:
     text=L[i].split(); ph=log[i].split()

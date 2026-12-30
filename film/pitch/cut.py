@@ -1,7 +1,7 @@
 # Cuts the waits out of the recording, writes short captions and the date on it, and puts quiet music under it.
 import json, subprocess, sys
 from PIL import Image, ImageDraw, ImageFont
-src,marks,numbers,out=sys.argv[1:5]
+src,marks,out=sys.argv[1:4]
 d=json.load(open(marks)); m=d['marks']; total=float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',src]))
 cuts=[(0,.9)]+[(a+.9,b-1.0) for a,b in d['waits'] if b-a>2.8]
 keep,at=[],0.
@@ -13,16 +13,22 @@ keep.append((at,total))
 def new(t): return sum(min(t,b)-a for a,b in keep if a<t)
 length=sum(b-a for a,b in keep)
 import datetime
-day=datetime.datetime.fromisoformat(json.load(open(numbers))['read'].replace('Z','+00:00')).astimezone(datetime.timezone(datetime.timedelta(hours=5.5)))
-DAY=f"The live site on {day.day} {day.strftime('%B %Y')}. Rates change."
-W=[(m['open']+.4,m['example']-.2,'Paste your Stellar address, or press the example'),
- (m['result'],m['blend']-.3,'This pool has closed. The savings in it earn almost nothing'),
- (m['blend']+.6,m['blend closed']-.2,"The button opens Blend's own app. Check the address bar first"),
- (m['pools'],m['alerts']-.4,"All of Blend's own pools, and the same six safety questions"),
- (m['alerts'],m['telegram closed']-.2,'Get a message on Telegram when a pool changes'),
- (m['experiment'],m['drop']-.2,'The experiment: a safe with no owner. Test money only'),
- (m['drop']+.2,m['refused']+3.2,'Somebody tries to move the money to a thief. The contract says no'),
- (m['home']+.2,m['end']+.2,'ashuujha.github.io/opensafe')]
+day=datetime.datetime.fromisoformat(d['read'].replace('Z','+00:00')).astimezone(datetime.timezone(datetime.timedelta(hours=5.5)))
+DAY=f"The live site on {day.day} {day.strftime('%B %Y')}. Play money."
+import re
+sec=re.search(r'(\d+) seconds later',d['said']['home'])[1]
+W=[(m['open']+.3,m['make']-.2,'Give the pot a name, and put in some play money'),
+ (m['made'],m['scan']-.2,'The pot is on Stellar. This code lets a friend in'),
+ (m['scan']+.4,m['in']-.3,"On the right: the friend's phone, here a second browser"),
+ (m['in'],m['run']-.4,'She is in. Both screens see it'),
+ (m['run'],m['no']-.3,'A real call to the contract: give me everything'),
+ (m['no'],m['told']+2.8,'No, twice. Every try is on the ledger'),
+ (m['ask']-2.5,m['yes']-.3,"A bill needs everybody's yes"),
+ (m['paid'],m['close']-.4,'Everybody said yes, so the hotel gets $200'),
+ (m['close'],m['home']-.3,'Now we close the pool where the money works'),
+ (m['home'],m['take']-.3,f'{sec} seconds later, all of it was home'),
+ (m['take'],m['back']+2.4,'Her own part she can take back whenever she likes'),
+ (m['limits']-.6,m['end']+.1,'ashuujha.github.io/opensafe')]
 words=[(a,min(b,a+4.2) if i<len(W)-1 else b,t) for i,(a,b,t) in enumerate(W)] # a caption leaves again, so that it hides nothing for long
 def label(text,size,path,pad=(34,16)):
     f=ImageFont.truetype('/tmp/londrina.ttf',size); x0,y0,x1,y1=f.getbbox(text); im=Image.new('RGBA',(x1-x0+2*pad[0],size+2*pad[1]),(26,17,16,255)); ImageDraw.Draw(im).text((pad[0]-x0,pad[1]-size*.10),text,font=f,fill='white'); im.save(path)
