@@ -13,7 +13,7 @@ Savings in a lending pool need watching. Rates move, pools close, and most peopl
 pools straight from Stellar's main network, asks each of them six questions, and shows what savers earn there right now.
 Give it your address, and it tells you whether your savings are asleep and what they would earn elsewhere. An
 [alarm](https://raw.githubusercontent.com/ashuujha/opensafe/watch/feed.xml) writes down when a pool closes, gets a new
-boss, new prices or a new coin, or loses money. It only looks: no login, no key, nothing to sign, nothing kept.
+boss, new prices or a new coin, when a change waits at its door, or when it loses money. It only looks: no login, no key, nothing to sign, nothing kept.
 
 **2. The safe, an experiment, on testnet.** The usual answer to sleeping savings is a manager or a bot that decides for
 everybody. OpenSafe has neither. A stranger tells the safe: "that pool pays more." The safe does not believe a word of it.
@@ -163,7 +163,7 @@ Optional environment variables: `PORT` for the page, `RPC_URL` for another Stell
 | A helper that watches the live safe around the clock | It is our own. Nobody else has come for the pay yet |
 | Blend's own published chain code, not a mock-up | We deployed our own copy of it, because the story needs a thief's pool and a pool that closes |
 | Every refusal on the demo page | The price list is [set by hand](tests/price-list/src/lib.rs). On mainnet it would be the oracle of the first pool |
-| The check: every pool, rate and answer on [that page](https://ashuujha.github.io/opensafe/check.html) comes from Stellar's main network | The list of eleven pools is Firebreak's, from 27 December. A pool that opened since is missing |
+| The check: every pool, rate and answer on [that page](https://ashuujha.github.io/opensafe/check.html) comes from Stellar's main network | The first eleven pools come from Firebreak's census of 27 December. The alarm adds every pool that Blend's factories make later. Older ones that the census missed are missing here too |
 | The six questions, asked about Blend's eleven real pools, [rebuilt in a test](tests/tests/six_questions.rs): only Fixed v2.1 passes | On testnet a week lasts one minute, and a pool may hold a quarter more after each one, not a tenth |
 
 **Not finished**
