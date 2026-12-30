@@ -46,7 +46,8 @@ must(last.value === true && (await balance(record.people.hotel, pots.dollar)) - 
 say(`everybody said yes, and the hotel got $450 ${last.hash}`);
 const rest = await pots.read(id);
 say(`left: ${rest.members.map((member) => `${member.nick} ${told(member.has)}`).join(", ")}`);
-const back = await Promise.all([ashu, riya, sam].map((who, at) => pots.take(id, who, rest.members[at].shares)));
+const of = (who) => rest.members.find((member) => member.who === who.publicKey()).shares;
+const back = await Promise.all([ashu, riya, sam].map((who) => pots.take(id, who, of(who))));
 say(`everybody took his own part back: ${back.map(({ value }) => told(value)).join(", ")}`);
 must(back.reduce((sum, { value }) => sum + value, 0n) > usd(150) - 100n, "something is missing");
 const { news } = await pots.news(id);
