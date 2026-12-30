@@ -16,6 +16,8 @@ const at = {
   quake: 0,
   stars: 0,
   siren: 0,
+  shutter: 0,
+  zzz: 0,
 };
 const SAFE = [319, 212];
 const STALL = [86, 226];
@@ -106,6 +108,13 @@ function paint(now) {
     `translate(${stall.jolt * Math.sin(clock * 60) * 7} ${stall.y}) translate(85 342) scale(${1 + stall.squash * 0.12} ${1 - stall.squash * 0.12}) translate(-85 -342)`,
   );
   $("s-bell").setAttribute("transform", `rotate(${Math.sin(clock * 22) * 26 * at.bell} 88 68)`);
+  $("s-shutter").setAttribute("transform", `translate(0 ${-190 * (1 - at.shutter)}) rotate(${-2 * at.shutter} 86 230)`);
+  $("s-shutter").setAttribute("opacity", at.shutter > 0.02 ? 1 : 0);
+  [...$("s-zzz").children].forEach((letter, i) => {
+    const t = (clock * 0.42 + i / 3) % 1;
+    letter.setAttribute("transform", `translate(${104 + t * 62 + Math.sin(t * 7) * 7} ${196 - t * 118}) scale(${0.5 + t * 0.9})`);
+    letter.setAttribute("opacity", at.zzz * Math.sin(Math.PI * t));
+  });
   $("s-sign").setAttribute("transform", `rotate(${Math.sin(clock * 1.7) * 1.6 * sway + at.sign} 319 86)`);
   $("s-door").setAttribute("transform", `translate(213 0) scale(${Math.max(0.001, 1 - at.shut)} 1) translate(-213 0)`);
   $("s-shut").setAttribute("transform", `translate(228 0) scale(${Math.max(0.001, at.shut)} 1) translate(-228 0)`);
@@ -189,6 +198,8 @@ function notes(from, goal, count = 7) {
 
 const WARES = {
   steady: '<text x="86" y="244" class="cut" font-size="66">%</text>',
+  old: '<g transform="rotate(-3 86 224)"><path fill="#1a1110" d="M40 198L132 194 133 214 41 218ZM40 232L132 228 133 248 41 252Z"/></g>',
+  sunny: '<g fill="#ff5a36" stroke="#1a1110" stroke-width="5"><g stroke-linecap="round"><path d="M86 176V188M86 254V266M41 221H53M119 221H131M54 189L62 197M110 245L118 253M118 189L110 197M62 245L54 253"/></g><circle cx="86" cy="221" r="24"/></g>',
   better: '<path fill="#1a1110" d="M86 182L124 220H102V262H70V220H48Z"/>',
   worthless: '<g transform="rotate(-8 86 224)"><path fill="#ff5a36" stroke="#1a1110" stroke-width="5" d="M42 200L130 196 132 244 44 248Z"/><text x="87" y="235" class="cut" font-size="36">FREE</text></g>',
   freeHands: '<circle cx="86" cy="222" r="36" fill="#fff" stroke="#1a1110" stroke-width="6"/><circle cx="74" cy="214" r="5"/><circle cx="98" cy="213" r="5"/><path fill="none" stroke="#1a1110" stroke-width="5" stroke-linecap="round" d="M66 230Q86 250 106 228"/>',
@@ -351,6 +362,55 @@ export const home = (some) =>
     if (some) await notes(STALL, SAFE);
     await to(at, { bell: 0 }, 500);
   });
+
+/** The money sleeps in the stall, or wakes up. */
+export const snooze = (on) =>
+  act(async () => {
+    if (on) {
+      sign("OPEN");
+      mouth("sly");
+    }
+    await to(at, { zzz: on ? 1 : 0 }, on ? 500 : 160);
+  });
+
+/** Somebody closes the stall while the money is inside. The robot thinks that he has won. */
+export const slammed = () =>
+  act(async () => {
+    hush();
+    dark();
+    mouth("happy");
+    at.siren = 1;
+    await to(at, { shutter: 1 }, 170, into);
+    at.quake = 1.3;
+    stock(true);
+    light(5, "bad");
+    say("robot", "Got you!");
+    await Promise.all([to(at, { quake: 0 }, 450, out), hopForJoy()]);
+  });
+
+/** The bell rings, the shutter gives way, and all of the money comes home. */
+export const saved = () =>
+  act(async () => {
+    hush();
+    at.bell = 1;
+    mouth("oh");
+    await to(at, { shutter: 0.35 }, 160, back);
+    await notes(STALL, SAFE, 11);
+    stock(false);
+    at.siren = 0;
+    mouth("sad");
+    at.stars = 1;
+    sign("SAFE");
+    at.sign = 14;
+    await Promise.all([to(at, { bell: 0, shutter: 1, sign: 0 }, 420, out), say("safe", "Everything is home.")]);
+    wait(1500).then(() => act(async () => {
+      at.stars = 0;
+      hush();
+    }));
+  });
+
+/** Takes away what is left of a closed stall. */
+export const cleared = () => act(() => to(at, { shutter: 0, zzz: 0 }, 200));
 
 /** The bell rang for nothing: the safe looked for itself. */
 export const silent = () =>

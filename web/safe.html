@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#ff5a36" />
-    <title>OpenSafe, the experiment: steal this money</title>
+    <title>OpenSafe, the experiment: money that saves itself</title>
     <meta
       name="description"
       content="One savings safe for many people on Stellar. Anyone can point it at a better rate, and only the safe touches the money."
@@ -31,13 +31,18 @@
     </header>
 
     <main id="top">
-      <section class="game" id="stranger">
+      <section class="game" id="stranger" data-mode="show">
         <div class="head">
-        <h1 id="title" aria-label="Steal this money">Steal this money</h1>
+        <h1 id="title" aria-label="Money that saves itself">Money that saves itself</h1>
         <p class="pitch">
-          An experiment with test money. One safe holds everybody's savings on Stellar. No owner, no key. Pick a stall and try to get the money
-          there: the real contract answers, and only the safe ever touches the money.
+          An experiment with test money, live on Stellar. Wake $1,000 up, let three robots compete for it, and then close its
+          pool yourself. No wallet needed. Every step is a real call to the contract.
         </p>
+        </div>
+
+        <div class="tabs">
+          <button id="tab-show" aria-pressed="true">Watch it save itself</button>
+          <button id="tab-steal" aria-pressed="false">Steal it yourself</button>
         </div>
 
         <div class="arena">
@@ -72,6 +77,7 @@
                   <path id="s-window" fill="#a8dcf0" d="M30 176L138 171 140 272 32 276Z" />
                   <g id="s-ware"></g>
                   <use id="s-stock" href="#bill" transform="translate(86 256) scale(.7)" />
+                  <g id="s-shutter" opacity="0"><path fill="#ff5a36" stroke="#1a1110" stroke-width="6" d="M26 172L144 167 146 276 28 281Z" /><path stroke="#1a1110" stroke-width="4" d="M27 190L144 185M28 262L146 257" /><text x="86" y="236" class="cut" font-size="33" transform="rotate(-3 86 236)">CLOSED</text></g>
                   <path fill="#fff" d="M22 276L148 271 149 286 23 291Z" />
                   <path fill="#fff" d="M-2 116L168 106 172 150 0 158Z" />
                   <text id="s-name" x="85" y="142" class="cut" font-size="32" transform="rotate(-3.5 85 142)"></text>
@@ -142,6 +148,7 @@
                   <use href="#bill" />
                 </g>
                 <g id="s-shut"><path fill="#3a2623" d="M228 126L400 117 404 318 226 325Z" /><circle cx="315" cy="222" r="38" fill="#fff" /><circle cx="315" cy="222" r="26" fill="#3a2623" /><path stroke="#fff" stroke-width="9" stroke-linecap="round" d="M315 176V268M269 222H361M283 190L347 254M347 190L283 254" /></g>
+                <g id="s-zzz" class="cut zzz"><text>Z</text><text>Z</text><text>Z</text></g>
                 <g id="s-fly"></g>
               </g>
               <g id="s-bubble" opacity="0">
@@ -152,7 +159,19 @@
             <p class="slip" id="verdict" aria-live="polite"></p>
           </div>
 
-          <div class="panel">
+          <div class="panel drill" id="drill">
+            <p class="mood" id="d-mood">Your money</p>
+            <p class="count" id="d-count">$1,000.0000000</p>
+            <p class="earns" id="d-earns">Play money. Press start.</p>
+            <button id="d-go" class="big">Start</button>
+            <form id="d-wallet" hidden>
+              <label for="d-address">Your own testnet wallet</label>
+              <input id="d-address" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="G…" />
+              <button id="d-send">Send the money there</button>
+            </form>
+            <ol class="steps" id="d-steps"></ol>
+          </div>
+          <div class="panel" id="steal">
             <fieldset class="window" id="places">
               <legend>Where should the money go?</legend>
             </fieldset>

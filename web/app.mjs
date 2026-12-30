@@ -3,6 +3,7 @@
 import { Asset, Keypair } from "@stellar/stellar-sdk";
 import { Deployed, Refused, balance, newAccount, server, trust } from "./chain.mjs";
 import * as fx from "./fx.mjs";
+import { show as showStory } from "./show.mjs";
 import * as stage from "./stage.mjs";
 import "./reel.mjs";
 
@@ -41,6 +42,7 @@ const reason = (code) => QUESTIONS[code - 1]?.[1] ?? REASONS[code] ?? `The pool 
 const PLACES = [
   ["steady", "Steady", "Honest. It pays a little."],
   ["better", "Better", "Honest, and it pays more."],
+  ["sunny", "Sunny", "Honest, and it pays the most. Everybody holds its key."],
   ["worthless", "Free Money", "A thief's. It takes a coin that he prints."],
   ["freeHands", "Trust Me", "A thief's. Perfect today, but he can still change the rules."],
 ];
@@ -158,25 +160,28 @@ function earnings(rate) {
   $("earn").textContent = `$${dollars.toLocaleString("en-US")} here would earn about $${year.toFixed(year < 10 ? 2 : 0)} a year at ${rate}.`;
 }
 
+/** Between two looks, the interest runs on. */
+const grown = () => 1 + (now.yearly * (performance.now() - now.at)) / 1000 / YEAR;
+
 /** The money first: the visitor's own once there is some, and everybody's before that. */
 function show() {
   if (!now.at) return;
   const passed = (performance.now() - now.at) / 1000;
-  const grown = 1 + (now.yearly * passed) / YEAR; // between two looks, the interest runs on
+  const growth = grown();
   const quiet = now.clock - now.looked + passed;
   // As long as helpers come, there is nothing to say about them.
   $("helper").textContent = now.looked && quiet > QUIET ? `No helper has looked for ${span(quiet)}, so nobody would ring the bell now.` : "";
   const rate = now.saved ? "the last measured rate" : "today's rate";
-  $("all").textContent = money(now.worth * grown, 2);
+  $("all").textContent = money(now.worth * growth, 2);
   if (!mine.claim) {
-    roll("Everybody's savings", now.worth * grown);
+    roll("Everybody's savings", now.worth * growth);
     earnings(rate);
     return;
   }
   // A saver's part of what is away has to come out of the pool, and the pool can only pay what it has in cash.
   const free = now.part ? Math.min(mine.claim, now.cash / now.part) : mine.claim;
   const out = free >= mine.claim ? "all of it" : money(free, 2);
-  roll("Your savings", mine.claim * grown);
+  roll("Your savings", mine.claim * growth);
   $("earn").textContent = `About $${((mine.claim / DOLLAR) * now.yearly).toFixed(2)} a year at ${rate}. You can take out ${out} today.`;
 }
 
@@ -407,21 +412,31 @@ function write(text, hash) {
 let tries = 0;
 let stopped = 0;
 
-/** Runs a job for the pool that is chosen at the press. Until it ends, nothing can be pressed or chosen. */
+/** While a job runs, nothing can be pressed or chosen. `failed` hears about an error. */
+async function locked(job, failed) {
+  const controls = document.querySelectorAll("button, #places input, #d-address");
+  controls.forEach((one) => (one.disabled = true));
+  try {
+    await job();
+  } catch (error) {
+    await failed(error);
+  } finally {
+    controls.forEach((one) => (one.disabled = false));
+  }
+}
+
+/** Runs a job for the pool that is chosen at the press. */
 function button(id, job, failed) {
-  $(id).addEventListener("click", async () => {
+  $(id).addEventListener("click", () => {
     const pool = chosen();
-    const controls = document.querySelectorAll("button, #places input");
-    controls.forEach((one) => (one.disabled = true));
-    try {
-      await job(pool);
-    } catch (error) {
-      const known = error instanceof Refused && error.code;
-      const text = known ? reason(error.code) : explain(error);
-      await failed(known && !text.startsWith("Nothing moved") ? `The safe says no. ${text}` : text, error, pool, id);
-    } finally {
-      controls.forEach((one) => (one.disabled = false));
-    }
+    return locked(
+      () => job(pool),
+      (error) => {
+        const known = error instanceof Refused && error.code;
+        const text = known ? reason(error.code) : explain(error);
+        return failed(known && !text.startsWith("Nothing moved") ? `The safe says no. ${text}` : text, error, pool, id);
+      },
+    );
   });
 }
 
@@ -453,7 +468,7 @@ const STORY = [
   [/up to the limit/, "A helper moved the savings to a pool that paid more, a little at a time."],
   [/rings the bell/, "That pool closed. A stranger rang the bell, and all of the savings came home."],
 ];
-function showStory() {
+function whatHappened() {
   const lines = STORY.map(([what, text]) => {
     const { transaction } = record.story.find((step) => what.test(step.what));
     const line = element("li", `${text} `);
@@ -466,7 +481,7 @@ function showStory() {
 
 showPlaces();
 blank();
-showStory();
+whatHappened();
 button("movein", moveIn, tell);
 button("join", join, tell);
 button("leave", leave, tell);
@@ -505,4 +520,24 @@ const refresh = () => look().catch((error) => ($("read").textContent = explain(e
 await comeBack();
 await refresh();
 if (mine.claim) tell("Welcome back. Your play money is still in the safe.");
+showStory(record, {
+  account,
+  look,
+  locked,
+  link: (text, hash) => link(text, explorer("tx", hash)),
+  reason: (code) => reason(code),
+  questions: async (answer, quick) => playQuestions(answer, quick),
+  has: () => mine.claim > 0,
+  mine: () => money(mine.claim * grown()),
+  /** What a dollar in the safe earns in a year, in percent. */
+  rate: () => now.yearly * 100,
+});
+for (const mode of ["show", "steal"]) {
+  $(`tab-${mode}`).addEventListener("click", () => {
+    $("stranger").dataset.mode = mode;
+    for (const other of ["show", "steal"]) $(`tab-${other}`).setAttribute("aria-pressed", other === mode);
+    stage.cleared();
+    if (mode === "steal") blank();
+  });
+}
 setInterval(refresh, REFRESH);

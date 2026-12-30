@@ -105,7 +105,7 @@ async function submit(key, transaction) {
   if (done.status === "NOT_FOUND") throw new Error(`lost sight of ${sent.hash}`);
   const ok = done.status === "SUCCESS";
   const why = ok ? "" : JSON.stringify(done.resultXdr?.result ?? "", plain).slice(0, 200);
-  return { hash: sent.hash, ok, why, value: done.returnValue };
+  return { hash: sent.hash, ok, why, value: done.returnValue, at: Number(done.createdAt) };
 }
 
 /** Runs a job that sends something. If it fails, the account's sequence number is read again. */
@@ -180,7 +180,7 @@ export class Deployed {
 
   async call(key, name, args) {
     const done = await send(key, this.operation(name, args));
-    return { hash: done.hash, value: this.spec.funcResToNative(name, done.value) };
+    return { hash: done.hash, at: done.at, value: this.spec.funcResToNative(name, done.value) };
   }
 
   /** Asks without doing anything. `asker` is any address; nobody has to sign. */

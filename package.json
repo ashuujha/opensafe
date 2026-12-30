@@ -17,6 +17,7 @@
     "look": "node scripts/look-home.mjs && node scripts/look.mjs",
     "old-pool": "node scripts/old-pool.mjs",
     "sunny-pool": "node scripts/sunny-pool.mjs",
+    "drill": "node scripts/drill.mjs",
     "testnet": "node scripts/testnet.mjs && node scripts/old-pool.mjs",
     "verify": "node scripts/verify.mjs"
   },
