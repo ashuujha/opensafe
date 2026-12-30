@@ -3,7 +3,7 @@ name: screen recording
 on:
   push:
     branches: [film]
-    paths: ["film/person.mjs"]
+    paths: ["film/person.mjs", "film/stills.mjs"]
 permissions:
   contents: write
 jobs:
@@ -20,16 +20,17 @@ jobs:
       - run: |
           Xvfb :99 -screen 0 1920x1080x24 &
           sleep 2
-          export DISPLAY=:99 XCURSOR_THEME=DMZ-White XCURSOR_SIZE=48
+          export TZ=Asia/Kolkata DISPLAY=:99 XCURSOR_THEME=DMZ-White XCURSOR_SIZE=48
           printf 'Xcursor.theme: DMZ-White\nXcursor.size: 48\n' | xrdb -merge
           openbox &
           sleep 1
           node film/person.mjs
+      - run: node film/stills.mjs
       - if: always()
         run: |
           ls -la film
           git config user.name "Ashutosh"
           git config user.email "186135145+ashuujha@users.noreply.github.com"
-          git add -f film/person.mp4 film/person.json || true
+          git add -f film/person.mp4 film/person.json film/numbers.json film/stills || true
           git commit -q -m "A screen recording of the live page" || true
           git pull -q --rebase origin film && git push -q origin HEAD:film

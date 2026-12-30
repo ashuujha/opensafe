@@ -1,5 +1,5 @@
 // Opens the live page in an ordinary Chrome window and uses it with the system's own mouse and keyboard, while
-// ffmpeg records the screen. Recorded with the safe that is live since 30 December.
+// ffmpeg records the screen. The home page first, and the experiment for a few seconds at the end.
 import { chromium } from "playwright";
 import { spawn, execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
@@ -118,56 +118,52 @@ mark("start");
 await hand(620, origin[1] - 24);
 await pause(0.3); x("click", 1); await pause(0.4);
 x("key", "ctrl+a");
-for (const letter of LIVE) { x("type", "--delay", "0", letter); await pause(rand(0.045, 0.13)); }
-await pause(0.35); x("key", "Return");
-await page.waitForFunction(() => /ledger/.test(document.getElementById("read")?.innerText ?? ""), null, { timeout: 90_000 });
-mark("open");
-await pause(1.2);
-await over("#title", 0, 0.15, 0.5); await over("#title", 0, 0.8, 0.45); await pause(0.6);
-// Pull the money, let go: it snaps back. Then drop it on the thief's stall.
-await hand(...(await spot(322, 214))); await pause(0.4); x("mousedown", 1); await pause(0.15);
-await hand(...(await spot(470, 40)), { hurry: 0.8 }); await hand(...(await spot(560, 20)), { hurry: 0.8 }); await pause(0.3); x("mouseup", 1); mark("snap"); await pause(1.3);
+for (const letter of LIVE) { x("type", "--delay", "0", letter); await pause(rand(0.045, 0.12)); }
+await pause(0.3); x("key", "Return");
+const ready = () => page.waitForFunction(() => /ledger/.test(document.getElementById("read")?.innerText ?? ""), null, { timeout: 90_000 });
+await wait(ready); mark("open");
+await pause(0.8);
+await over("h1", 0, 0.25, 0.5); await pause(0.4); await over(".pitch", 0, 0.5, 0.5); await pause(0.5);
+await over("#address", 0, 0.4, 0.5); await pause(0.7);
+
+// An example, and the way to Blend's own app.
+await press("#example"); mark("example"); await wait(settled); await pause(1.4);
+await wheelTo("#form", 24); mark("result"); await pause(0.4);
+const line = (n) => over("#answer .slipcard p", n, rand(0.4, 0.75), 0.6);
+await line(2); await pause(1.5); await line(3); await pause(1.9); await line(4); await pause(0.9);
+/** Opens a link that goes to another tab, looks at it, and comes back. */
+async function visit(name, selector, seconds) {
+  const [other] = await Promise.all([context.waitForEvent("page", { timeout: 20_000 }), press(selector)]);
+  mark(name);
+  await wait(async () => { await other.waitForLoadState("load", { timeout: 30_000 }).catch(() => {}); await pause(1.5); });
+  await hand(origin[0] + 330 * scale, origin[1] - 24); mark(`${name} address`); await pause(seconds);
+  await hand(960 + rand(-80, 80), 520); await pause(0.8);
+  x("key", "ctrl+w"); mark(`${name} closed`); await pause(0.7);
+}
+await visit("blend", "#answer .button", 2.2);
+
+// The pools.
+await wheelTo("#pools", 20); mark("pools"); await over("#count", 0, 0.3, 0.5); await pause(1.6);
+await press("#list summary", 0, 0.3, 0.5); await pause(0.5); await over("#list .questions li", 0, 0.5, 0.5); await pause(0.5); await over("#list .questions li", 4, 0.5, 0.5); await pause(1.2);
+await press("#list summary", 0, 0.3, 0.5); await pause(0.4);
+await press("#list summary", 2, 0.3, 0.5); await pause(0.4); await wheelTo("#list details:nth-child(3)", 60); await over("#list details:nth-child(3) .questions li", 1, 0.5, 0.5); await pause(1.1); await over("#list .loss", 0, 0.4, 0.5); await pause(1.3);
+await press("#list summary", 2, 0.3, 0.5); await pause(0.3);
+await wheelTo("#never", 520); await press("#nevercount", 0, 0.5, 0.5); await pause(1.3);
+
+// The alerts.
+await wheelTo("#alerts", 20); mark("alerts"); await pause(1.2);
+await visit("telegram", "#telegram a", 1.6);
+
+// The experiment, for a few seconds.
+await wheelTo("footer", 700); await pause(0.4);
+await press('footer a[href="safe.html"]');
+await wait(async () => { await page.waitForSelector("#stage"); await ready(); }); mark("experiment"); await pause(1.0);
+await over(".pitch", 0, 0.4, 0.3); await pause(0.8);
+await wheelTo("#stage", 40);
 await hand(...(await spot(322, 214))); await pause(0.35); x("mousedown", 1); await pause(0.15);
 await hand(...(await spot(230, 60)), { hurry: 0.8 }); await hand(...(await spot(92, 232)), { hurry: 0.7 }); await pause(0.35); x("mouseup", 1); mark("drop");
-await wait(settled); mark("refused"); await pause(2.6);
-await press("#places .place", 3, 0.6, 0.35); await pause(0.9);
-await press("#ask"); mark("ask"); await settled(); await pause(2);
-await wheelTo("#chosen", 120); mark("questions"); await pause(2.2);
-await wheelTo("#saver", 40); mark("saver"); await pause(0.9);
-// The slider.
-{
-  const box = await boxOf("#amount");
-  const y = box.y + box.height / 2, thumb = box.x + 27 + ((1000 - 100) / 9900) * (box.width - 54);
-  await hand(...screen(thumb, y)); await pause(0.3); x("mousedown", 1); await pause(0.12);
-  await hand(...screen(box.x + box.width * 0.62, y + 3), { hurry: 0.45 }); await pause(0.4);
-  await hand(...screen(box.x + box.width * 0.93, y - 2), { hurry: 0.45 }); await pause(0.7);
-  await hand(...screen(box.x + box.width * 0.3, y), { hurry: 0.5 }); await pause(0.2); x("mouseup", 1); await pause(0.9);
-}
-await press("#movein"); mark("movein"); await wait(settled); mark("moved"); await pause(1.6);
-await wheelTo("#top", 0); await pause(0.4);
-await press("#places .place", 1, 0.6, 0.35); await pause(0.4);
-await press("#carry"); mark("carry"); await wait(settled); mark("carried"); await pause(2.8);
-await press("#ring"); await settled(); mark("rang"); await pause(2);
-await wheelTo("#chosen", 120); await pause(1.2);
-if (await page.locator("#log a").count()) {
-  // The proof: the same call on a public explorer, which has nothing to do with this page.
-  await wheelTo("#log a", 420); await pause(0.5);
-  const [other] = await Promise.all([context.waitForEvent("page", { timeout: 15_000 }).catch(() => null), (async () => { const r = await page.evaluate(() => { const q = document.querySelector("#log a").getClientRects()[0]; return [q.left + q.width / 2, q.top + q.height / 2]; }); await hand(...screen(...r)); await pause(0.35); x("mousedown", 1); await pause(0.09); x("mouseup", 1); })()]);
-  if (other) {
-    mark("explorer");
-    await wait(() => other.waitForLoadState("load", { timeout: 20_000 }).catch(() => {}).then(() => pause(3)));
-    await hand(at[0] + 160, at[1] - 120); for (let i = 0; i < 4; i++) { x("click", 5); await pause(0.12); }
-    await pause(3); mark("explored");
-    x("key", "ctrl+w"); await pause(0.8);
-  }
-}
-await wheelTo("#how", 30); mark("how"); await pause(1.2);
-await press("#reelsteps button", 1); await pause(3.4); await press("#reelsteps button", 2); await pause(3.2); await press("#reelsteps button", 3); await pause(3.6);
-await wheelTo(".holds", 20); await over(".cards li", 0); await pause(0.4); await over(".cards li", 1); await pause(0.4); await over(".cards li", 2); await pause(0.7);
-await wheelTo("#passbook", 20); mark("passbook"); await pause(2.4);
-await wheelTo("#saver", 40); await pause(0.4);
-await press("#leave"); mark("leave"); await wait(settled); mark("left"); await pause(3);
-await wheelTo("#top", 0); await pause(2.2); mark("end");
+await wait(settled); mark("refused"); await pause(3.4);
+await press("header .name"); await ready(); mark("home"); await pause(2.4); mark("end");
 recorder.stdin.write("q");
 await new Promise((done) => recorder.on("close", done));
 writeFileSync("film/person.json", JSON.stringify({ marks, waits }, null, 1));
