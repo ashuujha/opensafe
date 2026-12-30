@@ -42,7 +42,7 @@ async function visit(name, viewport, only) {
   // The show, in the order that a visitor sees it. The money is really in Sunny when Sunny really closes.
   const scene = async (what, mood, story, button) => {
     await settled();
-    expect(what, `${await text("d-mood")}. ${await text("d-earns")} ${(await page.locator("#d-steps li").allInnerTexts()).slice(-3).join(" ")}`.replace(/\s+/g, " "), new RegExp(`${mood.source}.*${story.source}`));
+    expect(what, `${await text("d-mood")}. ${await text("d-earns")} ${(await page.locator("#d-steps li").allInnerTexts()).slice(-4).join(" ")}`.replace(/\s+/g, " "), new RegExp(`${mood.source}.*${story.source}`));
     expect("the next button", await text("d-go"), button);
     await picture();
   };

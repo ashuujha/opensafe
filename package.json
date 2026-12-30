@@ -14,7 +14,7 @@
     "test": "stellar contract build && cargo test",
     "guards": "node scripts/guards.mjs",
     "helper": "node scripts/helper.mjs",
-    "look": "node scripts/look-home.mjs && node scripts/look.mjs",
+    "look": "node scripts/look-pot.mjs && node scripts/look-home.mjs && node scripts/look.mjs",
     "pot": "node scripts/pot.mjs",
     "trip": "node scripts/trip.mjs",
     "old-pool": "node scripts/old-pool.mjs",

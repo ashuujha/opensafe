@@ -138,7 +138,7 @@ function drawDoor() {
   show("door");
   $("e-title").textContent = now.members.length ? `Come into “${now.name}”` : `“${now.name}” is empty now`;
   const list = now.members.map((member) => member.nick).join(", ");
-  $("e-who").textContent = now.members.length ? `In it: ${list}. Together ${money(now.worth)}.` : "Everybody took his part back. You can fill it again.";
+  $("e-who").textContent = now.members.length ? `In it: ${list}. Together ${money(now.worth)}.` : "Everybody took their part back. You can fill it again.";
   if (now.locked) $("e-who").textContent += " It is locked, so nobody else can come in. Ask a friend who is in it to open it.";
   $("e-go").hidden = now.locked;
 }
@@ -178,7 +178,7 @@ async function look() {
 
 const WORDS = {
   put: (item) => `${nameOf(item.who)} put in ${money(item.amount)}.`,
-  took: (item) => `${nameOf(item.who)} took ${item.who === myself() ? "your" : "his"} part back: ${money(item.amount)}.`,
+  took: (item) => `${nameOf(item.who)} took back ${money(item.amount)}.`,
   paid: (item) => `Everybody said yes. ${money(item.amount)} went to ${item.who === record.people.hotel ? "the hotel" : nameOf(item.who)}.`,
   door: (item) => `${nameOf(item.who)} ${item.locked ? "locked the pot. Nobody else can come in." : "opened the pot again."}`,
   tried: (item) => `${nameOf(item.who)} tried to run away with all the money. The contract said no.`,
@@ -229,8 +229,8 @@ async function hear(first) {
   const { id } = pass;
   const { news, next } = await pots.news(id, from);
   // A failed try leaves no event, so this asks about one friend after the other.
-  const asked = first ? now.members : now.members.slice(turn % now.members.length).slice(0, 1);
-  turn++;
+  const others = now.members.filter((member) => member.who !== myself());
+  const asked = first ? now.members : others.length ? [others[turn++ % others.length]] : [];
   const tries = await Promise.all(asked.map((member) => pots.tries(id, member.who).catch(() => [])));
   if (pass?.id !== id) return;
   from = next;
@@ -277,7 +277,7 @@ async function doing(text, job) {
   const buttons = [...document.querySelectorAll(".panel button")];
   buttons.forEach((button) => (button.disabled = true));
   say(text);
-  if (innerWidth < 960) document.querySelector(".arena").scrollIntoView({ behavior: "smooth", block: "start" }); // the picture shows what happens
+  if ($("jar").getBoundingClientRect().top < 0) document.querySelector(".arena").scrollIntoView({ behavior: "smooth" }); // the picture shows what happens
   try {
     await job();
   } catch (error) {
@@ -359,7 +359,7 @@ $("door").addEventListener("submit", (event) => {
     const { hash } = await pots.enter(pass.id, pass.seed, who, nick, amount);
     keepPot(pass.id, pass.seed, now.name, nick);
     await settle();
-    say("You are in. Everybody else sees it on his own phone. Now try to run away with the money. ", proof(hash));
+    say("You are in. The others see it on their own phones. Now try to run away with the money. ", proof(hash));
   });
 });
 

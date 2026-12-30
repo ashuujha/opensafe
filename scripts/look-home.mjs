@@ -1,9 +1,9 @@
-// Opens the home page in a real browser, against Stellar's main network, does what a saver would do there, and says
+// Opens the savings check, check.html, in a real browser, against Stellar's main network, does what a saver would do there, and says
 // what it saw. The workflow "live on testnet" runs it. PAGE is the folder that the pages are in.
 import { chromium } from "playwright";
 import { mkdirSync } from "node:fs";
 
-const home = process.env.PAGE ?? "http://localhost:8080/";
+const home = `${process.env.PAGE ?? "http://localhost:8080/"}check.html`;
 mkdirSync("look", { recursive: true });
 const browser = await chromium.launch({ channel: process.env.CHANNEL });
 const problems = [];

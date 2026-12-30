@@ -14,7 +14,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { BEGAN } from "./watch.mjs";
 
-const PAGE = "https://ashuujha.github.io/opensafe/";
+const PAGE = "https://ashuujha.github.io/opensafe/check.html";
 const END = `All pools: ${PAGE}\nThis is no financial advice. OpenSafe never asks for a wallet or a key.`;
 const MOST = 4000; // Telegram takes 4,096 letters
 

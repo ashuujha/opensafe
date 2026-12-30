@@ -231,7 +231,12 @@
     display: block;
   }
   .pot .show {
+    position: sticky;
     align-self: start;
+  }
+  .pot[data-state="start"] .head {
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: 1.5rem;
   }
   .pot .arena {
     align-items: start;

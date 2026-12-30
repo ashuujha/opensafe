@@ -33,11 +33,13 @@ export class Jar {
   constructor(svg) {
     this.svg = svg;
     this.busts = new Map();
-    svg.setAttribute("viewBox", "0 0 480 456");
+    this.wide = matchMedia("(min-width: 60rem)");
+    this.frame(1);
+    this.wide.addEventListener("change", () => this.frame(this.rows));
     svg.innerHTML = `
       <defs><g id="j-bill"><path fill="#1a1110" d="M-26 -14L25 -17 28 14 -24 17Z"/><path fill="#a8dcf0" d="M-22 -10L21 -13 24 10 -21 13Z"/><circle r="6.5" fill="#1a1110"/></g></defs>
       <path fill="#ff7c5c" d="M150 20L330 12 392 300 92 306Z"/>
-      <path fill="#1a1110" d="M-10 322L490 312V600H-10Z"/>
+      <path fill="#1a1110" d="M-300 328L800 306V700H-300Z"/>
       <g id="j-pool">
         <path fill="none" stroke="#1a1110" stroke-width="5" stroke-dasharray="3 10" stroke-linecap="round" d="M122 150L150 156"/>
         <path fill="#1a1110" d="M22 98L118 93 121 206 24 209Z"/><path fill="#fff" d="M34 112L107 108 109 166 36 169Z"/>
@@ -62,6 +64,13 @@ export class Jar {
     this.at = Object.fromEntries([...svg.querySelectorAll("[id]")].map((node) => [node.id.slice(2), node]));
     this.line = Promise.resolve();
     this.filled = 0;
+  }
+
+  /** A phone sees the middle. A big screen sees more of the room. */
+  frame(rows) {
+    this.rows = rows;
+    const height = rows === 2 ? 588 : 456;
+    this.svg.setAttribute("viewBox", this.wide.matches ? `-110 0 700 ${height}` : `0 0 480 ${height}`);
   }
 
   /** One act after the other, never two at once. */
@@ -90,13 +99,13 @@ export class Jar {
     const rows = members.length > 6 ? 2 : 1;
     const wide = Math.max(3, Math.ceil(members.length / rows));
     const size = Math.min(1.2, 480 / wide / 78);
-    this.svg.setAttribute("viewBox", `0 0 480 ${rows === 2 ? 540 : 456}`);
+    this.frame(rows);
     const gone = new Set(this.busts.keys());
     members.forEach((member, index) => {
       gone.delete(member.who);
       const bust = this.busts.get(member.who) ?? this.bust(member.who);
       const inRow = rows === 1 ? members.length : index < wide ? wide : members.length - wide;
-      const [x, y] = [(480 / inRow) * ((index % wide) + 0.5), 360 + 105 * Math.floor(index / wide)];
+      const [x, y] = [(480 / inRow) * ((index % wide) + 0.5), 360 + 136 * Math.floor(index / wide)];
       bust.spot = [x, y];
       bust.node.setAttribute("transform", `translate(${x} ${y}) scale(${size})`);
       bust.node.classList.toggle("me", member.who === me);

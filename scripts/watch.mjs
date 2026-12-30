@@ -5,7 +5,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { FIRST, Ledger, NEVER, POOLS, STATES, brief, earns, judge, nameOf, newPools, readPools, reserve } from "../web/blend.mjs";
 
-const PAGE = "https://ashuujha.github.io/opensafe/";
+const PAGE = "https://ashuujha.github.io/opensafe/check.html";
 export const BEGAN = "The watch began."; // the first line of the news, which is no news
 const UNOPENED = STATES[NEVER];
 const LOSS = 0.001; // a share that lost more than a tenth of a percent since the last reading
