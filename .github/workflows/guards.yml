@@ -1,11 +1,17 @@
-# Would the tests notice if a guard of the safe were missing? Switches off all of them, one at a time.
+# Would the tests notice if a guard of the safe or of the pots were missing? Switches off all of them, one at a time.
 name: guards
 on:
   workflow_dispatch:
+    inputs:
+      which:
+        description: "all, or only those of the pot"
+        type: choice
+        default: all
+        options: [all, pot]
 jobs:
   guards:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -14,4 +20,4 @@ jobs:
       - uses: stellar/stellar-cli@v30.0.1
       - uses: Swatinem/rust-cache@v2
       - run: stellar contract build
-      - run: npm run guards
+      - run: npm run guards ${{ inputs.which == 'pot' && '-- pot' || '' }}

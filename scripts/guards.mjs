@@ -116,7 +116,7 @@ function failures(crate) {
   return names;
 }
 
-if (failures().length) throw new Error("the tests fail before anything is switched off");
+if (failures(process.argv[2]).length) throw new Error("the tests fail before anything is switched off");
 const [first, ...rest] = process.argv.slice(2);
 const only = first === "pot" ? rest.map(Number) : process.argv.slice(2).map(Number);
 const every = (crate, files) => Object.entries(files).flatMap(([file, guards]) => guards.map((guard) => [crate, file, ...guard]));

@@ -1,14 +1,14 @@
 # OpenSafe
 
-**The pot nobody can run away with.** Friends save together for a trip, a gift or a party. No person holds the money, so
-nobody can run off with it. On Stellar's test network, with play money.
+**The pot nobody can run away with.** Friends collect money together, months before a trip, a wedding or a college fest.
+Nobody holds it, so nobody can run away with it. On Stellar's test network, with play money.
 
 [Make a pot](https://ashuujha.github.io/opensafe/) · [The safe behind it](https://ashuujha.github.io/opensafe/safe.html) · [Check real savings in Blend](https://ashuujha.github.io/opensafe/check.html) · [What happened on testnet](docs/TESTNET.md) · [How to run](#how-to-run) · [How it was attacked](docs/ATTACKS.md)
 
 [![tests](https://github.com/ashuujha/opensafe/actions/workflows/ci.yml/badge.svg)](https://github.com/ashuujha/opensafe/actions/workflows/ci.yml)
 
-If you save alone, you can look after your own money. If five friends save together, one of them has to hold it, and the
-others have to trust him.
+Money that a group collects lies with one person until it is needed, and the others have to trust him. The interest is a
+small bonus: $500 for three months would earn about $6 in Blend's open pool today. The pot is about trust.
 
 **1. The pot.** [Open the page](https://ashuujha.github.io/opensafe/), give the pot a name, and let your friends scan the code
 on your screen. Everybody is in after about twenty seconds, on his own phone, with $1,000 of play money: no app, no login, no
