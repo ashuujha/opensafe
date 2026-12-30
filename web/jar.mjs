@@ -63,7 +63,7 @@ export class Jar {
       <g id="j-stamp" opacity="0"><path fill="#fff" stroke="#1a1110" stroke-width="8" d="M-92 -48L88 -54 94 44 -86 52Z"/><text id="j-word" y="26" font-size="84"></text></g>`;
     this.at = Object.fromEntries([...svg.querySelectorAll("[id]")].map((node) => [node.id.slice(2), node]));
     this.line = Promise.resolve();
-    this.filled = 0;
+    this.filled = this.met = 0;
   }
 
   /** A phone sees the middle. A big screen sees more of the room. */
@@ -121,11 +121,11 @@ export class Jar {
   }
 
   bust(who) {
-    const number = [...who].reduce((sum, letter) => (sum * 31 + letter.charCodeAt(0)) % 9973, 7);
+    const number = this.met++; // everybody looks different
     const node = make("g");
     node.innerHTML = `<g class="body">
         <path fill="${FACES[number % 4]}" stroke="#1a1110" stroke-width="4" d="M-33 28L-26 2C-14 -8 14 -8 26 2L33 28Z"/>
-        <circle cy="-26" r="25" fill="${FACES[(number + 1) % 4]}" stroke="#1a1110" stroke-width="4"/><path fill="#1a1110" d="${HAIR[Math.floor(number / 4) % 4]}"/>
+        <circle cy="-26" r="25" fill="${FACES[(number + 1) % 4]}" stroke="#1a1110" stroke-width="4"/><path fill="#1a1110" d="${HAIR[(number + Math.floor(number / 4)) % 4]}"/>
         <circle cx="-9" cy="-24" r="3.6"/><circle cx="9" cy="-25" r="3.6"/><path fill="none" stroke="#1a1110" stroke-width="3.5" stroke-linecap="round" d="M-8 -13Q1 -7 9 -14"/>
         <g class="mask" opacity="0"><path fill="#1a1110" d="M-29 -36L29 -38 30 -15 -28 -13Z"/><circle cx="-9" cy="-25" r="5.5" fill="#fff"/><circle cx="9" cy="-26" r="5.5" fill="#fff"/></g>
         <g class="yes" opacity="0"><circle cx="25" cy="-47" r="14" fill="#6ee7a0" stroke="#1a1110" stroke-width="4"/><path fill="none" stroke="#1a1110" stroke-width="5" d="M18 -47L24 -41 33 -54"/></g>

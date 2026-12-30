@@ -174,7 +174,7 @@ async function look() {
   now = { ...pot, at: performance.now() };
   for (const member of now.members) names[member.who] = member.nick;
   const kept = memory.pots[id];
-  if (kept && Object.keys(kept.names ?? {}).length !== Object.keys(names).length) remember({ pots: { ...memory.pots, [id]: { ...kept, names } } });
+  if (kept && Object.keys(kept.names ?? {}).length !== Object.keys(names).length) remember({ pots: { ...memory.pots, [id]: { ...kept, names: { ...names } } } });
   draw();
 }
 
@@ -348,7 +348,7 @@ $("start").addEventListener("submit", (event) => {
     await look();
     watch();
     open("invite");
-    say("Your pot is on Stellar. Now a friend scans the code below. No friend here? Open the link in a private window. ", proof(hash));
+    say("Your pot is on Stellar. Now a friend scans the code. No friend here? Open the link in a private window. ", proof(hash));
   });
 });
 
