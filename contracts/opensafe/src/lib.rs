@@ -26,6 +26,9 @@ pub use types::*;
 
 use soroban_sdk::{contract, contractimpl, panic_with_error, token, vec, Address, Env, Vec};
 
+/// "Far above" our part of a place is this many tenths of it: 40% when the limit is a quarter.
+const FAR: i128 = 16;
+
 #[contract]
 pub struct OpenSafe;
 
@@ -214,8 +217,7 @@ impl OpenSafe {
         if goal <= 0 {
             panic_with_error!(&e, Refusal::NothingToMove);
         }
-        let data = pool::Client::new(&e, &to).get_reserve(&rules.cash).data;
-        let others = data.b_supply * data.b_rate / METER - if staying { away } else { 0 };
+        let others = money::others(&e, &rules, &to, if staying { away } else { 0 });
         if goal * WHOLE > (others + goal) * limits.room {
             panic_with_error!(&e, Refusal::WeWouldBeTooBig);
         }
@@ -249,6 +251,32 @@ impl OpenSafe {
         let away = Self::count(&e, &rules, &mut books, all);
         books::close(&e, &books);
         Carried { place: to, helper, away, home: books.loose }.publish(&e);
+    }
+
+    /// "We have become too big for this place." That happens when others leave it, or when somebody made
+    /// it look bigger while the money moved. If we are far above our part, what is too much comes home.
+    /// Not at the first dollar above it, or a big lender could send the savings home by stepping out
+    /// for a moment. Returns what stays there.
+    pub fn trim(e: Env) -> i128 {
+        let (rules, mut books) = books::open(&e);
+        let Some(place) = books.place.clone() else {
+            panic_with_error!(&e, Refusal::NothingToMove);
+        };
+        let room = rules.limits.room;
+        let all = money::worth(&e, &rules, &books);
+        let (away, loose) = (all - books.loose, books.loose);
+        let others = money::others(&e, &rules, &place, away);
+        if away * WHOLE <= (others + away) * (room * FAR / 10) {
+            panic_with_error!(&e, Refusal::AllIsWell);
+        }
+        money::take_out(&e, &rules, &mut books, away - others * room / (WHOLE - room));
+        if books.loose == loose {
+            panic_with_error!(&e, Refusal::NoCashThereNow);
+        }
+        let away = Self::count(&e, &rules, &mut books, all);
+        books::close(&e, &books);
+        Trimmed { place, away, home: books.loose }.publish(&e);
+        away
     }
 
     /// Ring the bell: "something is wrong with this place." The safe checks it itself. If it is true

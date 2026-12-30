@@ -52,6 +52,12 @@ pub fn worth(e: &Env, rules: &Rules, books: &Books) -> i128 {
     books.loose + receipts * meter / METER
 }
 
+/// What other people have in a place, next to `away` of ours.
+pub fn others(e: &Env, rules: &Rules, place: &Address, away: i128) -> i128 {
+    let data = pool::Client::new(e, place).get_reserve(&rules.cash).data;
+    data.b_supply * data.b_rate / METER - away
+}
+
 pub fn put_in(e: &Env, rules: &Rules, books: &mut Books, place: &Address, amount: i128) {
     let me = e.current_contract_address();
     // The pool will fetch exactly this sum. The permission covers one transfer inside the next call,

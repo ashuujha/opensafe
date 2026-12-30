@@ -1,5 +1,5 @@
-//! The attacks of the stress test on 29 December 2026. Three of them worked, and must fail now. The others still
-//! work: those tests show an open hole, and the README names it.
+//! The attacks of the stress test on 29 December 2026. Three of them worked, and must fail now. The one whose
+//! name begins with `open_` still works: it shows an open hole, and the README names it.
 //! `cargo test -p attacks --test hostile_tests -- --nocapture` prints the numbers.
 use attacks::thieves::*;
 use attacks::*;
@@ -216,9 +216,16 @@ fn somebody_else_who_rings_gets_half_and_the_savers_get_the_other() {
     assert_eq!((guilty, ringer, savers), (0, at_risk / 2, at_risk - at_risk / 2));
 }
 
-// ----------------------------------------------------------------------------------- open, and in the README
+// ------------------------------------------------------------------------- closed: too big for a pool
 
-/// OPEN. The limit of a quarter is checked when money moves. A thief makes the pool big for one moment.
+/// How much of a pool is ours, in percent.
+fn our_part(w: &World, pool: &pool::Client) -> f64 {
+    let data = pool.get_reserve(&w.cash.address).data;
+    let ours = w.safe.worth() - w.safe.books().loose;
+    ours as f64 * 100.0 / (data.b_supply * data.b_rate / 1_000_000_000_000) as f64
+}
+
+/// A thief makes the pool big for one moment, and lets the safe move in just then.
 #[contract]
 pub struct Flash;
 #[contractimpl]
@@ -235,8 +242,9 @@ impl Flash {
     }
 }
 
+/// It still works, but it does not last: whoever looks next cuts us back to a quarter.
 #[test]
-fn open_one_transaction_makes_us_bigger_than_a_quarter_of_a_pool() {
+fn one_transaction_can_pass_the_quarter_limit_and_the_next_visitor_repairs_it() {
     let w = world();
     w.saver(100_000);
     let small = w.pool(&w.thief, &w.prices.address, &w.coins(), REAL, 2_000_000, true);
@@ -254,14 +262,76 @@ fn open_one_transaction_makes_us_bigger_than_a_quarter_of_a_pool() {
     w.e.mock_all_auths_allowing_non_root_auth();
     let flash = FlashClient::new(&w.e, &flash);
     flash.go(&w.safe.address, &small.address, &w.cash.address, &(300_000 * USD));
-    let data = small.get_reserve(&w.cash.address).data;
-    let ours = w.safe.worth() - w.safe.books().loose;
-    let part = ours as f64 / (data.b_supply * data.b_rate / 1_000_000_000_000) as f64;
-    println!("open: we are {:.1}% of the pool, and the limit is 25%", part * 100.0);
-    assert!(part > 0.8);
+    w.e.set_auths(&[]);
+    let (had, before) = (our_part(&w, &small), w.safe.worth());
+    assert!(had > 80.0);
+    w.safe.trim();
+    println!("we were {had:.1}% of the pool, and after one visit {:.1}%", our_part(&w, &small));
+    assert!((24.9..=25.01).contains(&our_part(&w, &small)));
+    assert!(before - w.safe.worth() <= 4);
+    assert_eq!(refusal(w.safe.try_trim()), Refusal::AllIsWell);
 }
 
-// ------------------------------------------------------------------------ closed: the hidden coin
+/// A pool of $240,000 with $80,000 of ours in it, just inside the limit.
+fn snug<'a>() -> (World<'a>, pool::Client<'a>, Address) {
+    let w = world();
+    w.saver(100_000);
+    let p = w.pool(&w.team, &w.prices.address, &w.coins(), REAL, 2_000_000, true);
+    lend(&p, &w.bank, &w.cash, &w.xlm, 170_000, 130_000);
+    let whale = w.rich(75_000);
+    assert!(request(&p, &whale, &[(SUPPLY, &w.cash.address, 75_000 * USD)]));
+    let more = [(PLEDGE, &w.xlm.address, 1_000_000 * USD), (BORROW, &w.cash.address, 60_000 * USD)];
+    assert!(request(&p, &w.bank, &more));
+    for _ in 0..8 {
+        w.safe.note(&p.address);
+        w.days(7);
+    }
+    w.safe.note(&p.address);
+    w.safe.carry(&p.address, &w.thief);
+    assert!((24.0..25.0).contains(&our_part(&w, &p)), "{}", our_part(&w, &p));
+    (w, p, whale)
+}
+
+/// The same limit when others leave the pool: nobody has to break a rule for us to become too big.
+#[test]
+fn when_others_leave_a_pool_we_are_cut_back_to_a_quarter() {
+    let (w, p, whale) = snug();
+    assert!(request(&p, &w.bank, &[(REPAY, &w.cash.address, 150_000 * USD)]));
+    assert!(request(&p, &whale, &[(WITHDRAW, &w.cash.address, ALL)]));
+    assert_eq!(refusal(w.safe.try_trim()), Refusal::AllIsWell); // 32%, not far above
+    assert!(request(&p, &w.bank, &[(WITHDRAW, &w.cash.address, 70_000 * USD)]));
+    assert!(our_part(&w, &p) > 40.0);
+    let left = w.safe.trim();
+    assert_eq!(left, w.safe.worth() - w.safe.books().loose);
+    assert!((24.9..=25.01).contains(&our_part(&w, &p)));
+}
+
+/// A lender with three tenths of the pool steps out for a moment, and calls. The savings go on earning.
+#[test]
+fn a_big_lender_cannot_send_the_savings_home_by_stepping_out() {
+    let (w, p, whale) = snug();
+    let had = away(&w);
+    assert!(request(&p, &whale, &[(WITHDRAW, &w.cash.address, ALL)]));
+    assert_eq!(refusal(w.safe.try_trim()), Refusal::AllIsWell);
+    assert!(request(&p, &whale, &[(SUPPLY, &w.cash.address, 75_000 * USD)]));
+    assert_eq!(away(&w), had);
+}
+
+#[test]
+fn there_is_nothing_to_cut_at_home_and_nothing_where_all_is_lent_out() {
+    let w = world();
+    w.saver(100_000);
+    assert_eq!(refusal(w.safe.try_trim()), Refusal::NothingToMove);
+    let (w, p, whale) = snug();
+    assert!(request(&p, &whale, &[(WITHDRAW, &w.cash.address, ALL)]));
+    w.others_run_first(&p);
+    assert!(our_part(&w, &p) > 40.0);
+    w.safe.trim(); // takes the little that is left in the till
+    assert!(our_part(&w, &p) > 40.0);
+    assert_eq!(refusal(w.safe.try_trim()), Refusal::NoCashThereNow);
+}
+
+// ---------------------------------------------------- closed: the hidden coin. The last test is still open
 
 /// The thief's pool, with tied hands, eight weeks in the window, and `coin` waiting at its door.
 fn pool_that_hides<'a>(w: &World<'a>, coin: &Address) -> pool::Client<'a> {

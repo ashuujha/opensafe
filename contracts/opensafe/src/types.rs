@@ -200,6 +200,15 @@ pub struct Carried {
     pub home: i128,
 }
 
+/// We were too big for a place, and some of the money came home.
+#[contractevent]
+pub struct Trimmed {
+    #[topic]
+    pub place: Address,
+    pub away: i128,
+    pub home: i128,
+}
+
 /// Somebody rang the bell, and it was true.
 #[contractevent]
 pub struct Rang {
