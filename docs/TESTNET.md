@@ -46,3 +46,7 @@ in" on the page takes a visitor's play money out of it and into the safe with on
 Added for the demo page: Sunny, [CBWDXKECEWTXQI7VFEX3VKTEF5DL3XNR2OLID4DCAAPLS5GG6RMIDFJP](https://stellar.expert/explorer/testnet/contract/CBWDXKECEWTXQI7VFEX3VKTEF5DL3XNR2OLID4DCAAPLS5GG6RMIDFJP)
 ([transaction](https://stellar.expert/explorer/testnet/tx/8c942e349193c42821b046d26c0f663245e44b480bd7cf13c6ce7ac77184526e)). It is honest, insured and pays the most. Its key is public on purpose: anybody may
 close it and open it again, and nothing else, because its boss is a [contract with tied hands](https://stellar.expert/explorer/testnet/contract/CBRIWY2R3KQGQUJPESDDXOZ7FDH5A6TUJMGI2NNDVAFYO7H4XFDZKGR7).
+
+Added on 30 December 2026: the pots, [CCFPTCJ4OJK6AOHNNPMGZESVH7M4IM3XFGM3DNXIBW3CVS25V53MAI3J](https://stellar.expert/explorer/testnet/contract/CCFPTCJ4OJK6AOHNNPMGZESVH7M4IM3XFGM3DNXIBW3CVS25V53MAI3J). They keep their money in the same safe as
+everybody else. The safe did not change. The "hotel" that gets paid in the demo is an account of ours,
+[GADVIGLIC4KWSNHWSDEFN3SUYP6RS6NCMVQWMOAUCDLQ4WMN7LXQAKCA](https://stellar.expert/explorer/testnet/account/GADVIGLIC4KWSNHWSDEFN3SUYP6RS6NCMVQWMOAUCDLQ4WMN7LXQAKCA).
