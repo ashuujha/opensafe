@@ -154,35 +154,25 @@ async function visit(name, selector, seconds) {
 await visit("blend", "#answer .button", 2.2);
 
 // The pools.
-await wheelTo("#pools", 20); mark("pools"); await over("#count", 0, 0.3, 0.5); await pause(1.6);
-await press("#list summary", 0, 0.3, 0.5); await pause(0.5); await over("#list .questions li", 0, 0.5, 0.5); await pause(0.5); await over("#list .questions li", 4, 0.5, 0.5); await pause(1.2);
+await wheelTo("#pools", 20); mark("pools"); await over("#count", 0, 0.3, 0.5); await pause(1.2);
+await press("#list summary", 0, 0.3, 0.5); await pause(0.5); await over("#list .questions li", 4, 0.5, 0.5); await pause(1.3);
 await press("#list summary", 0, 0.3, 0.5); await pause(0.4);
-await press("#list summary", 2, 0.3, 0.5); await pause(0.4); await wheelTo("#list details:nth-child(3)", 60); await over("#list details:nth-child(3) .questions li", 1, 0.5, 0.5); await pause(1.1); await over("#list .loss", 0, 0.4, 0.5); await pause(1.3);
-await press("#list summary", 2, 0.3, 0.5); await pause(0.3);
-await wheelTo("#never", 520); await press("#nevercount", 0, 0.5, 0.5); await pause(1.3);
 
 // The alerts.
-await wheelTo("#alerts", 20); mark("alerts"); await pause(1.2);
-await visit("telegram", "#telegram a", 1.6);
+await wheelTo("#alerts", 20); mark("alerts"); await pause(0.9);
+await visit("telegram", "#telegram a", 1.2);
 
-// The experiment, for a few seconds.
-await wheelTo("footer", 200); await pause(0.6);
-picture("footer");
-const there = () => page.waitForURL(/safe\.html/, { timeout: 6000 }).then(() => true, () => false);
-await press('footer a[href="safe.html"]');
-if (!(await there())) {
-  picture("missed");
-  console.log("missed the link", JSON.stringify(await boxOf('footer a[href="safe.html"]')), at, await page.evaluate(() => [scrollY, innerWidth, innerHeight]));
-  await press('footer a[href="safe.html"]', 0, 0.3, 0.5);
-  if (!(await there())) { console.log("missed it again"); await page.goto(`https://${LIVE}/safe.html`); }
-}
-await wait(async () => { await page.waitForSelector("#stage"); await ready(); }); mark("experiment"); await pause(1.0);
-await over(".pitch", 0, 0.4, 0.3); await pause(0.8);
-await wheelTo("#stage", 40);
-await hand(...(await spot(322, 214))); await pause(0.35); x("mousedown", 1); await pause(0.15);
-await hand(...(await spot(230, 60)), { hurry: 0.8 }); await hand(...(await spot(92, 232)), { hurry: 0.7 }); await pause(0.35); x("mouseup", 1); mark("drop");
-await wait(settled); mark("refused"); await pause(3.4);
-await press("header .name"); await ready(); mark("home"); await pause(2.4); mark("end");
+// The show: money that saves itself.
+await wheelTo(".wow", 60); mark("wow"); await pause(1.4);
+await press(".wow .button");
+await wait(async () => { await page.waitForSelector("#d-go"); await ready(); }); mark("show"); await pause(1.0);
+const mood = (text) => page.waitForFunction((t) => document.getElementById("d-mood").innerText.includes(t), text, { timeout: 120_000 });
+await press("#d-go", 0, 0.5, 0.5); mark("start show"); await wait(async () => { await mood("asleep"); await settled(); }); mark("asleep"); await over("#d-count", 0, 0.6, 0.5); await pause(1.8);
+await press("#d-go", 0, 0.5, 0.5); mark("wake"); await wait(() => mood("Greedy")); mark("race"); await hand(at[0] - 60, at[1] - 110);
+await mood("is working"); await settled(); mark("working"); await over("#d-count", 0, 0.7, 0.5); await pause(2.2);
+await press("#d-go", 0, 0.5, 0.5); mark("closing"); await wait(() => mood("closed!")); mark("closed"); await hand(at[0] + 40, at[1] - 150);
+await mood("is home"); mark("saved"); await pause(3.2);
+await mood("saved itself"); await settled(); mark("again"); await over("#d-count", 0, 0.7, 0.5); await pause(3.2); mark("end");
 recorder.stdin.write("q");
 await new Promise((done) => recorder.on("close", done));
 writeFileSync("film/person.json", JSON.stringify({ marks, waits }, null, 1));
