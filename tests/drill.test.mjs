@@ -9,7 +9,7 @@ const record = JSON.parse(readFileSync(new URL("../deployments/testnet.json", im
 const no = (code) => new Refused(`HostError: Error(Contract, #${code})`);
 
 /** A drill whose contracts answer from here. `calls` remembers what was sent. */
-function stand({ status = 0, answer = () => (state.status > 1 ? 6 : 0), refuse = {} } = {}) {
+function stand({ status = 0, refuse = {} } = {}) {
   const state = { status, place: record.pools.sunny.id };
   const calls = [];
   const drill = new Drill(record);
@@ -17,7 +17,7 @@ function stand({ status = 0, answer = () => (state.status > 1 ? 6 : 0), refuse =
   drill.pool = { look: async () => ({ status: state.status }) };
   drill.boss = { call: async (key, name, args) => (calls.push(`${name} ${args.status}`), (state.status = args.status), { hash: "h", at: 100 }) };
   drill.safe = {
-    look: async (asker, name) => (name === "ask" ? answer(state) : { place: state.place }),
+    look: async (asker, name) => (name === "ask" ? (state.status > 1 ? 6 : 0) : { place: state.place }),
     call: async (key, name, args) => {
       calls.push(name);
       const code = refuse[name]?.shift();

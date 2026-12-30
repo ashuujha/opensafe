@@ -138,6 +138,7 @@ export function show(record, page) {
       await stage.sent();
       stage.stock(true);
       step("Careful brought Better. Six good answers, and the money works again.", again.hash);
+      step("Greedy and Gullible get nothing. Careful gets a tenth of what the savers earn more.");
     } catch (error) {
       if (!(error instanceof Refused)) throw error;
       step("The money stays at home for now, where nobody can touch it.");

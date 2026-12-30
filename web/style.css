@@ -244,6 +244,9 @@ h1 {
   overflow-y: auto;
   border-top: 3px solid var(--ink);
 }
+.about {
+  margin-top: 0.9rem;
+}
 .story:empty {
   display: none;
 }
