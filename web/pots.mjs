@@ -6,7 +6,7 @@ import { Deployed, randomBytes, sendRefused, server, trust } from "./chain.mjs";
 export const DOLLAR = 10_000_000;
 const HORIZON = "https://horizon-testnet.stellar.org";
 const FAR_BACK = 9_000; // ledgers: about half a day. The network's server looks no further in one question
-const PUBLIC = 9_000_000_000n; // more shares than anybody has: "everything"
+const MUCH = 9_000_000_000n; // $900 worth of shares on top of his own
 
 /** The reasons of the pot's contract. The safe behind it has its own: see REASONS in app.mjs. */
 export const NO = {
@@ -100,8 +100,8 @@ export class Pots {
   async runAway(id, who, own) {
     const me = who.publicKey();
     const take = (shares) => this.contract.operation("take", { id, who: me, shares });
-    const code = await this.contract.look(me, "take", { id, who: me, shares: own + PUBLIC }).then(() => 0, (error) => error.code);
-    const { hash } = await sendRefused(who, take(own + PUBLIC), take(own));
+    const code = await this.contract.look(me, "take", { id, who: me, shares: own + MUCH }).then(() => 0, (error) => error.code);
+    const { hash } = await sendRefused(who, take(own + MUCH), take(own));
     return { code, hash };
   }
 
