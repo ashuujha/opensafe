@@ -1,26 +1,38 @@
 # OpenSafe
 
-**Is your money asleep? A live check of your savings in Blend, alerts for when a pool closes, and an experiment on testnet:
-a savings safe that anyone may point, and nobody runs.**
+**The pot nobody can run away with.** Friends save together for a trip, a gift or a party. No person holds the money, so
+nobody can run off with it. On Stellar's test network, with play money.
 
-[Check your savings](https://ashuujha.github.io/opensafe/) · [The experiment](https://ashuujha.github.io/opensafe/safe.html) · [What happened on testnet](docs/TESTNET.md) · [How to run](#how-to-run) · [How it was attacked](docs/ATTACKS.md)
+[Make a pot](https://ashuujha.github.io/opensafe/) · [The safe behind it](https://ashuujha.github.io/opensafe/safe.html) · [Check real savings in Blend](https://ashuujha.github.io/opensafe/check.html) · [What happened on testnet](docs/TESTNET.md) · [How to run](#how-to-run) · [How it was attacked](docs/ATTACKS.md)
 
 [![tests](https://github.com/ashuujha/opensafe/actions/workflows/ci.yml/badge.svg)](https://github.com/ashuujha/opensafe/actions/workflows/ci.yml)
 
-Savings in a lending pool need watching. Rates move, pools close, and most people never look again.
+If you save alone, you can look after your own money. If five friends save together, one of them has to hold it, and the
+others have to trust him.
 
-**1. The check, for real money, today.** [The home page](https://ashuujha.github.io/opensafe/) takes your Stellar address
-and tells you whether your savings sit in a pool that has closed, what they earn there, what they would earn elsewhere, and
-where to move them yourself. Below, it lists Blend's own eleven pools: the seven that have opened, the four that never
-did, and how each of them answers six safety questions, all read straight from Stellar's main network. About once an hour
-a program [writes down](https://raw.githubusercontent.com/ashuujha/opensafe/watch/feed.xml) when a pool closes, when
-somebody else controls it, when its price source or its coins change, when a change is planned, or when it loses money. It
-only looks: no login, no key, nothing to sign, nothing kept. It does not see copies of Blend, such as BLNT or Precept, and
-no savings that a vault holds for you.
+**1. The pot.** [Open the page](https://ashuujha.github.io/opensafe/), give the pot a name, and let your friends scan the code
+on your screen. Everybody is in after about twenty seconds, on his own phone, with $1,000 of play money: no app, no login, no
+wallet to install. Then try to steal it.
 
-[![The home page with its example: $2,000 in a pool that has closed, what it earns there, what it would earn in the open pool, and a button to Blend's own app](docs/home.jpg)](https://ashuujha.github.io/opensafe/)
+[![Three friends and their pot on a laptop, with the button "Run away with all the money"](docs/pot.jpg)](https://ashuujha.github.io/opensafe/)
 
-**2. The safe, an experiment, on testnet.** The usual answer to sleeping savings is a manager or a bot that decides for
+- **"Run away with all the money"** is a real call to the contract, and it fails. It is tried twice: once at the pot, and once
+  around the back, at the safe where the money lies. Everybody in the pot sees who tried it.
+- **Your part stays yours.** Take it back whenever you like. You need nobody for that, and nobody can stop you.
+- **A bill is paid when everybody has said yes** to exactly that bill. If somebody changes the bill, puts money in or takes
+  money out, everybody is asked again. If the money would go to a person in the pot, the page says so in red.
+- **Every person has a wallet address of his own**, and the contract checks its signature every time. To come in, you need the
+  code. When all of you are there, anybody in the pot can lock it. Then nobody else comes in, even with the code.
+- **It earns while it waits**, because the money lies in the safe below. If the pool that works with it closes, it comes home.
+- The friend who made the pot can do nothing that the others cannot. Neither can we: no owner, no upgrade, no pause button.
+
+What it cannot stop: a friend who never says yes (then everybody takes his own part back), a lost phone (the key to your part
+is only in that browser), a false name (a wallet shows that it is the same person as before, not who that is), and everything
+under [what the safe cannot stop](#what-is-real-here-and-what-is-not), because the money lies there. Pots for groups are not a
+new idea. On Stellar there are already [Sharibo](https://github.com/neyij/sharibo), where the whole pot goes to one friend after
+the other, and [StellarCircle](https://github.com/Tekinvest/SorobanSave). What we add is the money that comes home by itself.
+
+**2. The safe.** The pot's money lies in it, and so can anybody else's. The usual answer to sleeping savings is a manager or a bot that decides for
 everybody. OpenSafe has neither. A stranger tells the safe: "that pool pays more." The safe does not believe a word of it.
 It asks the pool the same six questions itself, moves a little money, counts it, and pays the stranger a tenth of what the
 savers earn *above* the old pool. When one of the six answers goes wrong later, anyone can ring the bell, and the money
@@ -48,7 +60,19 @@ own.
 **Or try to rob it.** On the same page, under "Steal it yourself": drag the money out of the safe and drop it on a
 stall. Each drop is a real call to the contract on testnet.
 
-## Who it is for
+**3. The check, for real savings.** Pools close, and most people never look again.
+[This page](https://ashuujha.github.io/opensafe/check.html) takes your Stellar address
+and tells you whether your savings sit in a pool that has closed, what they earn there, what they would earn elsewhere, and
+where to move them yourself. Below, it lists Blend's own eleven pools: the seven that have opened, the four that never
+did, and how each of them answers six safety questions, all read straight from Stellar's main network. About once an hour
+a program [writes down](https://raw.githubusercontent.com/ashuujha/opensafe/watch/feed.xml) when a pool closes, when
+somebody else controls it, when its price source or its coins change, when a change is planned, or when it loses money. It
+only looks: no login, no key, nothing to sign, nothing kept. It does not see copies of Blend, such as BLNT or Precept, and
+no savings that a vault holds for you.
+
+[![The check with its example: $2,000 in a pool that has closed, what it earns there, what it would earn in the open pool, and a button to Blend's own app](docs/home.jpg)](https://ashuujha.github.io/opensafe/check.html)
+
+## Who the safe is for
 
 **Savers with a few hundred dollars or more, who do not watch rates.** Blend's main pool on Stellar closed to new loans
 this autumn. On 28 December 2026,
@@ -65,7 +89,8 @@ and no bot ever holds a key to the money.
 **Honestly: does anybody need the safe today?** Hardly. Somebody with $1,000 in the closed pool can move it himself in a
 minute, and should. Only one of the seven pools that Blend has opened passes the six questions, so there is one place to go. The safe is
 for the next time, when a pool closes and nobody is looking, and whether people want that we do not know: we have asked
-nobody yet. That is why the check comes first. It is useful with one pool or with fifty, and it risks nobody's money.
+nobody yet. A group is different. Nobody in it can move the money alone, nobody should have to, and nobody feels responsible
+for watching it. That is why the pot comes first.
 
 **Helpers who do watch.** Nobody would watch one account: even on $1,000, the helper's tenth is about $5 a year. In one
 shared safe, a visit costs the same for one saver as for a hundred, and one visit serves them all. Still, at the rates of
@@ -111,6 +136,8 @@ flowchart LR
 
 ## Live on testnet
 
+**The pots: [`CCFPTCJ4OJK6AOHNNPMGZESVH7M4IM3XFGM3DNXIBW3CVS25V53MAI3J`](https://stellar.expert/explorer/testnet/contract/CCFPTCJ4OJK6AOHNNPMGZESVH7M4IM3XFGM3DNXIBW3CVS25V53MAI3J)**
+
 **OpenSafe: [`CAZFLRUC4QP4X55Z5Y6JYTCIEBYTIBRKLRWIDCHULFAYRO2V3IT6BPPM`](https://stellar.expert/explorer/testnet/contract/CAZFLRUC4QP4X55Z5Y6JYTCIEBYTIBRKLRWIDCHULFAYRO2V3IT6BPPM)**
 
 | What happened | Transaction |
@@ -134,15 +161,15 @@ Every pool, call and refusal is in [docs/TESTNET.md](docs/TESTNET.md) with its t
 
 ## How to run
 
-**Both pages.** You need Node 22.12 or later.
+**All pages.** You need Node 22.12 or later.
 
 ```sh
 npm install && npm start      # http://localhost:8080
 ```
 
-There is nothing to configure. The home page is the check, and it reads the main network. The experiment is at
-http://localhost:8080/safe.html and talks to the contracts on testnet. It makes its own throwaway testnet account when you
-send a call.
+There is nothing to configure. The home page is the pot. To be a second friend, open its link in a private window. The safe is
+at http://localhost:8080/safe.html. Both talk to the contracts on testnet, and make a throwaway account in your browser. The
+check is at http://localhost:8080/check.html, and reads the main network.
 
 **A helper**, the stranger from the story, as a small program. Every two minutes it reads the meters, points the safe at the
 pool that pays most, and rings the bell when an answer goes wrong or a coin waits at the pool's door. It makes its own
@@ -160,10 +187,13 @@ version of Rust.
 ```sh
 npm test                      # stellar contract build && cargo test
 cargo test -p attacks --features attacks/wasm      # the same, with the safe as real chain code
-npm run test:js                                    # the helper, the check and the alarm: no Rust, but npm install first
+npm run test:js                                    # the pages, the helper and the alarm: no Rust, but npm install first
 ```
 
-**The whole story on testnet, from nothing.** It makes its own accounts, deploys everything and plays for about
+**Three friends and a theft, without a page:** `npm run trip`. It fills a pot on the live test network, tries to steal it in two
+ways, pays the hotel, and gives everybody his part back.
+
+**The whole story of the safe on testnet, from nothing.** It makes its own accounts, deploys everything and plays for about
 twelve minutes. Run `stellar contract build` first.
 
 ```sh
@@ -176,11 +206,11 @@ Optional environment variables: `PORT` for the page, `RPC_URL` for another Stell
 
 | Real | Stands in for the real thing |
 | --- | --- |
-| The safe, live on testnet, and every transaction in the story | Dollars, XLM and BLND are test coins that we printed |
+| The pots and the safe, live on testnet, and every transaction in the story | Dollars, XLM and BLND are test coins that we printed |
 | A helper that watches the live safe around the clock | It is our own. Nobody else has come for the pay yet |
 | Blend's own published chain code, not a mock-up | We deployed our own copy of it, because the story needs a thief's pool and a pool that closes |
-| Every refusal on the demo page | The price list is [set by hand](tests/price-list/src/lib.rs). On mainnet it would be the oracle of the first pool |
-| The check: every pool, rate and answer on [the home page](https://ashuujha.github.io/opensafe/) comes from Stellar's main network | The first eleven pools come from Firebreak's census of 27 December. The alarm adds every pool that Blend's factories make later. Older ones that the census missed are missing here too |
+| Every refusal on the pages, also every failed theft: look it up in the ledger | The price list is [set by hand](tests/price-list/src/lib.rs). On mainnet it would be the oracle of the first pool |
+| The check: every pool, rate and answer on [its page](https://ashuujha.github.io/opensafe/check.html) comes from Stellar's main network | The first eleven pools come from Firebreak's census of 27 December. The alarm adds every pool that Blend's factories make later. Older ones that the census missed are missing here too |
 | The six questions, asked about Blend's eleven real pools, [rebuilt in a test](tests/tests/six_questions.rs): only Fixed v2.1 passes | On testnet a week lasts one minute, and a pool may hold a quarter more after each one, not a tenth |
 
 **Not finished**
@@ -191,6 +221,7 @@ Optional environment variables: `PORT` for the page, `RPC_URL` for another Stell
 - On the demo page you can move savings in from a closed pool, save, leave, and play the stranger. Changing the exit
   address works in the contract and in the tests, but has no button yet.
 - We have talked to no real savers yet, and we know of no users.
+- The pot has no real wallets yet, only throwaway accounts in the browser. The contract would take any Stellar address.
 - The safe understands Blend pools only.
 
 **What you still have to trust**
@@ -266,17 +297,18 @@ by itself and keeps asking, and pay that comes only out of the extra gain.
 | | |
 | --- | --- |
 | [contracts/opensafe](contracts/opensafe/src) | The safe. `questions.rs` asks, `money.rs` moves, `books.rs` counts, `lib.rs` is what people can call |
+| [contracts/pot](contracts/pot/src/lib.rs) | The pots. To the safe they are one saver like any other. The tests are in [pot.rs](tests/tests/pot.rs) |
 | [contracts/tied-boss](contracts/tied-boss/src/lib.rs), [contracts/boss-maker](contracts/boss-maker/src/lib.rs) | A pool boss that can only open and close its pool, and the factory that makes them |
 | [tests](tests) | A small world with Blend's real code, and everything that thieves try in it |
 | [scripts/testnet.mjs](scripts/testnet.mjs) | Plays the story on testnet and writes it down |
-| [web](web) | Both pages. `index.html`, `blend.mjs` and `check.mjs` are the check, `safe.html`, `app.mjs`, `chain.mjs` and `stage.mjs` the experiment. No framework, nothing to compile |
+| [web](web) | The pages. `index.html`, `pot.mjs`, `pots.mjs` and `jar.mjs` are the pot, `safe.html`, `app.mjs`, `show.mjs` and `stage.mjs` the safe, `check.html`, `check.mjs` and `blend.mjs` the check. `chain.mjs` talks to Stellar. No framework, nothing to compile |
 | [scripts/watch.mjs](scripts/watch.mjs) | The alarm. It runs about once an hour and keeps what it read on the branch [watch](https://github.com/ashuujha/opensafe/tree/watch) |
 | [scripts/telegram.mjs](scripts/telegram.mjs) | Posts what changed in a public Telegram channel, never twice. Without a bot it stays quiet |
 | [vendor/blend](vendor) | Blend's published contracts, under their MIT licence |
 
 ## Credits
 
-[Blend](https://github.com/blend-capital) for the pools. [Firebreak](https://github.com/Dakshhhhh-ops/firebreak) for its
+[Blend](https://github.com/blend-capital) for the pools. [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) by Kazuhiko Arase draws the code. [Firebreak](https://github.com/Dakshhhhh-ops/firebreak) for its
 census of Blend's pools and depositors, and [Postern](https://github.com/ROHANROOSWELT/Postern) for the rates of both
 pools. All the code here was written during Stellar Hacks: Full Orbit, with the help of an AI coding assistant.
 

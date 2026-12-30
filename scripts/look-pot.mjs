@@ -86,6 +86,7 @@ await eve.comesIn("Eve");
 await eve.sees("a forged code", "said", /This link does not fit this pot/);
 await ashu.press("t-lock");
 await ashu.sees("locked", "p-name", /3 friends, locked/);
+await ashu.picture("friends");
 const late = await Friend.at("late", { width: 390, height: 844 }, code);
 await late.sees("the right code, but the pot is locked", "e-who", /It is locked, so nobody else can come in/);
 

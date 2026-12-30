@@ -10,7 +10,7 @@
   },
   "scripts": {
     "start": "node scripts/serve.mjs",
-    "test:js": "node --test tests/helper.test.mjs tests/blend.test.mjs tests/telegram.test.mjs tests/drill.test.mjs",
+    "test:js": "node --test tests/helper.test.mjs tests/blend.test.mjs tests/telegram.test.mjs tests/drill.test.mjs tests/pots.test.mjs",
     "test": "stellar contract build && cargo test",
     "guards": "node scripts/guards.mjs",
     "helper": "node scripts/helper.mjs",
