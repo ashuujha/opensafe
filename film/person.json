@@ -1,78 +1,78 @@
 {
- "read": "2026-12-30T07:33:54.051Z",
+ "read": "2026-12-30T07:40:32.287Z",
  "marks": {
-  "start": 1.203,
-  "open": 7.237,
-  "make": 12.57,
-  "made": 29.851,
-  "scan": 32.819,
-  "door": 35.606,
-  "in": 55.154,
-  "both": 57.853,
-  "run": 63.484,
-  "first no": 66.885,
-  "no": 77.163,
-  "told": 80.685,
-  "ask": 136.614,
-  "bill": 140.997,
-  "yes": 146.147,
-  "paid": 150.156,
-  "close": 156.396,
-  "closing": 169.688,
-  "home": 183.557,
-  "take": 190.956,
-  "back": 196.213,
-  "limits": 205.62,
-  "end": 209.021
+  "start": 1.208,
+  "open": 7.188,
+  "make": 12.386,
+  "made": 33.021,
+  "scan": 36.044,
+  "door": 39.456,
+  "in": 55.675,
+  "both": 59.741,
+  "run": 65.389,
+  "first no": 68.789,
+  "no": 79.071,
+  "told": 82.718,
+  "ask": 97.715,
+  "bill": 104.763,
+  "yes": 109.763,
+  "paid": 116.784,
+  "close": 124.197,
+  "closing": 136.268,
+  "home": 149.887,
+  "take": 157.24,
+  "back": 162.028,
+  "limits": 171.498,
+  "end": 174.899
  },
  "waits": [
   [
-   5.692,
-   7.237
+   5.626,
+   7.188
   ],
   [
-   13.999,
-   29.851
+   13.61,
+   33.021
   ],
   [
-   33.195,
-   35.606
+   36.462,
+   39.456
   ],
   [
-   45.225,
-   55.154
+   48.846,
+   55.675
   ],
   [
-   55.155,
-   57.853
+   55.675,
+   59.741
   ],
   [
-   66.885,
-   77.163
+   68.789,
+   79.071
   ],
   [
-   79.764,
-   80.685
+   81.671,
+   82.718
   ],
   [
-   136.614,
-   140.997
+   97.715,
+   104.763
   ],
   [
-   146.148,
-   150.156
+   109.763,
+   116.784
   ],
   [
-   156.397,
-   169.688
+   124.197,
+   136.268
   ],
   [
-   190.956,
-   196.213
+   157.24,
+   162.028
   ]
  ],
  "said": {
-  "home": "Riya took back $33.73. Look it up",
-  "take": "You have your $33.73 back. You needed nobody's permission. Look it up"
+  "home": "You closed the pool. 5 seconds later all the money was home, and nobody in the pot had to do anything. The closing. The rescue.",
+  "take": "You have your $33.33 back. You needed nobody's permission. Look it up"
  }
 }
