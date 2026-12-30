@@ -506,6 +506,8 @@ function invitation() {
   $("qr").innerHTML = `<svg viewBox="0 0 ${size + 8} ${size + 8}" role="img" aria-label="The link to this pot, as a QR code" shape-rendering="crispEdges"><path fill="#000" d="${dark.join("")}"/></svg>`;
   $("i-whatsapp").href = `https://wa.me/?text=${encodeURIComponent(`Come into our pot. Nobody can run away with the money (play money, just try it): ${address()}`)}`;
 }
+// A mouse wheel over a number box would quietly change the amount.
+addEventListener("wheel", () => document.activeElement?.type === "number" && document.activeElement.blur(), { passive: true });
 $("i-copy").addEventListener("click", async () => {
   await navigator.clipboard.writeText(address()).then(
     () => ($("i-copy").textContent = "Copied"),
