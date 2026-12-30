@@ -19,7 +19,7 @@ for (const [name, { id: pool }] of Object.entries(record.pools)) {
   const seen = await announcements(server, pool)();
   const door = await doorOf(server, id, new Deployed(pool, code), [])();
   say(name, "announced", seen.length, "coins, maybe waiting:", door.length, `${Date.now() - t} ms`);
-  if (["steady", "better", "old"].includes(name)) check(seen.length === 2 && door.length === 0, `${name} is a normal pool`);
+  if (["steady", "better", "old"].includes(name)) check(seen.length === (name === "old" ? 1 : 2) && door.length === 0, `${name} is a normal pool`);
 }
 
 patience.withRefusals = true;

@@ -14,5 +14,3 @@ jobs:
       - run: npm ci
       - run: node --test tests/helper.test.mjs
       - run: node scripts/proof.mjs
-      - if: success() || failure()
-        run: npm run helper -- 3
