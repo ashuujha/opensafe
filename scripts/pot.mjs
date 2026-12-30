@@ -16,7 +16,7 @@ const pots = await deploy(maker, wasm, { safe: record.opensafe.id, cash: record.
 const setup = await pots.look(maker.publicKey(), "setup");
 if (setup.safe !== record.opensafe.id || setup.cash !== record.coins.usd) throw new Error("the pots do not know their safe");
 
-record.pots = { id: pots.id, codeHash: hash(wasm).toString("hex") };
+record.pots = { id: pots.id, codeHash: Buffer.from(hash(wasm)).toString("hex") };
 record.people.hotel = hotel.publicKey();
 writeFileSync(file("deployments/testnet.json"), `${JSON.stringify(record, null, 2)}\n`);
 const explorer = "https://stellar.expert/explorer/testnet";
