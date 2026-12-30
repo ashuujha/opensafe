@@ -175,7 +175,8 @@ await wait(() => phone.says("said", "No, twice")); mark("no"); await pause(2.6);
 await wait(() => laptop.says("news", "Riya tried to run away")); mark("told"); await pause(1.2);
 await laptop.wheelTo("#feed", 300); await laptop.over("#news li", 0, 0.4, 0.5); await pause(1.8);
 
-await laptop.press("#t-bill"); await pause(0.6); await laptop.type("#a-amount", "200"); await pause(0.3);
+await laptop.press("#t-bill"); await pause(0.6); await laptop.type("#a-amount", "200"); await pause(0.5);
+if ((await laptop.page.inputValue("#a-amount")) !== "200") throw new Error("the amount is not 200");
 await laptop.press("#ask .big"); mark("ask");
 await wait(async () => { await laptop.settled(); await phone.says("bill", "wants to pay"); }); mark("bill");
 await phone.wheelTo("#bill", 330); await phone.over("#b-text", 0, 0.5, 0.5); await pause(1.6);
@@ -185,11 +186,11 @@ await wait(() => phone.says("said", "last yes")); mark("paid"); await pause(3.2)
 await laptop.wheelTo("#t-close", 560); await pause(0.3);
 await laptop.press("#t-close"); mark("close");
 await wait(() => laptop.says("said", "Closing Sunny")); mark("closing");
-await laptop.says("said", "You closed the pool"); mark("home"); await laptop.over("#said", 0, 0.4, 0.5); await pause(3.4);
+await laptop.says("said", "You closed the pool"); mark("home"); const home = await laptop.page.locator("#said").innerText(); await laptop.over("#said", 0, 0.4, 0.5); await pause(3.4);
 await phone.wheelTo("#t-take", 480); await phone.press("#t-take"); mark("take");
 await wait(() => phone.says("said", "You have your")); mark("back"); await pause(2.8);
 await laptop.wheelTo("#limits", 40); mark("limits"); await pause(3.4); mark("end");
 recorder.stdin.write("q");
 await new Promise((done) => recorder.on("close", done));
-writeFileSync("film/person.json", JSON.stringify({ read, marks, waits, said: { home: await laptop.page.locator("#said").innerText(), take: await phone.page.locator("#said").innerText() } }, null, 1));
+writeFileSync("film/person.json", JSON.stringify({ read, marks, waits, said: { home, take: await phone.page.locator("#said").innerText() } }, null, 1));
 process.exit(0);
