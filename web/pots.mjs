@@ -105,12 +105,16 @@ export class Pots {
     return { code, hash };
   }
 
-  /** The other way: straight to the safe, in the name of the pots. The safe wants the signature of the pots themselves. */
-  async goAround(who) {
+  /** The other way: straight to the safe, in the name of the pots. The safe wants the pots' own signature, and gets none. */
+  async goAround(id, who, own) {
     const safe = await Deployed.find(this.record.opensafe.id);
-    const pots = this.contract.id;
-    const shares = await safe.look(this.asker, "shares", { who: pots });
-    return { refused: await safe.look(who.publicKey(), "leave", { who: pots, shares }).then(() => false, () => true) };
+    const shares = await safe.look(this.asker, "shares", { who: this.contract.id });
+    const { hash } = await sendRefused(
+      who,
+      safe.operation("leave", { who: this.contract.id, shares }),
+      this.contract.operation("take", { id, who: who.publicKey(), shares: own }),
+    );
+    return { hash };
   }
 
   /** What happened in this pot, the oldest first: from the events of the contract. `from` is a ledger. */
@@ -136,7 +140,7 @@ export class Pots {
     return { news, next: latestLedger + 1 };
   }
 
-  /** The failed tries of one member to take more than his part. They change nothing, so they leave no event. */
+  /** The failed tries of one member to get at the money. They change nothing, so they leave no event. */
   async tries(id, who) {
     const answer = await fetch(`${HORIZON}/accounts/${who}/operations?include_failed=true&order=desc&limit=20`);
     if (!answer.ok) return [];
@@ -145,8 +149,9 @@ export class Pots {
     return _embedded.records
       .filter((operation) => operation.type === "invoke_host_function" && !operation.transaction_successful)
       .filter((operation) => {
-        const [contract, name, pot] = words(operation);
-        return contract === this.contract.id && name === "take" && pot === id;
+        const [contract, name, of] = words(operation);
+        const here = contract === this.contract.id && name === "take" && of === id;
+        return here || (contract === this.record.opensafe.id && name === "leave" && of === this.contract.id);
       })
       .map((operation) => ({ id: `try-${operation.id}`, what: "tried", who, hash: operation.transaction_hash, at: Date.parse(operation.created_at) / 1000 }));
   }
