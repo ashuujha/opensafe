@@ -50,9 +50,25 @@ async function hand(tx, ty, { hurry = 1 } = {}) {
 
 /** One of the two browser windows, and where its page is on the screen. */
 class Window {
-  constructor(context, spots) {
-    this.page = context.pages()[0];
+  constructor(page, spots) {
+    this.page = page;
     this.spots = spots;
+  }
+  /** A new browser, with its one window exactly there. */
+  static async at(name, [left, top, width, height], spots, more = []) {
+    const context = await launch(name, `${left},${top}`, `${width},${height}`, more);
+    await pause(2);
+    const pages = context.pages();
+    const page = pages.find((one) => one.url().startsWith("data:")) ?? pages[0];
+    console.log(name, "windows", pages.map((one) => one.url().slice(0, 40)));
+    for (const other of pages) if (other !== page) await other.close();
+    const cdp = await context.newCDPSession(page);
+    const { windowId } = await cdp.send("Browser.getWindowForTarget");
+    await cdp.send("Browser.setWindowBounds", { windowId, bounds: { left: Math.round(left / 1.25), top: Math.round(top / 1.25), width: Math.round(width / 1.25), height: Math.round(height / 1.25) } });
+    await page.bringToFront();
+    await pause(1);
+    console.log(name, JSON.stringify((await cdp.send("Browser.getWindowForTarget")).bounds));
+    return new Window(page, spots);
   }
   /** Asks the page itself where it felt the mouse. */
   async find() {
@@ -115,8 +131,9 @@ async function wait(job) {
   waits.push([from, now()]);
 }
 
-const phone = new Window(await launch("friend", "1392,0", "528,1080", ["--app=data:text/html,<title>A friend's phone</title>"]), [[1500, 500], [1800, 900]]);
-const laptop = new Window(await launch("ashu", "0,0", "1390,1080"), [[300, 500], [1000, 900]]);
+const laptop = await Window.at("ashu", [0, 0, 1390, 1080], [[300, 500], [1000, 900]]);
+const phone = await Window.at("friend", [1392, 0, 528, 1080], [[1500, 500], [1800, 900]], ["--app=data:text/html,<title>A friend's phone</title>"]);
+execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "x11grab", "-video_size", "1920x1080", "-i", process.env.DISPLAY, "-frames:v", "1", "film/debug-windows.png"]);
 await phone.find();
 await laptop.find();
 await phone.page.goto("data:text/html,<title>A friend's phone</title><body style='margin:0;background:%231a1110'>");
