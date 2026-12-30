@@ -14,7 +14,7 @@ version) and Stellar CLI 30.0.1. The tests read the built chain code, so build b
 | `WALKS=20 STEPS=600 cargo test -p attacks --test by_chance -- --nocapture` | Longer walks by chance |
 | `npm run guards` | Switches off every guard of the safe, one at a time, and shows which test notices. About twenty minutes |
 | `npm run verify` | Looks up every transaction in the record again, and compares the safe's code with your build |
-| `npm run test:js` | 25 tests of the helper, of the check of real pools and of its alarm |
+| `npm run test:js` | 26 tests of the helper, of the check of real pools and of its alarm |
 | `node scripts/watch.mjs <folder>` | One reading of Blend's real pools on the main network, compared with the last one in the folder |
 | `npm run helper -- 3` | Three rounds of a helper that watches the live safe on testnet |
 | `npm run testnet` | Deploys everything anew on testnet and plays the story, in about twelve minutes |

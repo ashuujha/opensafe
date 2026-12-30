@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { nativeToScVal, xdr } from "@stellar/stellar-sdk";
+import { Contract, nativeToScVal, xdr } from "@stellar/stellar-sdk";
 import { DOLLAR, FIRST, Ledger, MAKERS, POOLS, STATES, earns, judge, newPools, readPools, readSavings, reserve } from "../web/blend.mjs";
 import { changes, feed, reading } from "../scripts/watch.mjs";
 
@@ -150,6 +150,18 @@ test("a new boss at the door is seen", async () => {
   const extra = entry(OPEN, xdr.ScVal.scvSymbol("PropAdmin"), nativeToScVal(SOMEBODY, { type: "address" }), { how: "temporary" });
   const { pool, first } = await world({ extra });
   assert.match(judge(pool(OPEN), true, first)[4][1], /A new boss waits at the door \(CA7Q…UWDA\)/);
+  // Fixed v2.1 has its own boss standing there, since the day he came in.
+  const same = entry(OPEN, xdr.ScVal.scvSymbol("PropAdmin"), nativeToScVal(pool(OPEN).boss, { type: "address" }), { how: "temporary" });
+  const calm = await world({ extra: same });
+  assert.equal(goodOf(calm.pool(OPEN), calm.first), "yyyyyy");
+});
+
+test("a pool that nobody has used for long is archived, and still readable", async () => {
+  const [id] = ids.slice(-1);
+  const key = new Contract(id).getFootprint().toXdr("base64");
+  const extra = { [key]: [kept.entries[key][0], 1, kept.ledger - 1] };
+  const { pool } = await world({ extra });
+  assert.equal(STATES[pool(id).config.status], "never opened");
 });
 
 test("new pools are found, page after page", async () => {

@@ -66,22 +66,25 @@ export class Ledger {
     throw last;
   }
 
-  /** Reads many facts at once. What the ledger does not know is `undefined`. */
-  async read(keys) {
+  /**
+   * Reads many facts at once. What the ledger does not know is `undefined`. Lasting facts that nobody has used for
+   * long are archived, and still true. Temporary ones are over when their time is, so `passing` leaves those out.
+   */
+  async read(keys, passing = false) {
     const found = new Map();
     for (let i = 0; i < keys.length; i += 180) {
       const { entries, latestLedger } = await this.ask((server) => server.getLedgerEntries(...keys.slice(i, i + 180)));
       this.number = latestLedger;
       for (const { key, val, liveUntilLedgerSeq } of entries) {
-        const over = liveUntilLedgerSeq !== undefined && liveUntilLedgerSeq < latestLedger;
+        const over = passing && liveUntilLedgerSeq < latestLedger;
         if (!over) found.set(key.toXdr("base64"), val.value);
       }
     }
     return keys.map((key) => found.get(key.toXdr("base64")));
   }
 
-  async values(keys) {
-    return (await this.read(keys)).map((entry) => entry && scValToNative(entry.val));
+  async values(keys, passing) {
+    return (await this.read(keys, passing)).map((entry) => entry && scValToNative(entry.val));
   }
 
   /** Asks a contract a question. Nobody signs, and nothing changes. */
@@ -118,7 +121,7 @@ async function readDoors(ledger, ids, coins) {
     kept(id, symbol("PropAdmin"), "temporary"),
     ...coins.map((coin) => kept(id, about("ResInit", coin), "temporary")),
   ]);
-  const seen = await ledger.values(keys);
+  const seen = await ledger.values(keys, true);
   return ids.map((_, i) => {
     const [boss, ...changes] = seen.slice(i * (coins.length + 1), (i + 1) * (coins.length + 1));
     const waiting = changes.flatMap((change, k) => (change ? [{ coin: coins[k], from: Number(change.unlock_time) }] : []));
@@ -148,6 +151,8 @@ export async function readPools(ledger, ids) {
     if (!held?.Config) return { id, unreadable: true };
     const coins = (lists[i] ?? []).map((coin) => ({ coin, config: facts[next++], data: facts[next++] }));
     const boss = held.Admin;
+    // Blend leaves a boss at the door after he came in.
+    if (doors[i].nextBoss === boss) doors[i].nextBoss = undefined;
     return { id, called: held.Name, config: held.Config, boss, account: accounts.get(boss), bossCode: codes.get(boss), coins, ...doors[i] };
   });
 }
