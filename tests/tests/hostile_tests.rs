@@ -389,6 +389,23 @@ fn a_hidden_coin_without_a_price_can_be_named() {
     assert!(w.safe.books().loose > 99_999 * USD);
 }
 
+/// A pool that was caught starts its week again, even if the safe alone would find nothing wrong with it.
+#[test]
+fn a_pool_that_was_caught_waits_a_week_again() {
+    let w = world();
+    w.saver(100_000);
+    let coin = w.new_coin(&w.thief);
+    let p = w.busy_pool(&w.thief, REAL, 800_000);
+    p.mock_all_auths().queue_set_reserve(&coin, &rules_for(2));
+    w.tie(&p, &w.thief);
+    w.safe.note(&p.address);
+    w.days(6);
+    w.safe.ring(&w.bank, &p.address, &Some(coin));
+    w.days(2);
+    assert_eq!(w.safe.ask(&p.address, &None), 0);
+    assert_eq!(refusal(w.safe.try_carry(&p.address, &w.thief)), Refusal::NotAWeekInTheWindow);
+}
+
 /// A price list that cannot say what is on it cannot be checked, so no safe begins with one.
 #[test]
 fn a_price_list_that_cannot_name_its_coins_is_refused() {
