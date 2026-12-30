@@ -1,0 +1,35 @@
+# The alarm for Blend's real pools: reads them about once an hour, and writes down what changed. It keeps its
+# readings on the branch "watch", in one commit that is replaced every time. It needs no key and no secret.
+name: alarm
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "41 * * * *"
+permissions:
+  contents: write
+concurrency: alarm
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Get the last reading
+        run: |
+          mkdir watch
+          if git fetch -q --depth 1 origin watch; then git archive FETCH_HEAD | tar -x -C watch; fi
+      - run: node scripts/watch.mjs watch
+      - name: Keep the new one
+        working-directory: watch
+        run: |
+          git init -q -b watch
+          git config user.name Ashutosh
+          git config user.email 186135145+ashuujha@users.noreply.github.com
+          printf '%s\n' "What scripts/watch.mjs last read from Blend's real pools. A program replaces this about once an hour." > README.md
+          git add -A
+          git commit -q -m "The newest reading, by the alarm"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" watch

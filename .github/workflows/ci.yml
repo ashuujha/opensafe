@@ -1,12 +1,13 @@
-# Builds the contracts and runs every attack on them, as plain Rust and as chain code. Tests the helper too.
+# Builds the contracts and runs every attack on them, as plain Rust and as chain code. Tests the helper,
+# the check of real pools and its alarm too.
 name: tests
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["contracts/**", "tests/**", "vendor/**", "Cargo.*", "rust-toolchain.toml", "scripts/helper.mjs", "web/chain.mjs", ".github/workflows/ci.yml"]
+    paths: ["contracts/**", "tests/**", "vendor/**", "Cargo.*", "rust-toolchain.toml", "scripts/helper.mjs", "scripts/watch.mjs", "web/*.mjs", "package.json", ".github/workflows/ci.yml"]
 jobs:
-  helper:
+  scripts:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -15,7 +16,7 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
-      - run: node --test tests/helper.test.mjs
+      - run: npm run test:js
   attacks:
     runs-on: ubuntu-latest
     timeout-minutes: 30

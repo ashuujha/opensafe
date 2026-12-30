@@ -1,21 +1,28 @@
 # OpenSafe
 
-**One savings safe for many people on Stellar. Anyone can point it at a better rate, and only the safe touches the money.**
+**Is your Blend money asleep? A live check of Blend's real pools, an alarm for when one closes, and an experiment on
+testnet: a savings safe that anyone may point, and nobody runs.**
 
-[Live demo](https://ashuujha.github.io/opensafe/) · [What happened on testnet](docs/TESTNET.md) · [How to run](#how-to-run) · [How it was attacked](docs/ATTACKS.md)
+[Check the real pools](https://ashuujha.github.io/opensafe/check.html) · [Rob the safe](https://ashuujha.github.io/opensafe/) · [What happened on testnet](docs/TESTNET.md) · [How to run](#how-to-run) · [How it was attacked](docs/ATTACKS.md)
 
 [![tests](https://github.com/ashuujha/opensafe/actions/workflows/ci.yml/badge.svg)](https://github.com/ashuujha/opensafe/actions/workflows/ci.yml)
 
-Savings in a lending pool need watching. Rates move, pools close, and most people never look again. The usual
-answer is a manager or a bot that holds a key to everybody's money. OpenSafe needs neither.
+Savings in a lending pool need watching. Rates move, pools close, and most people never look again.
 
-A stranger tells the safe: "that pool pays more." The safe does not believe a word of it. It asks the pool six
+**1. The check, for real money, today.** [One page](https://ashuujha.github.io/opensafe/check.html) reads Blend's eleven
+pools straight from Stellar's main network, asks each of them six questions, and shows what savers earn there right now.
+Give it your address, and it tells you whether your savings are asleep and what they would earn elsewhere. An
+[alarm](https://raw.githubusercontent.com/ashuujha/opensafe/watch/feed.xml) writes down when a pool closes, gets a new
+boss, new prices or a new coin, or loses money. It only looks: no login, no key, nothing to sign, nothing kept.
+
+**2. The safe, an experiment, on testnet.** The usual answer to sleeping savings is a manager or a bot that decides for
+everybody. OpenSafe has neither. A stranger tells the safe: "that pool pays more." The safe does not believe a word of it. It asks the pool six
 questions itself, moves a little money, counts it, and pays the stranger a tenth of what the savers earn *above*
 the old pool. When one of the six answers goes wrong later, anyone can ring the bell, and the money comes home.
 
 There is no owner, no upgrade and no pause button.
 
-> Testnet only. Nobody outside the team has checked this code. Keep real money away from it.
+> The safe is on testnet only. Nobody outside the team has checked this code. Keep real money away from it.
 
 [![The demo page, "Steal this money": somebody drags the money out of the safe to a thief's stall, the contract says no, and a boxing glove sends the robot thief flying](docs/rob.gif)](https://ashuujha.github.io/opensafe/)
 
@@ -36,10 +43,17 @@ more, and because the other 3,252 hold less than $100 each, those 958 hold more 
 stays at home, and the helper gets a tenth of the extra gain.) It takes one signature, once (`move_in`), and no person
 and no bot ever holds a key to the money.
 
+**Honestly: does anybody need the safe today?** Hardly. Somebody with $1,000 in the closed pool can move it himself in a
+minute, and should. Only one of Blend's eleven pools passes the six questions, so there is one place to go. The safe is
+for the next time, when a pool closes and nobody is looking, and whether people want that we do not know: we have asked
+nobody yet. That is why the check comes first. It is useful with one pool or with fifty, and it risks nobody's money.
+
 ![The saver's side of the demo: a slider shows what an amount would earn in a year, next to the live state of the safe](docs/saver.png)
 
 **Helpers who do watch.** Nobody would watch one account: even on $1,000, the helper's tenth is about $5 a year. In one
-shared safe, a visit costs the same for one saver as for a hundred, and one visit serves them all.
+shared safe, a visit costs the same for one saver as for a hundred, and one visit serves them all. Still, at the rates of
+30 December (4.76%) it takes a million dollars in the safe to pay a helper about $4,000 a year. Until then the helper is
+our own.
 
 ## How it works
 
@@ -109,7 +123,8 @@ Every pool, call and refusal is in [docs/TESTNET.md](docs/TESTNET.md) with its t
 npm install && npm start      # http://localhost:8080
 ```
 
-There is nothing to configure. The page makes its own throwaway testnet account when you send a call.
+There is nothing to configure. The page makes its own throwaway testnet account when you send a call. The check is at
+http://localhost:8080/check.html and reads the main network.
 
 **A helper**, the stranger from the story, as a small program. Every two minutes it reads the meters, points the safe at the
 pool that pays most, and rings the bell when an answer goes wrong or a coin waits at the pool's door. It makes its own
@@ -127,7 +142,7 @@ version of Rust.
 ```sh
 npm test                      # stellar contract build && cargo test
 cargo test -p attacks --features attacks/wasm      # the same, with the safe as real chain code
-node --test tests/helper.test.mjs                  # the helper: needs npm install first, and no Rust
+npm run test:js                                    # the helper, the check and the alarm: no Rust, but npm install first
 ```
 
 **The whole story on testnet, from nothing.** It makes its own accounts, deploys everything and plays for about
@@ -147,6 +162,7 @@ Optional environment variables: `PORT` for the page, `RPC_URL` for another Stell
 | A helper that watches the live safe around the clock | It is our own. Nobody else has come for the pay yet |
 | Blend's own published chain code, not a mock-up | We deployed our own copy of it, because the story needs a thief's pool and a pool that closes |
 | Every refusal on the demo page | The price list is [set by hand](tests/price-list/src/lib.rs). On mainnet it would be the oracle of the first pool |
+| The check: every pool, rate and answer on [that page](https://ashuujha.github.io/opensafe/check.html) comes from Stellar's main network | The list of eleven pools is Firebreak's, from 27 December. A pool that opened since is missing |
 | The six questions, asked about Blend's eleven real pools, [rebuilt in a test](tests/tests/six_questions.rs): only Fixed v2.1 passes | On testnet a week lasts one minute, and a pool may hold a quarter more after each one, not a tenth |
 
 **Not finished**
@@ -159,9 +175,19 @@ Optional environment variables: `PORT` for the page, `RPC_URL` for another Stell
 - We have talked to no real savers yet.
 - The safe understands Blend pools only.
 
+**What you still have to trust**
+
+"No owner" does not mean "trust nobody". Whoever saves here trusts Blend's code and its pool factory, the price list of the
+pool where the safe began, the company that issues the dollar, and our own code, which nobody has audited and nobody can
+repair.
+
 **What it cannot stop**
 
-- A price list that lies. The safe trusts the same one as the pool it started with.
+- A mistake in our own code. There is no upgrade, because whoever could upgrade could also take everything. If we find one,
+  savers have to leave, and a new safe has to be deployed. We did that once already, on 29 December, and it was only easy
+  because the money was play money.
+- A price list that lies. The safe trusts the same one as the pool it started with. The real one of Fixed V2 knows three
+  coins today, XLM, USDC and EURC, and the pools have all three already.
 - A fault in Blend itself, or loans that turn bad faster than a pool's insurance can cover.
 - The issuer of a dollar coin, who can freeze it.
 - A pool with no cash left. Savers wait until borrowers pay back. Only money that came in after the safe's last move
@@ -194,8 +220,20 @@ at risk. The other half is what it costs him.
 
 ## What is new
 
-Moving savings between lenders is not new. Who does it, how it is checked and how it is paid is. The closest neighbours
-that we found are [Parachute](https://github.com/SohamJuneja/parachute), where anyone may rescue a Blend loan, and
+Moving savings between lenders is not new. [DeFindex](https://docs.defindex.io) does it on Stellar today, audited and with
+about [$17 million](https://defillama.com/protocol/defindex) inside. Whoever wants a savings vault now should look there, not
+here. This is where the two differ:
+
+| | A DeFindex vault | OpenSafe |
+| --- | --- | --- |
+| Who decides where the money goes | Its [managers](https://docs.defindex.io/integration-guide/vault-roles) | Nobody. Anyone may point, and the contract checks |
+| Where it can go | The strategies [fixed when the vault was made](https://whalehub.io/blog/defindex-explained) | Any pool that passes the six questions, even one that opens later |
+| Can somebody take the savings | No role can | There are no roles |
+| Can the code change | Yes, by the manager, if the vault was made that way | No, so nobody can repair it either |
+| Audits | OtterSec, Runtime Verification | None |
+| Real money inside | About $17 million | None |
+
+Other neighbours that we found are [Parachute](https://github.com/SohamJuneja/parachute), where anyone may rescue a Blend loan, and
 [Postern](https://github.com/ROHANROOSWELT/Postern), where anyone may take savings out at a promised minimum once
 their owner has signed. Most others name one agent and give it a budget. We read the front pages of about fifteen of
 them and found none that puts these three together: a stranger who can only point, a contract that questions the pool
@@ -209,7 +247,8 @@ by itself and keeps asking, and pay that comes only out of the extra gain.
 | [contracts/tied-boss](contracts/tied-boss/src/lib.rs), [contracts/boss-maker](contracts/boss-maker/src/lib.rs) | A pool boss that can only open and close its pool, and the factory that makes them |
 | [tests](tests) | A small world with Blend's real code, and everything that thieves try in it |
 | [scripts/testnet.mjs](scripts/testnet.mjs) | Plays the story on testnet and writes it down |
-| [web](web) | The demo page. No framework, nothing to compile |
+| [web](web) | Both pages. `blend.mjs` and `check.mjs` are the check, `app.mjs`, `chain.mjs` and `stage.mjs` the game. No framework, nothing to compile |
+| [scripts/watch.mjs](scripts/watch.mjs) | The alarm. It runs about once an hour and keeps what it read on the branch [watch](https://github.com/ashuujha/opensafe/tree/watch) |
 | [vendor/blend](vendor) | Blend's published contracts, under their MIT licence |
 
 ## Credits

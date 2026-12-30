@@ -1,0 +1,162 @@
+// The page about real pools and its alarm, tested on one real reading of Stellar's main network, taken on
+// 30 December 2026 (tests/real_ledger.json). `node --test tests/blend.test.mjs`
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { nativeToScVal, xdr } from "@stellar/stellar-sdk";
+import { DOLLAR, FIRST, Ledger, POOLS, STATES, earns, judge, readPools, readSavings, reserve } from "../web/blend.mjs";
+import { changes, feed, reading } from "../scripts/watch.mjs";
+
+const kept = JSON.parse(readFileSync(new URL("real_ledger.json", import.meta.url)));
+const ids = Object.keys(POOLS);
+const [OPEN, CLOSED] = [ids[0], FIRST];
+
+/** A server that answers from the reading. `extra` adds entries, and `busy` makes it fail. */
+const server = ({ extra = {}, busy = false } = {}) => ({
+  asked: 0,
+  async getLedgerEntries(...keys) {
+    this.asked++;
+    if (busy) throw new Error("too many requests");
+    const all = { ...kept.entries, ...extra };
+    const entries = keys
+      .map((key) => key.toXdr("base64"))
+      .filter((key) => all[key])
+      .map((key) => ({ key: xdr.LedgerKey.fromXdr(key, "base64"), val: xdr.LedgerEntryData.fromXdr(all[key][0], "base64") }));
+    return { entries, latestLedger: kept.ledger };
+  },
+});
+const world = async (options) => {
+  const ledger = new Ledger([server(options)]);
+  const pools = await readPools(ledger, ids);
+  const pool = (id) => pools.find((one) => one.id === id);
+  return { ledger, pools, pool, first: pool(FIRST) };
+};
+const goodOf = (pool, first) => judge(pool, true, first).map(([ok]) => (ok ? "y" : "n")).join("");
+const dollars = (pool) => pool.coins.find(({ coin }) => coin === DOLLAR);
+
+test("of the eleven real pools only Fixed v2.1 passes all six questions", async () => {
+  const { pools, first } = await world();
+  assert.equal(pools.length, 11);
+  const passed = pools.filter((pool) => goodOf(pool, first) === "yyyyyy").map(({ id }) => POOLS[id]);
+  assert.deepEqual(passed, ["Fixed v2.1"]);
+});
+
+test("the closed pool fails for one reason only: it is closed", async () => {
+  const { pool, first } = await world();
+  assert.equal(goodOf(pool(CLOSED), first), "yyyyyn");
+  assert.equal(STATES[pool(CLOSED).config.status], "closed to new loans");
+});
+
+test("a pool that no factory of Blend knows is called a copy", async () => {
+  const { pool, first } = await world();
+  const [[ok, why]] = judge(pool(OPEN), false, first);
+  assert.equal(ok, false);
+  assert.match(why, /copy/);
+});
+
+test("a boss with a key, a strange price list and looser rules are all noticed", async () => {
+  const { pools, first } = await world();
+  const said = Object.fromEntries(pools.map((pool) => [POOLS[pool.id], judge(pool, true, first)]));
+  assert.match(said.Etherfuse[4][1], /One single key/);
+  assert.match(said.Orbit[4][1], /3 keys can, when 2 of them sign/);
+  assert.match(said.YieldBlox[1][1], /price list of its own/);
+  assert.match(said.YieldBlox[2][1], /AQUA/);
+  assert.match(said.Orbit[3][1], /Looser for/);
+});
+
+test("the rate is the one that shares really earned", async () => {
+  // On the main network, a share of Fixed v2.1's dollars grew by 4.7571% a year between two readings 275
+  // seconds apart, at 08:10 in India on 30 December. This reading is six minutes younger.
+  const { pool } = await world();
+  assert.ok(Math.abs(earns(dollars(pool(OPEN)), pool(OPEN)) - 0.0476) < 0.0004);
+  const asleep = earns(dollars(pool(CLOSED)), pool(CLOSED));
+  assert.ok(asleep > 0 && asleep < 0.00001);
+});
+
+test("the rate follows Blend's three slopes", () => {
+  const config = { decimals: 7, util: 8_000_000, r_base: 300_000, r_one: 400_000, r_two: 1_200_000, r_three: 50_000_000 };
+  const at = (used) => {
+    const data = { b_rate: 10n ** 12n, d_rate: 10n ** 12n, b_supply: 10n ** 13n, d_supply: BigInt(Math.round(used * 1e13)), ir_mod: 10_000_000n };
+    return earns({ config, data }, { config: { bstop_rate: 2_000_000 } });
+  };
+  const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} is not ${b}`);
+  near(at(0), 0);
+  near(at(0.4), (0.03 + 0.02) * 0.4 * 0.8);
+  near(at(0.8), 0.07 * 0.8 * 0.8);
+  near(at(0.95), 0.19 * 0.95 * 0.8);
+  near(at(1), (0.19 + 5) * 0.8);
+});
+
+const SOMEBODY = "CA7QYNF7SOWQ3GLR2BGMZEHXAVIRZA4KVWLTJJFC7MGXUA74P7UJUWDA"; // made up for these tests
+function positions(pool, { supply = {}, collateral = {}, liabilities = {} }) {
+  const map = (held) => xdr.ScVal.scvMap(Object.entries(held).map(([index, amount]) => new xdr.ScMapEntry({ key: nativeToScVal(Number(index), { type: "u32" }), val: nativeToScVal(amount, { type: "i128" }) })));
+  const field = (name, held) => new xdr.ScMapEntry({ key: xdr.ScVal.scvSymbol(name), val: map(held) });
+  const key = xdr.ScVal.scvVec([xdr.ScVal.scvSymbol("Positions"), nativeToScVal(SOMEBODY, { type: "address" })]);
+  const contract = nativeToScVal(pool, { type: "address" }).value;
+  const durability = xdr.ContractDataDurability.persistent;
+  const val = xdr.ScVal.scvMap([field("collateral", collateral), field("liabilities", liabilities), field("supply", supply)]);
+  const where = xdr.LedgerKey.contractData(new xdr.LedgerKeyContractData({ contract, key, durability }));
+  const what = xdr.LedgerEntryData.contractData(new xdr.ContractDataEntry({ ext: xdr.ExtensionPoint.v0?.() ?? xdr.ExtensionPoint["0"], contract, key, durability, val }));
+  return { [where.toXdr("base64")]: [what.toXdr("base64"), 1] };
+}
+
+test("it finds somebody's savings, and says what they are worth now", async () => {
+  const extra = positions(CLOSED, { supply: { 1: 1_000n * 10n ** 7n }, collateral: { 1: 500n * 10n ** 7n } });
+  const { ledger, pools } = await world({ extra });
+  const [saving, ...others] = await readSavings(ledger, SOMEBODY, pools);
+  assert.equal(others.length, 0);
+  assert.equal(saving.pool.id, CLOSED);
+  assert.equal(saving.borrows, false);
+  assert.ok(Math.abs(saving.amount - 1_500 * reserve(dollars(saving.pool)).worth) < 1e-6);
+});
+
+test("it says when somebody has borrowed too, and finds nothing where there is nothing", async () => {
+  const extra = positions(OPEN, { collateral: { 1: 10n ** 9n }, liabilities: { 0: 5n } });
+  const { ledger, pools } = await world({ extra });
+  assert.equal((await readSavings(ledger, SOMEBODY, pools))[0].borrows, true);
+  const empty = await world();
+  assert.deepEqual(await readSavings(empty.ledger, SOMEBODY, empty.pools), []);
+});
+
+test("when one public server is busy, the next one is asked", async () => {
+  const [busy, fine] = [server({ busy: true }), server()];
+  const pools = await readPools(new Ledger([busy, fine]), ids);
+  assert.equal(pools.length, 11);
+  assert.ok(fine.asked > 0);
+  await assert.rejects(readPools(new Ledger([server({ busy: true })]), ids), /too many requests/);
+});
+
+// ------------------------------------------------------------------------------------------- the alarm
+
+const twice = async (change) => {
+  const { pools } = await world();
+  const before = reading(pools, POOLS, 1, "2026-12-30T02:00:00.000Z");
+  const later = (await world()).pools;
+  change(later.find(({ id }) => id === OPEN));
+  return changes(before, reading(later, POOLS, 2, "2026-12-30T03:00:00.000Z"));
+};
+
+test("the alarm stays quiet when nothing happens, and when savings only grow", async () => {
+  assert.deepEqual(await twice(() => {}), []);
+  assert.deepEqual(await twice((pool) => (dollars(pool).data.b_rate += 10n ** 6n)), []);
+});
+
+test("the alarm rings when a pool closes", async () => {
+  const news = await twice((pool) => (pool.config.status = 3));
+  assert.deepEqual(news, ["Fixed v2.1 was open. Now it is closed to new loans.", "Fixed v2.1 no longer passes all six questions."]);
+});
+
+test("the alarm rings for a new boss, new prices, a new coin and a loss", async () => {
+  const boss = await twice((pool) => Object.assign(pool, { boss: SOMEBODY, bossCode: "00" }));
+  assert.match(boss.join(" "), /has a new boss: CA7Q…UWDA/);
+  assert.match((await twice((pool) => (pool.config.oracle = SOMEBODY))).join(" "), /uses another price list/);
+  assert.match((await twice((pool) => pool.coins.push({ ...pool.coins[0], coin: SOMEBODY }))).join(" "), /takes a new coin: CA7Q…UWDA/);
+  const loss = await twice((pool) => (dollars(pool).data.b_rate = (dollars(pool).data.b_rate * 9n) / 10n));
+  assert.deepEqual(loss, ["Fixed v2.1 lost money: savings in USDC are worth 10.0% less than an hour ago."]);
+});
+
+test("the feed is well formed, whatever a pool calls itself", () => {
+  const text = feed([{ time: "2026-12-30T03:00:00.000Z", text: 'A pool <b>"&' }]);
+  assert.match(text, /<title>A pool &#60;b&#62;&#34;&#38;<\/title>/);
+  assert.equal(text.match(/<item>/g).length, 1);
+});
