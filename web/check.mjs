@@ -81,12 +81,14 @@ async function foundSince() {
 
 async function readAll() {
   const titles = { ...(await foundSince()), ...POOLS };
-  const pools = (await readPools(ledger, Object.keys(titles))).filter(({ unreadable }) => !unreadable);
+  const all = await readPools(ledger, Object.keys(titles));
+  const pools = all.filter(({ unreadable }) => !unreadable);
   const first = pools.find(({ id }) => id === FIRST);
   // Blend's factories made all of these. A factory never forgets a pool, so that needs no asking again.
   for (const pool of pools) Object.assign(pool, { title: titles[pool.id], answers: judge(pool, true, first) });
-  return { pools, first };
+  return { pools, first, missed: all.length - pools.length };
 }
+const missedNow = () => world.missed && `We could not read ${world.missed} of them just now.`;
 
 // ------------------------------------------------------------------------------------------ the pools
 
@@ -150,7 +152,7 @@ function showPools() {
   $("never").hidden = !never.length;
   $("read").textContent =
     `Blend's own pools on Stellar. "Passes" means that all six answers are good. Read at ` +
-    `${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} from ledger ${number(ledger.number, 0)}. Tap a pool to see why.`;
+    `${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} from ledger ${number(ledger.number, 0)}. ${missedNow() ? `${missedNow()} ` : ""}Tap a pool to see why.`;
 }
 
 // ------------------------------------------------------------------------------------- your own money
@@ -242,7 +244,8 @@ async function lookAt(text) {
   }
   say(
     slip("No savings found", `${brief(text)} has nothing in Blend's own pools`, [
-      `We looked at Blend's own pools only, all ${world.pools.length} that we know.`,
+      `We looked at Blend's own pools only, the ${world.pools.length + world.missed} that we know.`,
+      missedNow(),
       "Savings in copies of Blend, such as BLNT or Precept, do not show here. Savings that a vault or an app holds for you, such as DeFindex, do not show either.",
     ]),
   );

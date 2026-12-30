@@ -1,7 +1,7 @@
 // The way to the Telegram channel, without Telegram. `node --test tests/telegram.test.mjs`
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { message, post, send } from "../scripts/telegram.mjs";
+import { channels, message, post, send } from "../scripts/telegram.mjs";
 
 const TOKEN = "123456:made-up-token";
 const at = (hour) => `2026-12-30T${String(hour).padStart(2, "0")}:00:00.000Z`;
@@ -97,6 +97,18 @@ test("the token is in no result, whatever goes wrong", async () => {
     const { options } = telegram(answer);
     assert.doesNotMatch(JSON.stringify(await send("hello", options)), /made-up-token/);
   }
+});
+
+test("it can say which channels the bot is in, and names no person", async () => {
+  const from = { id: 1, first_name: "Somebody" };
+  const bot = { status: "administrator", can_post_messages: true };
+  const change = (chat) => ({ my_chat_member: { from, chat: { type: "channel", ...chat }, new_chat_member: bot } });
+  const { options } = telegram({ ok: true, result: [change({ title: "Pool news", username: "poolnews" }), change({ title: "Secret" }), { message: { from } }] });
+  const said = await channels(options);
+  assert.equal(said.length, 2);
+  assert.match(said[0], /^"Pool news" @poolnews, the bot is administrator, may post: true$/);
+  assert.match(said[1], /has no public name/);
+  assert.doesNotMatch(said.join(), /Somebody|made-up-token/);
 });
 
 test("the first line of the news is no news", async () => {

@@ -44,6 +44,20 @@ export async function send(text, { token, channel, ask = fetch }) {
   }
 }
 
+/** The channels that somebody has put this bot into lately, to find a name that is written wrongly. Only what is public. */
+export async function channels({ token, ask = fetch }) {
+  try {
+    const answer = await ask(`https://api.telegram.org/bot${token}/getUpdates`, { signal: AbortSignal.timeout(20_000) });
+    const { result = [] } = await answer.json();
+    const seen = result.map((update) => update.my_chat_member).filter((change) => change?.chat.type === "channel");
+    return seen.map(({ chat, new_chat_member: bot }) =>
+      `"${chat.title}" ${chat.username ? `@${chat.username}` : "(private: it has no public name)"}, the bot is ${bot.status}, may post: ${bot.can_post_messages ?? false}`,
+    );
+  } catch {
+    return [];
+  }
+}
+
 /**
  * Posts what is new. `news` is the newest first, `until` the time of the last news that was posted, or undefined on
  * the very first run, which posts nothing old. `remember` saves such a time. Returns what happened.
@@ -74,6 +88,7 @@ async function main([folder, save]) {
     const text = `This is a test. Nothing happened to any pool.\n\n${END}`;
     const { result, why } = await send(text, { token, channel });
     console.log(`Test message: ${result}${why ? ` (${why})` : ""}`);
+    if (result !== "sent") console.log(["The bot was put into:", ...(await channels({ token })), "(end of the list)"].join("\n"));
     process.exit(result === "sent" ? 0 : 1);
   }
   const at = `${folder}/telegram.json`;
