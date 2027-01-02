@@ -1,0 +1,598 @@
+{
+ "time": "2027-01-02T12:56:48.623Z",
+ "ledger": 66320612,
+ "pools": [
+  {
+   "id": "CBAKAZUEJBAFA2DCGBRS2WKJT3FNIMJBHTFL76AY7XMAVEINQNNIQWAO",
+   "name": "Fixed v2.1",
+   "state": "closed to new loans",
+   "answers": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    false
+   ],
+   "boss": "CDGQFAOSQXRZEEVAXL4CIWNJZJINYOHYRGFRUCWSNIMW2LBOVLUC3CPK",
+   "waiting": [],
+   "prices": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
+   "coins": [
+    {
+     "coin": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+     "name": "XLM",
+     "inside": 700091225.2509212,
+     "used": 0.0009487897390110904,
+     "worth": 1.000110308297,
+     "earns": 7.644330030219889e-7
+    },
+    {
+     "coin": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+     "name": "USDC",
+     "inside": 28743263.8182927,
+     "used": 0.8287830533335321,
+     "worth": 1.017289225492,
+     "earns": 0.04356932401710879
+    },
+    {
+     "coin": "CDTKPWPLOURQA2SGTKTUQOWRCBZEORB4BWBOMJ3D3ZTQQSGE5F6JBQLV",
+     "name": "EURC",
+     "inside": 47336.624096755295,
+     "used": 0.8122428167893476,
+     "worth": 1.004147015148,
+     "earns": 0.025224219646422782
+    }
+   ]
+  },
+  {
+   "id": "CAJJZSGMMM3PD7N33TAPHGBUGTB43OC73HVIK2L2G6BNGGGYOSSYBXBD",
+   "name": "Fixed V2",
+   "state": "closed to new loans",
+   "answers": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    false
+   ],
+   "boss": "GAX2VVWVHU5YQY5J3NJBXKHI3FFKZN54BE6GRJCWSIKSBZTQWJJNJMPC",
+   "waiting": [],
+   "prices": "CCVTVW2CVA7JLH4ROQGP3CU4T3EXVCK66AZGSM4MUQPXAI4QHCZPOATS",
+   "coins": [
+    {
+     "coin": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+     "name": "XLM",
+     "inside": 593651.7172636756,
+     "used": 0.03484214767274209,
+     "worth": 1.000024134973,
+     "earns": 0.000035157569664888675
+    },
+    {
+     "coin": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+     "name": "USDC",
+     "inside": 6615853.406527588,
+     "used": 0.0029721621146216915,
+     "worth": 1.163397353988,
+     "earns": 0.000007168524065634431
+    },
+    {
+     "coin": "CDTKPWPLOURQA2SGTKTUQOWRCBZEORB4BWBOMJ3D3ZTQQSGE5F6JBQLV",
+     "name": "EURC",
+     "inside": 65436.72352193195,
+     "used": 0.48040067770050393,
+     "worth": 1.142730894869,
+     "earns": 0.0020761008710216233
+    }
+   ]
+  },
+  {
+   "id": "CAE7QVOMBLZ53CDRGK3UNRRHG5EZ5NQA7HHTFASEMYBWHG6MDFZTYHXC",
+   "name": "Orbit",
+   "state": "frozen",
+   "answers": [
+    true,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "boss": "GDILTRFIVX4CM2S74PHNAMCCLIARBPLVFRXBSV7G4QL6TM6W5LQ26A7C",
+   "waiting": [],
+   "prices": "CAD2MCFUXSNE4NU3G3YQUIWRZYPAUIPN45NHQCEBGJXRGFXU62JQOTUU",
+   "coins": [
+    {
+     "coin": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+     "name": "XLM",
+     "inside": 231.3144997,
+     "used": 0,
+     "worth": 1,
+     "earns": 0
+    },
+    {
+     "coin": "CBLV4ATSIWU67CFSQU2NVRKINQIKUZ2ODSZBUJTJ43VJVRSBTZYOPNUR",
+     "name": "USTRY",
+     "inside": 35.2388289,
+     "used": 0,
+     "worth": 1,
+     "earns": 0
+    },
+    {
+     "coin": "CAL6ER2TI6CTRAY6BFXWNWA7WTYXUXTQCHUBCIBU5O6KM3HJFG6Z6VXV",
+     "name": "CETES",
+     "inside": 610.8424579,
+     "used": 0,
+     "worth": 1,
+     "earns": 0
+    },
+    {
+     "coin": "CBZPEXQLJCGUYTAQRQ4FGCXUV5O4TZER5WSOMCGNDNIIO4EJ4FU5GQNZ",
+     "name": "oUSD",
+     "inside": 189999.99448423323,
+     "used": 0.000993347776290677,
+     "worth": 1.000044845732,
+     "earns": 0.000004966738881453386
+    }
+   ]
+  },
+  {
+   "id": "CCCCIQSDILITHMM7PBSLVDT5MISSY7R26MNZXCX4H7J5JQ5FPIYOGYFS",
+   "name": "YieldBlox",
+   "state": "closed to new loans",
+   "answers": [
+    true,
+    false,
+    false,
+    true,
+    false,
+    false
+   ],
+   "boss": "CANSYFVMIP7JVYEZQ463Y2I2VLEVNLDJJ4QNZTDBGLOOGKURPTW4A6FQ",
+   "waiting": [],
+   "prices": "CD74A3C54EKUVEGUC6WNTUPOTHB624WFKXN3IYTFJGX3EHXDXHCYMXXR",
+   "coins": [
+    {
+     "coin": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+     "name": "XLM",
+     "inside": 514568.3271910317,
+     "used": 0.00028677980449194526,
+     "worth": 0.47562641577,
+     "earns": 2.874377457420608e-7
+    },
+    {
+     "coin": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+     "name": "USDC",
+     "inside": 49286.95999392536,
+     "used": 0.6794106345425102,
+     "worth": 0.993610897049,
+     "earns": 0.019716336771609447
+    },
+    {
+     "coin": "CDTKPWPLOURQA2SGTKTUQOWRCBZEORB4BWBOMJ3D3ZTQQSGE5F6JBQLV",
+     "name": "EURC",
+     "inside": 878.8326898345122,
+     "used": 0.701048844360221,
+     "worth": 1.063465930081,
+     "earns": 0.0196680360301186
+    },
+    {
+     "coin": "CAUIKL3IYGMERDRUN6YSCLWVAKIFG5Q4YJHUKM4S4NJZQIA3BAS6OJPK",
+     "name": "AQUA",
+     "inside": 1506686.8983336487,
+     "used": 0.007700268994110614,
+     "worth": 1.011468233205,
+     "earns": 0.000008293210419927229
+    },
+    {
+     "coin": "CB226ZOEYXTBPD3QEGABTJYSKZVBP2PASEISLG3SBMTN5CE4QZUVZ3CE",
+     "name": "USDGLO",
+     "inside": 669.9655705147228,
+     "used": 0.000014091440108377012,
+     "worth": 1.214129579166,
+     "earns": 4.227537935811412e-8
+    },
+    {
+     "coin": "CBLV4ATSIWU67CFSQU2NVRKINQIKUZ2ODSZBUJTJ43VJVRSBTZYOPNUR",
+     "name": "USTRY",
+     "inside": 36.680017199964446,
+     "used": 0.007553519308147251,
+     "worth": 1.026305251706,
+     "earns": 0.000007781741923901464
+    },
+    {
+     "coin": "CAL6ER2TI6CTRAY6BFXWNWA7WTYXUXTQCHUBCIBU5O6KM3HJFG6Z6VXV",
+     "name": "CETES",
+     "inside": 30964.757726420343,
+     "used": 0.016038584763685935,
+     "worth": 1.163153771113,
+     "earns": 0.00001758200197101757
+    },
+    {
+     "coin": "CCCRWH6Q3FNP3I2I57BDLM5AFAT7O6OF6GKQOC6SSJNDAVRZ57SPHGU2",
+     "name": "PYUSD",
+     "inside": 1384.079231617657,
+     "used": 0.270569323090309,
+     "worth": 1.218099721259,
+     "earns": 0.02287387749339216
+    }
+   ]
+  },
+  {
+   "id": "CDMAVJPFXPADND3YRL4BSM3AKZWCTFMX27GLLXCML3PD62HEQS5FPVAI",
+   "name": "Etherfuse",
+   "state": "frozen",
+   "answers": [
+    true,
+    false,
+    false,
+    true,
+    false,
+    false
+   ],
+   "boss": "GDH3FRHOOWXYXEASH43N2VOVFOPJSVJF3EQFSLBLJYFPHOUAF4N4AETH",
+   "waiting": [],
+   "prices": "CAVRP26CWW6IUEXBRA3Q2T2SHBUVBC2DF43M4E23LEZGW5ZEIB62HALS",
+   "coins": [
+    {
+     "coin": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+     "name": "XLM",
+     "inside": 8134.553524323759,
+     "used": 0.40977324984099484,
+     "worth": 1.000594026756,
+     "earns": 0.0014024689440983984
+    },
+    {
+     "coin": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+     "name": "USDC",
+     "inside": 5475.07867878729,
+     "used": 0.15038269123039008,
+     "worth": 1.01684962094,
+     "earns": 0.0004513782742397156
+    },
+    {
+     "coin": "CAL6ER2TI6CTRAY6BFXWNWA7WTYXUXTQCHUBCIBU5O6KM3HJFG6Z6VXV",
+     "name": "CETES",
+     "inside": 107004.36164574002,
+     "used": 0.00021982379030584368,
+     "worth": 1.002918504496,
+     "earns": 1.7601366424078513e-7
+    },
+    {
+     "coin": "CBLV4ATSIWU67CFSQU2NVRKINQIKUZ2ODSZBUJTJ43VJVRSBTZYOPNUR",
+     "name": "USTRY",
+     "inside": 506.56345652288894,
+     "used": 0.006124191898526245,
+     "worth": 1.00482088017,
+     "earns": 0.000005019371843332915
+    },
+    {
+     "coin": "CD6M4R2322BYCY2LNWM74PEBQAQ63SA3DUJLI3L4225U4ZVCLMSCBCIS",
+     "name": "TESOURO",
+     "inside": 2216.564936319158,
+     "used": 0,
+     "worth": 1.00517523218,
+     "earns": 0
+    }
+   ]
+  },
+  {
+   "id": "CBYOBT7ZCCLQCBUYYIABZLSEGDPEUWXCUXQTZYOG3YBDR7U357D5ZIRF",
+   "name": "Forex",
+   "state": "frozen",
+   "answers": [
+    true,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "boss": "GCCI7K6QU6FVVIXWSLKRPTBKJCFBLEJKPTZMP27A2KL37N4ZL3OCM3GI",
+   "waiting": [],
+   "prices": "CDCFT5QDCNRJFRXWTTQJSJPEILIKTH2AYBFBM5HJEXMEVRHT5CEM52D6",
+   "coins": [
+    {
+     "coin": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+     "name": "XLM",
+     "inside": 2725.0241235643625,
+     "used": 0,
+     "worth": 1.000155431537,
+     "earns": 0
+    },
+    {
+     "coin": "CDIKURWHYS4FFTR5KOQK6MBFZA2K3E26WGBQI6PXBYWZ4XIOPJHDFJKP",
+     "name": "USDx",
+     "inside": 0,
+     "used": 0,
+     "worth": 0,
+     "earns": 0
+    },
+    {
+     "coin": "CBN3NCJSMOQTC6SPEYK3A44NU4VS3IPKTARJLI3Y77OH27EWBY36TP7U",
+     "name": "EURx",
+     "inside": 25.410812399958264,
+     "used": 0.00009714270794222792,
+     "worth": 0.809750927525,
+     "earns": 4.858904779431337e-8
+    },
+    {
+     "coin": "CBCO65UOWXY2GR66GOCMCN6IU3Y45TXCPBY3FLUNL4AOUMOCKVIVV6JC",
+     "name": "GBPx",
+     "inside": 42.493849799963236,
+     "used": 0.015538131748266813,
+     "worth": 1.019699534897,
+     "earns": 0.000008221753758308089
+    }
+   ]
+  },
+  {
+   "id": "CDZVHCO7LDUJZSME3PJPJXAKT7F6W5IXSOXTJ2QEK3Y2X2CDUREBUMUY",
+   "name": "Spectra PTs",
+   "state": "closed to new loans",
+   "answers": [
+    true,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "boss": "CCUMB5LLVC673KAM7KAAGK7ZTHSAVFOCXVTOWP5TVFVI5ZPOMYKZ2WLS",
+   "waiting": [],
+   "prices": "CC4VF5DWLP7BITBPT4VMXP3SZ3FSTVMHG2B73Q4ZACAL7DMNVUX3EGL4",
+   "coins": [
+    {
+     "coin": "CCXU7Z4FUOG4PV7GMXI5IF4YIN52I3XKDIJCKFYWBELBPJTUG7OSU2Y7",
+     "name": "CCXU…U2Y7",
+     "inside": 10,
+     "used": 0,
+     "worth": 1,
+     "earns": 0
+    }
+   ]
+  },
+  {
+   "id": "CBNR7PYFY775UG7W37B4OJG2OBBUKLFW6VIBHFDKKLR2HECPRMRZMDK3",
+   "name": "YieldBlox (CBNR…MDK3)",
+   "state": "never opened",
+   "answers": [
+    true,
+    false,
+    false,
+    true,
+    false,
+    false
+   ],
+   "boss": "GBCAS7XIGDRZY4BMABJMGGW7J3YTITRRV5BTEMFQE5ZZSSVWHHX2ZSS4",
+   "waiting": [],
+   "prices": "CDWVDWLUO37EGDQASENM7KQS5CM656I5KPQ2CMUBEXVFBQM5XAUDOMTT",
+   "coins": [
+    {
+     "coin": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+     "name": "XLM",
+     "inside": 0,
+     "used": 0,
+     "worth": 1,
+     "earns": 0
+    },
+    {
+     "coin": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+     "name": "USDC",
+     "inside": 0,
+     "used": 0,
+     "worth": 1,
+     "earns": 0
+    },
+    {
+     "coin": "CDTKPWPLOURQA2SGTKTUQOWRCBZEORB4BWBOMJ3D3ZTQQSGE5F6JBQLV",
+     "name": "EURC",
+     "inside": 0,
+     "used": 0,
+     "worth": 1,
+     "earns": 0
+    },
+    {
+     "coin": "CAUIKL3IYGMERDRUN6YSCLWVAKIFG5Q4YJHUKM4S4NJZQIA3BAS6OJPK",
+     "name": "AQUA",
+     "inside": 0,
+     "used": 0,
+     "worth": 1,
+     "earns": 0
+    },
+    {
+     "coin": "CB226ZOEYXTBPD3QEGABTJYSKZVBP2PASEISLG3SBMTN5CE4QZUVZ3CE",
+     "name": "USDGLO",
+     "inside": 0,
+     "used": 0,
+     "worth": 1,
+     "earns": 0
+    },
+    {
+     "coin": "CBLV4ATSIWU67CFSQU2NVRKINQIKUZ2ODSZBUJTJ43VJVRSBTZYOPNUR",
+     "name": "USTRY",
+     "inside": 0,
+     "used": 0,
+     "worth": 1,
+     "earns": 0
+    },
+    {
+     "coin": "CAL6ER2TI6CTRAY6BFXWNWA7WTYXUXTQCHUBCIBU5O6KM3HJFG6Z6VXV",
+     "name": "CETES",
+     "inside": 0,
+     "used": 0,
+     "worth": 1,
+     "earns": 0
+    }
+   ]
+  },
+  {
+   "id": "CB4OFHAY2TAEYUVPOJS36S657C6NYMSIFUNCCA5AHYT46Y5XUID3O2ED",
+   "name": "Orbit (CB4O…O2ED)",
+   "state": "never opened",
+   "answers": [
+    true,
+    false,
+    false,
+    false,
+    true,
+    false
+   ],
+   "boss": "GBIWJGAOSFC4KUPHXM573TKTWHMI7VW7D4GCHYZYH243Q6HVBV7ORBIT",
+   "waiting": [],
+   "prices": "CBRSGBE2NV7ACJS7RPMN5LDAFAB2NMDMXCJDJIIZKIWTXCBNZYEMCVE6",
+   "coins": [
+    {
+     "coin": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+     "name": "XLM",
+     "inside": 0,
+     "used": 0,
+     "worth": 1,
+     "earns": 0
+    },
+    {
+     "coin": "CBLV4ATSIWU67CFSQU2NVRKINQIKUZ2ODSZBUJTJ43VJVRSBTZYOPNUR",
+     "name": "USTRY",
+     "inside": 0,
+     "used": 0,
+     "worth": 1,
+     "earns": 0
+    },
+    {
+     "coin": "CAL6ER2TI6CTRAY6BFXWNWA7WTYXUXTQCHUBCIBU5O6KM3HJFG6Z6VXV",
+     "name": "CETES",
+     "inside": 0,
+     "used": 0,
+     "worth": 1,
+     "earns": 0
+    },
+    {
+     "coin": "CBKGPWGKSKZF52CFHMTRR23TBWTPMRDIYZ4O2P5VS65BMHYH4DXMCJZC",
+     "name": "CBKG…CJZC",
+     "inside": 0,
+     "used": 0,
+     "worth": 1,
+     "earns": 0
+    }
+   ]
+  },
+  {
+   "id": "CALRF5I2OCJCU577R6MZBCY5IIXNMAAG6PNMN7GUKEYIXBJCJN2FJRVI",
+   "name": "Etherfuse (CALR…JRVI)",
+   "state": "never opened",
+   "answers": [
+    true,
+    false,
+    false,
+    true,
+    false,
+    false
+   ],
+   "boss": "GDH3FRHOOWXYXEASH43N2VOVFOPJSVJF3EQFSLBLJYFPHOUAF4N4AETH",
+   "waiting": [],
+   "prices": "CCCG2Q67D245Q74D2IJXOLEBJVV4Z26C727G4SSMBSGDJRMQVHJK7XIZ",
+   "coins": [
+    {
+     "coin": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+     "name": "XLM",
+     "inside": 0,
+     "used": 0,
+     "worth": 1,
+     "earns": 0
+    },
+    {
+     "coin": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+     "name": "USDC",
+     "inside": 0,
+     "used": 0,
+     "worth": 1,
+     "earns": 0
+    },
+    {
+     "coin": "CAL6ER2TI6CTRAY6BFXWNWA7WTYXUXTQCHUBCIBU5O6KM3HJFG6Z6VXV",
+     "name": "CETES",
+     "inside": 0,
+     "used": 0,
+     "worth": 1,
+     "earns": 0
+    },
+    {
+     "coin": "CBLV4ATSIWU67CFSQU2NVRKINQIKUZ2ODSZBUJTJ43VJVRSBTZYOPNUR",
+     "name": "USTRY",
+     "inside": 0,
+     "used": 0,
+     "worth": 1,
+     "earns": 0
+    },
+    {
+     "coin": "CD6M4R2322BYCY2LNWM74PEBQAQ63SA3DUJLI3L4225U4ZVCLMSCBCIS",
+     "name": "TESOURO",
+     "inside": 0,
+     "used": 0,
+     "worth": 1,
+     "earns": 0
+    }
+   ]
+  },
+  {
+   "id": "CADR6Q2UOCDJAGXMAB2E6SRT35STLZ2IGLZUCXJQG7TC2LNKCU5RTQVY",
+   "name": "Etherfuse (CADR…TQVY)",
+   "state": "never opened",
+   "answers": [
+    true,
+    false,
+    false,
+    true,
+    false,
+    false
+   ],
+   "boss": "GDH3FRHOOWXYXEASH43N2VOVFOPJSVJF3EQFSLBLJYFPHOUAF4N4AETH",
+   "waiting": [],
+   "prices": "CAVRP26CWW6IUEXBRA3Q2T2SHBUVBC2DF43M4E23LEZGW5ZEIB62HALS",
+   "coins": [
+    {
+     "coin": "CAS3J7GYLGXMF6TDJBBYYSE3HQ6BBSMLNUQ34T6TZMYMW2EVH34XOWMA",
+     "name": "XLM",
+     "inside": 0,
+     "used": 0,
+     "worth": 1,
+     "earns": 0
+    },
+    {
+     "coin": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+     "name": "USDC",
+     "inside": 0,
+     "used": 0,
+     "worth": 1,
+     "earns": 0
+    },
+    {
+     "coin": "CAL6ER2TI6CTRAY6BFXWNWA7WTYXUXTQCHUBCIBU5O6KM3HJFG6Z6VXV",
+     "name": "CETES",
+     "inside": 0,
+     "used": 0,
+     "worth": 1,
+     "earns": 0
+    },
+    {
+     "coin": "CBLV4ATSIWU67CFSQU2NVRKINQIKUZ2ODSZBUJTJ43VJVRSBTZYOPNUR",
+     "name": "USTRY",
+     "inside": 0,
+     "used": 0,
+     "worth": 1,
+     "earns": 0
+    },
+    {
+     "coin": "CD6M4R2322BYCY2LNWM74PEBQAQ63SA3DUJLI3L4225U4ZVCLMSCBCIS",
+     "name": "TESOURO",
+     "inside": 0,
+     "used": 0,
+     "worth": 1,
+     "earns": 0
+    }
+   ]
+  }
+ ],
+ "searched": 66320611,
+ "more": {}
+}
